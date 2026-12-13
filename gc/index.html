@@ -63,6 +63,7 @@ aside{background:var(--p1);border-right:1px solid var(--ln)}
 
 section{background:var(--bg);min-width:0}
 .sec-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln);min-height:58px;flex-wrap:wrap}
+.sec-head>div:first-child{min-width:140px}
 .sec-head h2{margin:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sec-head .sub{color:var(--mu);font-size:12.5px}
 .sec-body{flex:1;overflow:auto;padding:16px}
@@ -257,6 +258,8 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
         <div class="layer" id="lyr-lg"><div class="lh"><span class="dot"></span>Logo</div><div class="lt">—</div><button data-off="lg">Tirar</button></div>
         <div class="layer" id="lyr-cr"><div class="lh"><span class="dot"></span>Créditos</div><div class="lt">—</div><button data-off="cr">Tirar</button></div>
         <div class="layer" id="lyr-qr"><div class="lh"><span class="dot"></span>QR Code</div><div class="lt">—</div><button data-off="qr">Tirar</button></div>
+        <div class="layer" id="lyr-mu"><div class="lh"><span class="dot"></span>Música (canto)</div><div class="lt">—</div><button data-off="mu">Tirar</button></div>
+        <div class="layer" id="lyr-cd"><div class="lh"><span class="dot"></span>Contagem evento</div><div class="lt">—</div><button data-off="cd">Tirar</button></div>
         <div class="layer" id="lyr-tk"><div class="lh"><span class="dot"></span>Avisos</div><div class="lt">—</div><button data-off="tk">Tirar</button></div>
       </div>
     </div>
@@ -374,6 +377,7 @@ if(!DB){DB={
 }}
 DB.style={...DEF_STYLE,...DB.style};DB.cfg=DB.cfg||{};DB.cfg.lines=DB.cfg.lines||{};
 DB.decks=DB.decks||[];
+DB.scoreClock=DB.scoreClock||{show:false,running:false,startAt:0,acc:0,add:0,down:false,limit:45};
 DB.score=DB.score||{a:{name:'Time A',score:0,color:'#e5383b'},b:{name:'Time B',score:0,color:'#4c8dff'},info:'',pos:'esq'};
 DB.timer=DB.timer||{mode:'regressivo',min:5,at:'19:00',label:'O culto começa em',pos:'dir',endText:'00:00',secs:false};
 DB.bibles=DB.bibles||[];
@@ -382,6 +386,8 @@ if(DB.cfg.ltAuto==null)DB.cfg.ltAuto=0;
 DB.cfg.logo=DB.cfg.logo||{pos:'sd',size:120};
 DB.credits=DB.credits||{title:'Equipe de Mídia',text:'Direção: Nome\nCâmeras: Nome, Nome\nTransmissão: Nome\nGC: Nome\n\nNIB Grande Circular',speed:70,bg:true,loop:false};
 DB.qrc=DB.qrc||{url:'https://www.instagram.com/nibgrandecircular',l1:'Fiz uma',l2:'Decisão',pos:'esq',color:'#141d6b'};
+DB.cfg.mu=DB.cfg.mu||{pos:'sd',auto:true,dur:15,size:1,artist:true};
+DB.events=DB.events||[{id:'e'+uid(),name:'Sonho de Natal',date:'2026-12-18',time:'20:00',logo:null,above:'FALTAM',endText:'É HOJE!',todayText:'É HOJE!',hours:true,pos:'se',size:1,lado:false,color:'#ffffff'}];
 const DEF_CM={layout:'empilhado',align:'esq',x:110,y:90,nameBg:'#ffffff',nameColor:'#2b2b2b',nameFont:'Roboto',nameSize:46,nameWeight:800,nameUpper:true,subBg:'#2038f0',subColor:'#ffffff',subFont:'Roboto',subSize:32,subWeight:800,subUpper:true,barOn:true,barColor:'#2038f0',barW:10,radius:0,padX:28,padY:12,gap:0,shadow:false,gradient:true,logo:null,logoSize:90};
 DB.models=DB.models||[{id:'m'+uid(),name:'Minha tarja (exemplo)',cfg:{...DEF_CM}}];
 DB.templates=DB.templates||[
@@ -418,7 +424,7 @@ function cleanSala(s){return String(s||'').trim().toLowerCase().normalize('NFD')
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast('Não deu para salvar neste navegador')}},250)}
 
 const OFF={on:false};
-let LIVE={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF};
+let LIVE={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF};
 let PREV={};
 let cur={kind:null,id:null,idx:-1};   /* o que está passando: song | bible | deck */
 let ui={tab:'roteiro',rItem:null,songId:DB.songs[0]?.id||null,nameId:null,textId:null,avisoId:null,deckId:DB.decks[0]?.id||null,q:''};
@@ -434,7 +440,7 @@ function parseSong(song,nOverride){
     let lab='';
     const m=/^\[(.+)\]$/.exec(lines[0])||/^((?:refr[aã]o|coro|verso|ponte|pr[eé]-?refr[aã]o|final|intro(?:du[cç][aã]o)?|tag|chorus|verse|bridge)\s*\d*)\s*:?$/i.exec(lines[0]);
     if(m){lab=m[1];lines=lines.slice(1)}
-    if(!lines.length)continue;
+    if(!lines.length){if(lab&&/^(interl|instrumental|solo|pausa)/i.test(norm(lab)))out.push({lab,grp:lab,text:'',blank:true});continue}
     if(n>0){for(let i=0;i<lines.length;i+=n)out.push({lab:i===0?lab:'',grp:lab,text:lines.slice(i,i+n).join('\n')})}
     else out.push({lab,grp:lab,text:lines.join('\n')});
   }
@@ -446,9 +452,9 @@ function grpKey(lab){const s=norm(lab);if(!s)return'';
 const curSong=()=>DB.songs.find(s=>s.id===ui.songId);
 
 /* ---------------- monitores ---------------- */
-function withSrc(st){let o=st;for(const k of ['img','lg']){const I=o[k];if(I&&I.on&&I.id&&!I.src&&MEDIA[I.id])o={...o,[k]:{...I,src:MEDIA[I.id]}}}if(o.lt&&o.lt.cm&&o.lt.cm.logo&&MEDIA[o.lt.cm.logo])o={...o,lt:{...o.lt,cm:{...o.lt.cm,logoSrc:MEDIA[o.lt.cm.logo]}}};return o}
+function withSrc(st){let o=st;for(const k of ['img','lg']){const I=o[k];if(I&&I.on&&I.id&&!I.src&&MEDIA[I.id])o={...o,[k]:{...I,src:MEDIA[I.id]}}}if(o.cd&&o.cd.on&&o.cd.logo&&!o.cd.src&&MEDIA[o.cd.logo])o={...o,cd:{...o.cd,src:MEDIA[o.cd.logo]}};if(o.lt&&o.lt.cm&&o.lt.cm.logo&&MEDIA[o.lt.cm.logo])o={...o,lt:{...o.lt,cm:{...o.lt.cm,logoSrc:MEDIA[o.lt.cm.logo]}}};return o}
 function post(frame,state){try{frame.contentWindow.postMessage({gc:'state',state:withSrc(state)},'*')}catch(e){}}
-function prevState(){const o={style:DB.style};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr'])o[k]=PREV[k]?{...PREV[k],on:true}:OFF;return o}
+function prevState(){const o={style:DB.style};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])o[k]=PREV[k]?{...PREV[k],on:true}:OFF;return o}
 function drawMonitors(){post($('#monLive'),LIVE);post($('#monPrev'),prevState());drawLayers()}
 $('#monLive').addEventListener('load',drawMonitors);$('#monPrev').addEventListener('load',drawMonitors);
 function drawLayers(){
@@ -461,6 +467,8 @@ function drawLayers(){
   set('tk',LIVE.tk.text||'');
   set('lg',LIVE.lg.name||'logo');
   set('cr',LIVE.cr.title||'rolando');
+  set('mu',LIVE.mu.title||'');
+  set('cd',LIVE.cd.name||'');
   set('qr',[LIVE.qr.l1,LIVE.qr.l2].filter(Boolean).join(' ')||'qr');
   const bx=$('#ltBarBox');const on=!!(ltEnd&&LIVE.lt.on);bx.classList.toggle('on',on);
   if(on){const rem=Math.max(0,ltEnd-Date.now());$('#ltBarFill').style.width=(100-rem/ltDur*100)+'%';$('#ltBarTxt').textContent='Tarja sai em '+Math.ceil(rem/1000)+'s'}
@@ -479,6 +487,9 @@ function modelCfg(pr){if(!pr||!String(pr).startsWith('custom:'))return null;cons
 function ltData(n){const d={name:n.name,sub:n.sub};const pr=n.preset||(String(DB.style.preset).startsWith('custom:')?DB.style.preset:'');
   if(pr){const cm=modelCfg(pr);if(cm){d.preset='custom';d.cm={...cm}}else if(!pr.startsWith('custom:'))d.preset=pr}
   if(n.dur!==undefined&&n.dur!=='')d.dur=+n.dur;return d}
+let muTimer=null;
+function muData(s){const c=DB.cfg.mu;return{title:s.showTitle||s.title,art:s.showArtist!=null&&s.showArtist!==''?s.showArtist:(s.artist||''),artist:c.artist,pos:c.pos,size:c.size}}
+function showMusic(s){if(!s)return;clearTimeout(muTimer);goLive('mu',muData(s));const sec=+DB.cfg.mu.dur||0;if(sec){const t=muData(s).title;muTimer=setTimeout(()=>{if(LIVE.mu.on&&LIVE.mu.title===t)off('mu')},sec*1000)}}
 let ltTimer=null,ltEnd=0,ltTick=null,ltDur=0;
 function armLtAuto(){
   clearTimeout(ltTimer);ltEnd=0;
@@ -502,25 +513,27 @@ function off(layer){
   refresh();
 }
 async function take(){
-  const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr'])if(PREV[k])p[k]={...PREV[k],on:true};
+  const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])if(PREV[k])p[k]={...PREV[k],on:true};
   if(!Object.keys(p).length){toast('A prévia está vazia');return}
   if(PREV._next){cur={...PREV._next};setNext()}
   if(p.img)await pushMedia(p.img.id);
   if(p.tm)p.tm=startTimerData(p.tm);
   send(p);refresh();
 }
-function clearAll(){cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
+function clearAll(){cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
 function refresh(){renderList();if(['musicas','biblia','midia','timer','placar','roteiro'].includes(V()))renderCenter();else drawCrumb()}
 
 /* ---------- itens sequenciais (música, versículo, slide) ---------- */
 function itemsOf(kind,id){
   if(kind==='song'){const s=DB.songs.find(x=>x.id===id);return s?parseSong(s).map(x=>({layer:'ly',data:{text:x.text,ref:''},grp:x.grp})):[]}
-  if(kind==='deck'){const d=DB.decks.find(x=>x.id===id);return d?d.slides.map((m,i)=>({layer:'img',data:{id:m,fit:d.fit||'contain',bg:d.bg||'preto',name:d.name+' · '+(i+1)}})):[]}
+  if(kind==='deck'){const d=DB.decks.find(x=>x.id===id);return d?d.slides.map((m,i)=>({layer:'img',data:{id:m,fit:d.fit||'contain',bg:d.bg||'preto',opacity:d.opacity??1,name:d.name+' · '+(i+1)}})):[]}
   if(kind==='bible'){return bibleItems()}
   return[];
 }
 async function showItem(kind,id,idx){
   const it=itemsOf(kind,id);if(idx<0||idx>=it.length)return;
+  if(kind==='song'&&DB.cfg.mu.auto&&!(cur.kind==='song'&&cur.id===id)){const sg=DB.songs.find(x=>x.id===id);if(sg)showMusic(sg)}
+  cur.inter=false;
   cur={kind,id,idx};const x=it[idx];
   const data={...x.data};
   if(x.layer==='ly'){const nx=it[idx+1];data.next=nx&&nx.layer==='ly'?nx.data.text:''}
@@ -542,10 +555,11 @@ function step(d){
     if(V()==='biblia'&&BIB.data&&d>0)return showItem('bible','b',0);
     return;
   }
-  const it=itemsOf(cur.kind,cur.id);const n=cur.idx+d;
+  const it=itemsOf(cur.kind,cur.id);const n=cur.inter&&d<0?cur.idx:cur.idx+d;cur.inter=false;
   if(n<0)return;if(n>=it.length){toast('Fim');return}
   showItem(cur.kind,cur.id,n);
 }
+function interlude(){if(cur.kind!=='song'){off('ly');return}send({ly:{text:'',ref:'',on:true}});cur.inter=true;setNext();refresh();toast('Interlúdio: a seta → continua de onde parou')}
 function jumpGroup(key){
   const kind='song',id=cur.kind==='song'?cur.id:ui.songId;const s=DB.songs.find(x=>x.id===id);if(!s)return false;
   const sl=parseSong(s);const start=cur.kind==='song'&&cur.id===id?cur.idx:-1;
@@ -556,9 +570,9 @@ function jumpGroup(key){
 /* ================= ROTEIRO / PROGRAMAÇÕES ================= */
 const curProg=()=>DB.progs.find(p=>p.id===DB.cfg.progId)||DB.progs[0];
 const curItem=()=>{const p=curProg();return p&&p.items.find(x=>x.id===ui.rItem)};
-const TYPE_TAB={credits:'textos',qr:'midia',song:'musicas',name:'nomes',text:'textos',deck:'midia',aviso:'avisos',timer:'timer',placar:'placar',bible:'biblia',sep:'roteiro'};
-const TYPE_IC={credits:'🎬',qr:'▦',song:'♪',name:'👤',text:'¶',deck:'🖼',aviso:'📢',timer:'⏱',placar:'🏆',bible:'📖'};
-const TYPE_NM={credits:'Créditos rolando',qr:'QR Code',song:'Música',name:'Nome / tarja',text:'Texto',deck:'Imagem / PDF',aviso:'Faixa de avisos',timer:'Timer',placar:'Placar',bible:'Bíblia',sep:'Seção'};
+const TYPE_TAB={event:'timer',credits:'textos',qr:'midia',song:'musicas',name:'nomes',text:'textos',deck:'midia',aviso:'avisos',timer:'timer',placar:'placar',bible:'biblia',sep:'roteiro'};
+const TYPE_IC={event:'📅',credits:'🎬',qr:'▦',song:'♪',name:'👤',text:'¶',deck:'🖼',aviso:'📢',timer:'⏱',placar:'🏆',bible:'📖'};
+const TYPE_NM={event:'Contagem de evento',credits:'Créditos rolando',qr:'QR Code',song:'Música',name:'Nome / tarja',text:'Texto',deck:'Imagem / PDF',aviso:'Faixa de avisos',timer:'Timer',placar:'Placar',bible:'Bíblia',sep:'Seção'};
 function V(){if(ui.tab!=='roteiro')return ui.tab;const it=curItem();return it?TYPE_TAB[it.type]:'roteiro'}
 function refName(it){
   if(it.type==='song'){const x=DB.songs.find(s=>s.id===it.ref);return x?x.title:'(música apagada)'}
@@ -568,6 +582,7 @@ function refName(it){
   if(it.type==='aviso'){const x=DB.avisos.find(s=>s.id===it.ref);return x?x.text.slice(0,40):'(aviso apagado)'}
   if(it.type==='timer'){const c=it.cfg||{};return c.mode==='ate'?'até '+c.at:c.mode==='regressivo'?c.min+' min':c.mode==='cronometro'?'cronômetro':'relógio'}
   if(it.type==='bible')return it.ref||'';
+  if(it.type==='event'){const x=DB.events.find(e=>e.id===it.ref);return x?x.name+' · '+x.date.split('-').reverse().join('/'):'(evento apagado)'}
   return'';
 }
 function itemLive(it){
@@ -576,7 +591,7 @@ function itemLive(it){
   if(it.type==='name'){const x=DB.names.find(s=>s.id===it.ref);return x&&LIVE.lt.on&&LIVE.lt.name===x.name&&LIVE.lt.sub===x.sub}
   if(it.type==='text'){const x=DB.texts.find(s=>s.id===it.ref);return x&&LIVE.ly.on&&LIVE.ly.text===x.text}
   if(it.type==='aviso'){const x=DB.avisos.find(s=>s.id===it.ref);return x&&LIVE.tk.on&&LIVE.tk.text===x.text}
-  if(it.type==='credits')return LIVE.cr.on;if(it.type==='qr')return LIVE.qr.on;
+  if(it.type==='event')return LIVE.cd.on;if(it.type==='credits')return LIVE.cr.on;if(it.type==='qr')return LIVE.qr.on;
   if(it.type==='timer')return LIVE.tm.on;if(it.type==='placar')return LIVE.sc.on;if(it.type==='bible')return LIVE.ly.on&&cur.kind==='bible';
   return false}
 function drawProgSel(){$('#progSel').innerHTML=DB.progs.map(p=>`<option value="${p.id}"${p.id===DB.cfg.progId?' selected':''}>${escH(p.name)}</option>`).join('')}
@@ -591,6 +606,7 @@ async function selectItem(id){
   if(it.type==='aviso'){ui.avisoId=it.ref;const n=DB.avisos.find(x=>x.id===it.ref);if(n){PREV={tk:{text:n.text,label:n.label,speed:n.speed}};drawMonitors()}}
   if(it.type==='deck'){ui.deckId=it.ref;const d=DB.decks.find(x=>x.id===it.ref);if(d&&d.slides[0]){await loadMedia(d.slides[0]);PREV={img:{id:d.slides[0],fit:d.fit||'contain',bg:d.bg||'preto',name:d.name},_next:{kind:'deck',id:d.id,idx:0}};drawMonitors()}}
   if(it.type==='timer'&&it.cfg){Object.assign(DB.timer,it.cfg);save()}
+  if(it.type==='event'){evSel=it.ref;setTimeout(evPrev,50)}
   renderList();renderCenter();
   if(it.type==='bible'&&it.ref){if(BIB.data)bibSearch(it.ref);else toast('Importe uma Bíblia na aba Bíblia')}
 }
@@ -609,7 +625,7 @@ $('#crumb').addEventListener('click',e=>{const b=e.target.closest('[data-cr]');i
   if(k==='prev')nextItem(-1);if(k==='next')nextItem(1);
   if(k==='edit'){ui.rItem=null;rEdit=true;renderList();renderCenter()}
   if(k==='ren'){const it=curItem();const n=prompt('Nome deste item no roteiro:',it.label||'');if(n!=null){it.label=n.trim();save();renderList();drawCrumb()}}});
-const TYPE_LAYER={credits:'cr',qr:'qr',name:'lt',text:'ly',aviso:'tk',deck:'img',timer:'tm',placar:'sc',song:'ly',bible:'ly'};
+const TYPE_LAYER={event:'cd',credits:'cr',qr:'qr',name:'lt',text:'ly',aviso:'tk',deck:'img',timer:'tm',placar:'sc',song:'ly',bible:'ly'};
 function itemData(it){
   if(it.type==='name'){const n=DB.names.find(x=>x.id===it.ref);if(!n)return null;const d=ltData(n);if(it.dur!==undefined&&it.dur!=='')d.dur=+it.dur;return d}
   if(it.type==='text'){const n=DB.texts.find(x=>x.id===it.ref);return n?{text:n.text,ref:n.ref}:null}
@@ -617,17 +633,20 @@ function itemData(it){
   if(it.type==='timer')return stoppedTimer({...DB.timer,...(it.cfg||{})});
   if(it.type==='placar')return scoreData();
   if(it.type==='credits')return crData();
+  if(it.type==='event')return evData(DB.events.find(x=>x.id===it.ref));
   if(it.type==='song'){const x=DB.songs.find(s=>s.id===it.ref);const sl=x?parseSong(x):[];return sl[0]?{text:sl[0].text,ref:''}:null}
   return null}
 let rSel=null,rLast=-1,rEdit=false;
 async function previewItem(it){rSel=it.id;
   if(it.type==='qr'){PREV={qr:await qrData()};drawMonitors();return}
+  if(it.type==='event'){evSel=it.ref;evPrev();return}
   if(it.type==='deck'){const d=DB.decks.find(x=>x.id===it.ref);if(d&&d.slides[0]){await loadMedia(d.slides[0]);PREV={img:{id:d.slides[0],fit:d.fit||'contain',bg:d.bg||'preto',name:d.name},_next:{kind:'deck',id:d.id,idx:0}}}}
   else{const d=itemData(it);const L=TYPE_LAYER[it.type];PREV=d&&L?{[L]:d}:{};if(it.type==='song'&&d)PREV._next={kind:'song',id:it.ref,idx:0}}
   drawMonitors();$$('.rtab tr').forEach(tr=>tr.classList.toggle('rsel',tr.dataset.rid===rSel))}
 async function playItem(it){const p=curProg();rLast=p.items.indexOf(it);rSel=it.id;
   if(it.type==='song'||it.type==='bible'){selectItem(it.id);return}
   if(it.type==='deck'){await showItem('deck',it.ref,0);renderRoteiro();renderList();return}
+  if(it.type==='event'){const ev=DB.events.find(x=>x.id===it.ref);if(ev){evSel=ev.id;await evLive();renderRoteiro();renderList()}return}
   const L=TYPE_LAYER[it.type];let d=it.type==='qr'?await qrData():itemData(it);if(!d){toast('Item sem conteúdo');return}
   if(it.type==='timer')d=it.cfg&&it.cfg.still?d:startTimerData({...DB.timer,...(it.cfg||{})});
   if(L==='ly')cur={kind:null,id:null,idx:-1};
@@ -639,7 +658,7 @@ function renderRoteiro(){
   H.innerHTML=`<h2>Roteiro</h2><input type="text" id="rgName" value="${escH(p.name)}" style="max-width:260px" title="Renomear a programação">
     <span class="sp" style="flex:1"></span><button id="rgNew">+ Nova programação</button><button id="rgDup">Duplicar</button><button id="rgDel" class="b-ghost" style="color:var(--live)">Excluir</button>`;
   const y={...DEF_STYLE,...p.style};
-  const opts=type=>{const src={song:DB.songs.map(x=>[x.id,x.title]),name:DB.names.map(x=>[x.id,x.name+(x.sub?' · '+x.sub:'')]),text:DB.texts.map(x=>[x.id,x.ref||x.text.slice(0,50)]),deck:DB.decks.map(x=>[x.id,x.name]),aviso:DB.avisos.map(x=>[x.id,x.text.slice(0,50)])}[type];return src?src.map(([v,l])=>`<option value="${v}">${escH(l)}</option>`).join(''):''};
+  const opts=type=>{const src={song:DB.songs.map(x=>[x.id,x.title]),name:DB.names.map(x=>[x.id,x.name+(x.sub?' · '+x.sub:'')]),text:DB.texts.map(x=>[x.id,x.ref||x.text.slice(0,50)]),event:DB.events.map(x=>[x.id,x.name]),deck:DB.decks.map(x=>[x.id,x.name]),aviso:DB.avisos.map(x=>[x.id,x.text.slice(0,50)])}[type];return src?src.map(([v,l])=>`<option value="${v}">${escH(l)}</option>`).join(''):''};
   B.innerHTML=`<div class="card"><div class="row" style="align-items:flex-start">
       <div style="flex:2"><h3>Layout desta programação</h3><div class="hint">Modelo de tarja <b>${escH(({nibcredito:'Crédito NIB',niblinha:'Tarja 1 linha NIB',classico:'Clássico',moderno:'Moderno',faixa:'Faixa',minimal:'Minimal',duplo:'Duas caixas',tag:'Etiqueta'})[y.preset]||y.preset)}</b> · fonte ${escH(y.font)} · letra ${escH(({sombra:'sem fundo',nenhum:'sem fundo e sem sombra',caixa:'em caixa',faixa:'em faixa'})[y.lyrBox]||y.lyrBox)}
         <span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${y.accent};vertical-align:-2px;margin-left:6px"></span> <span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${y.box};vertical-align:-2px;outline:1px solid #444"></span></div>
@@ -679,7 +698,7 @@ $('#secBody').addEventListener('click',e=>{if(V()!=='roteiro')return;const b=e.t
   if(b.id==='rgNext'){playNext();return}
   if(b.id==='rgEdit'){rEdit=!rEdit;renderRoteiro();return}
   if(b.id==='raGo'){const t=$('#raType').value;let ref=$('#raRef')?$('#raRef').value:null;let cfg;
-    if(['song','name','text','deck','aviso'].includes(t)&&!ref){toast('Não tem nenhum desse tipo salvo ainda');return}
+    if(['song','name','text','deck','aviso','event'].includes(t)&&!ref){toast('Não tem nenhum desse tipo salvo ainda');return}
     if(t==='bible'&&!ref){toast('Digite a referência');return}
     if(t==='timer')cfg={...DB.timer};if(['sep','timer','placar','credits','qr'].includes(t))ref=null;
     p.items.push({id:uid(),type:t,ref,label:$('#raLabel').value.trim()||(t==='sep'?'Nova seção':''),cfg});save();renderRoteiro();renderList();return}
@@ -801,7 +820,20 @@ function renderCenter(){
       <button id="titleLive" title="Mostra o título da música como nome/cargo">Título no ar</button>
       <button data-rot="1" title="Adicionar ao roteiro da programação">+ Roteiro</button><button id="editSong">Editar</button>`;
     const pv=PREV._next&&PREV._next.kind==='song'&&PREV._next.id===s.id?PREV._next.idx:-1;
-    B.innerHTML=`<div class="slides">${sl.map((x,i)=>`<div class="slide${isLive&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${x.lab?`<span class="lab">${escH(x.lab)}</span>`:''}${escH(x.text)}</div>`).join('')}
+    const mc=DB.cfg.mu;
+    B.innerHTML=`<div class="row" style="margin:-4px 0 12px;gap:8px;flex-wrap:wrap;align-items:center">
+      <button id="muShow" class="${LIVE.mu.on&&LIVE.mu.title===muData(s).title?'b-live':''}" style="flex:0 0 auto">♪ Nome da música no canto</button>
+      <input type="text" id="muTitle" value="${escH(s.showTitle||s.title)}" placeholder="Nome que aparece" style="flex:0 1 200px;padding:6px 9px" title="Como o nome da música aparece no canto">
+      <input type="text" id="muArtist" value="${escH(s.showArtist!=null&&s.showArtist!==''?s.showArtist:(s.artist||''))}" placeholder="Artista / ministério" style="flex:0 1 180px;padding:6px 9px" title="Artista que aparece embaixo do nome">
+      <label class="chk" style="margin:0;flex:0 0 auto"><input type="checkbox" id="muAuto" ${mc.auto?'checked':''}> mostrar sozinho ao começar</label>
+      <span class="sub" style="flex:0 0 auto">por</span><select id="muDur" style="width:auto;flex:0 0 auto;padding:5px 8px">${[[0,'fica'],[8,'8 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']].map(([v,l])=>`<option value="${v}"${+mc.dur===v?' selected':''}>${l}</option>`).join('')}</select>
+      <div class="seg" id="muPos" style="flex:0 0 auto">${[['se','↖'],['sd','↗'],['ie','↙'],['id','↘']].map(([k,l])=>`<button data-v="${k}" class="${mc.pos===k?'on':''}">${l}</button>`).join('')}</div>
+      <div class="seg" id="muSize" style="flex:0 0 auto">${[[.8,'P'],[1,'M'],[1.3,'G']].map(([k,l])=>`<button data-v="${k}" class="${+mc.size===k?'on':''}">${l}</button>`).join('')}</div>
+      <label class="chk" style="margin:0;flex:0 0 auto"><input type="checkbox" id="muArt" ${mc.artist!==false?'checked':''}> artista</label>
+      <span class="sp" style="flex:1"></span><button id="lyrLook" class="${ui.lyrLook?'b-acc':''}" style="flex:0 0 auto">🎨 Aparência da letra</button><button id="interBtn" class="b-acc" style="flex:0 0 auto" title="Tira a letra e a seta continua de onde parou (tecla .)">⏸ Interlúdio <kbd>.</kbd></button></div>
+      ${ui.lyrLook?lyrQuick():''}
+      <div class="slides">${sl.map((x,i)=>x.blank?`<div class="slide blank${isLive&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}" style="border-style:dashed"><span class="n">${i+1}</span>⏸ ${escH(x.lab)} (sem letra)</div>`:`<div class="slide${isLive&&cur.idx===i&&!cur.inter?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${x.lab?`<span class="lab">${escH(x.lab)}</span>`:''}${escH(x.text)}</div>`).join('')}
+      <div class="slide blank" id="interCard" style="border-style:dashed">⏸ Interlúdio<br><span style="font-weight:500;font-size:12px">tira a letra e continua daqui</span></div>
       <div class="slide blank" data-blank="ly">⬛ Tirar letra do ar</div></div>`;
     return;
   }
@@ -843,6 +875,23 @@ function renderCenter(){
   }
   renderStyle();
 }
+function lyrQuick(){const y=DB.style;const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
+  const F=['Montserrat','Roboto','Poppins','Inter','Roboto Condensed','Oswald','Bebas Neue','Nunito','Playfair Display'];
+  return`<div class="card" id="lyrQuick" style="margin-bottom:14px"><div class="row"><h3 style="flex:1">Aparência da letra <span class="sub" style="font-weight:500">— vale para a programação “${escH(curProg().name)}”; a prévia mostra na hora</span></h3><button class="b-sm" id="lyrLookX" style="flex:0 0 auto">Fechar</button></div>
+  <div class="grid3">
+    <div><label class="f">Posição</label><select data-k="lyrPos">${opt([['inferior','Embaixo'],['centro','Centro'],['topo','Em cima']],y.lyrPos)}</select></div>
+    <div><label class="f">Distância da borda <span id="vlyrY">${y.lyrY??60}px</span></label><input type="range" data-k="lyrY" min="0" max="500" step="5" value="${y.lyrY??60}"></div>
+    <div><label class="f">Largura máxima <span id="vlyrWidth">${y.lyrWidth||88}%</span></label><input type="range" data-k="lyrWidth" min="40" max="100" step="2" value="${y.lyrWidth||88}"></div>
+    <div><label class="f">Fonte</label><select data-k="lyfont">${opt(F.map(f=>[f,f]),y.lyfont)}</select></div>
+    <div><label class="f">Tamanho <span id="vlyrSize">${y.lyrSize}%</span></label><input type="range" data-k="lyrSize" min="50" max="200" step="5" value="${y.lyrSize}"></div>
+    <div><label class="f">Cor</label><div class="colorrow"><input type="color" data-k="lyrColor" value="${y.lyrColor||'#ffffff'}"><div class="swatches">${['#ffffff','#f5b82e','#cfdc2b','#000000'].map(c=>`<i style="background:${c};outline:1px solid #444" data-sw="lyrColor" data-c="${c}"></i>`).join('')}</div></div></div>
+    <div><label class="f">Fundo</label><select data-k="lyrBox">${opt([['sombra','Sem fundo (com sombra)'],['nenhum','Sem fundo e sem sombra'],['caixa','Caixa'],['faixa','Faixa degradê']],y.lyrBox)}</select></div>
+    <div><label class="f">Animação</label><select data-k="lyrAnim">${opt([['fade','Suave (fade)'],['nenhuma','Sem animação'],['subir','Subindo'],['zoom','Zoom']],y.lyrAnim||'fade')}</select></div>
+    <div><label class="f">Alinhamento</label><select data-k="lyrAlign">${opt([['center','Centro'],['left','Esquerda'],['right','Direita']],y.lyrAlign||'center')}</select></div>
+    <div><label class="f">Entrelinha <span id="vlyrLine">${y.lyrLine||1.24}</span></label><input type="range" data-k="lyrLine" min="0.9" max="1.8" step="0.02" value="${y.lyrLine||1.24}"></div>
+    <div><label class="chk" style="margin-top:28px"><input type="checkbox" data-k="lyrBold" ${y.lyrBold!==false?'checked':''}> Negrito</label><label class="chk"><input type="checkbox" data-k="lyrUpper" ${y.lyrUpper?'checked':''}> MAIÚSCULAS</label></div>
+    <div><label class="chk" style="margin-top:28px"><input type="checkbox" data-k="lyrStroke" ${y.lyrStroke?'checked':''}> Contorno preto</label></div>
+  </div><div class="hint">Quer guardar esse visual para usar de novo? Na aba <b>Estilo</b> › Templates › “Salvar o layout atual como template”.</div></div>`}
 function creditsCard(){const c=DB.credits;return`<div class="card" style="max-width:760px"><h3>Créditos rolando (fim do culto, espetáculo)</h3>
   <div class="hint" style="margin-top:0">Uma linha por pessoa. Use “Função: Nome” para a função aparecer em cima, pequena. Linha em branco dá um espaço.</div>
   <div class="grid2"><div><label class="f">Título</label><input type="text" id="crTitle" value="${escH(c.title)}"></div><div><label class="f">Velocidade</label><input type="range" id="crSpeed" min="30" max="160" step="5" value="${c.speed}"></div></div>
@@ -868,7 +917,7 @@ const coll=()=>({nomes:DB.names,textos:DB.texts,avisos:DB.avisos})[V()];
 const selKey=()=>({nomes:'nameId',textos:'textId',avisos:'avisoId'})[V()];
 $('#secBody').addEventListener('click',e=>{
   const sl=e.target.closest('.slide');
-  if(sl){if(sl.dataset.blank){off(sl.dataset.blank);return}
+  if(sl){if(sl.id==='interCard'){interlude();return}if(sl.dataset.blank){off(sl.dataset.blank);return}
     const i=+sl.dataset.i;
     if(V()==='musicas')showItem('song',ui.songId,i);
     else if(V()==='midia')showItem('deck',ui.deckId,i);
@@ -895,6 +944,23 @@ function livePreview(){const k=V();if(!['nomes','textos','avisos'].includes(k))r
 $('#secBody').addEventListener('input',e=>{if(e.target.closest('input,textarea'))livePreview()});
 $('#secBody').addEventListener('change',e=>{if(e.target.closest('select,input[type=range]'))livePreview()});
 $('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(V())){e.preventDefault();$('#aLive')&&$('#aLive').click()}});
+$('#secBody').addEventListener('click',e=>{if(V()!=='musicas')return;const b=e.target.closest('button');if(!b)return;const c=DB.cfg.mu;const s=curSong();
+  if(b.id==='muShow'){if(LIVE.mu.on&&s&&LIVE.mu.title===s.title)off('mu');else showMusic(s);renderCenter()}
+  if(b.id==='interBtn')interlude();
+  if(b.id==='lyrLook'||b.id==='lyrLookX'){ui.lyrLook=b.id==='lyrLook'?!ui.lyrLook:false;renderCenter();if(ui.lyrLook)lyrPrevShow();return}
+  const swq=e.target.closest&&e.target.closest('#lyrQuick [data-sw]');
+  if(b.closest('#muPos')){c.pos=b.dataset.v;save();renderCenter();if(LIVE.mu.on)goLive('mu',{...LIVE.mu,pos:c.pos});else if(s){PREV={mu:muData(s)};drawMonitors()}}
+  if(b.closest('#muSize')){c.size=+b.dataset.v;save();renderCenter();if(LIVE.mu.on)goLive('mu',{...LIVE.mu,size:c.size});else if(s){PREV={mu:muData(s)};drawMonitors()}}});
+$('#secBody').addEventListener('input',e=>{if(V()!=='musicas')return;const id=e.target.id;if(id!=='muTitle'&&id!=='muArtist')return;const s=curSong();if(!s)return;
+  if(id==='muTitle')s.showTitle=e.target.value.trim()===s.title?'':e.target.value.trim();else s.showArtist=e.target.value.trim()===(s.artist||'')?'':e.target.value.trim();save();
+  const d=muData(s);if(LIVE.mu.on)goLive('mu',d);else{PREV={mu:d};drawMonitors()}});
+$('#secBody').addEventListener('input',e=>{if(V()!=='musicas'||!e.target.closest('#lyrQuick'))return;const k=e.target.dataset.k;if(!k)return;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.type==='range')v=+v;setStyle(k,v);lyrPrevShow()});
+$('#secBody').addEventListener('change',e=>{if(V()!=='musicas'||!e.target.closest('#lyrQuick'))return;const k=e.target.dataset.k;if(!k||e.target.type==='range')return;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;setStyle(k,v);lyrPrevShow()});
+$('#secBody').addEventListener('click',e=>{if(V()!=='musicas')return;const sw=e.target.closest('#lyrQuick [data-sw]');if(!sw)return;setStyle(sw.dataset.sw,sw.dataset.c);renderCenter();lyrPrevShow()});
+function lyrPrevShow(){if(PREV.ly)return drawMonitors();const s=curSong();const sl=s?parseSong(s).filter(x=>!x.blank):[];PREV={ly:{text:sl[0]?sl[0].text:'Assim fica a letra\nna transmissão',ref:''}};drawMonitors()}
+$('#secBody').addEventListener('change',e=>{if(V()!=='musicas')return;const c=DB.cfg.mu;
+  if(e.target.id==='muAuto'){c.auto=e.target.checked;save()}if(e.target.id==='muDur'){c.dur=+e.target.value;save()}
+  if(e.target.id==='muArt'){c.artist=e.target.checked;save();const s=curSong();if(LIVE.mu.on)goLive('mu',{...LIVE.mu,artist:c.artist});else if(s){PREV={mu:muData(s)};drawMonitors()}}});
 $('#secHead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||V()!=='musicas')return;const s=curSong();
   if(b.dataset.v!==undefined&&s){DB.cfg.lines[s.id]=+b.dataset.v;save();if(cur.kind==='song'&&cur.id===s.id){cur.idx=Math.min(cur.idx,parseSong(s).length-1);setNext()}renderCenter();renderList();drawMonitors()}
   if(b.dataset.g)jumpGroup(b.dataset.g);
@@ -1151,6 +1217,7 @@ function renderDeck(){
   H.innerHTML=`<div style="min-width:0;flex:1"><h2>${escH(d.name)}</h2><div class="sub">${d.slides.length} slide(s)</div></div>
     <span class="sub">Ajuste</span><div class="seg" id="dkFit"><button data-v="contain" class="${d.fit!=='cover'?'on':''}">Inteira</button><button data-v="cover" class="${d.fit==='cover'?'on':''}">Preencher tela</button></div>
     <span class="sub">Fundo</span><div class="seg" id="dkBg"><button data-v="preto" class="${d.bg!=='transparente'?'on':''}">Preto</button><button data-v="transparente" class="${d.bg==='transparente'?'on':''}">Transparente</button></div>
+    <span class="sub">Transparência</span><input type="range" id="dkOp" min="10" max="100" step="5" value="${Math.round((d.opacity??1)*100)}" style="width:110px" title="Opacidade da imagem"><span class="sub" id="dkOpV">${Math.round((d.opacity??1)*100)}%</span>
     <button data-rot="1">+ Roteiro</button><button id="dkRen">Renomear</button><div style="flex-basis:100%;height:0"></div>
     <span class="sub">Usar como <b>logo / selo no canto</b>:</span>
     <div class="seg" id="lgPos">${[['se','↖'],['sd','↗'],['ie','↙'],['id','↘']].map(([k,l])=>`<button data-v="${k}" class="${DB.cfg.logo.pos===k?'on':''}" title="canto">${l}</button>`).join('')}</div>
@@ -1161,6 +1228,8 @@ function renderDeck(){
     <div class="slide blank th" data-blank="img" style="background:var(--p1)">⬛ Tirar imagem do ar</div></div>${qrCard()}`;
   const miss=d.slides.filter(m=>!MEDIA[m]);if(miss.length)Promise.all(miss.map(loadMedia)).then(()=>{if(V()==='midia'&&ui.deckId===d.id)renderDeck()});
 }
+$('#secHead').addEventListener('input',e=>{if(V()!=='midia'||e.target.id!=='dkOp')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;d.opacity=+e.target.value/100;$('#dkOpV').textContent=e.target.value+'%';save();
+  if(cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on)goLive('img',{...LIVE.img,opacity:d.opacity});else if(PREV.img){PREV.img={...PREV.img,opacity:d.opacity};drawMonitors()}});
 $('#secHead').addEventListener('click',async e=>{if(V()!=='midia')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;const b=e.target.closest('button');if(!b)return;
   if(b.closest('#dkFit')){d.fit=b.dataset.v;save();renderDeck();if(cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on)goLive('img',{...LIVE.img,fit:d.fit})}
   if(b.closest('#dkBg')){d.bg=b.dataset.v;save();renderDeck();if(cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on)goLive('img',{...LIVE.img,bg:d.bg})}
@@ -1193,6 +1262,21 @@ $('#secBody').addEventListener('click',async e=>{const b=e.target.closest('butto
   if(id==='qrOff'){off('qr')}
   if(b.dataset.rotqr)addToRot('qr',null,(DB.qrc.l1+' '+DB.qrc.l2).trim()||'QR Code');
 });
+$('#secBody').addEventListener('input',e=>{if(V()!=='timer')return;const k=e.target.dataset.ev;if(!k)return;const ev=curEvent();let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(k==='hours')v=v==='1';if(k==='size')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on&&LIVE.cd.name===ev.name)evLive();if(k==='name'){const o=$('#evSel option:checked');if(o)o.textContent=v}});
+$('#secBody').addEventListener('change',e=>{if(V()!=='timer')return;
+  if(e.target.id==='evSel'){evSel=e.target.value;renderTimer();evPrev()}
+  if(e.target.dataset.ev&&e.target.tagName==='SELECT'){const ev=curEvent();let v=e.target.value;const k=e.target.dataset.ev;if(k==='hours')v=v==='1';if(k==='size')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on)evLive()}
+  if(e.target.id==='evLogoFile'){const f=e.target.files[0];if(!f)return;imageFileToData(f).then(async d=>{const id='m'+uid();MEDIA[id]=d;await idbPut('media',id,d);curEvent().logo=id;save();renderTimer();evPrev()})}});
+$('#secBody').addEventListener('click',async e=>{if(V()!=='timer')return;const b=e.target.closest('button');if(!b)return;const id=b.id;
+  if(id==='evNew'){const ev={id:'e'+uid(),name:'Novo evento',date:new Date(Date.now()+7*864e5).toISOString().slice(0,10),time:'19:00',logo:null,above:'FALTAM',endText:'É HOJE!',todayText:'É HOJE!',hours:true,pos:'se',size:1,lado:false,color:'#ffffff'};DB.events.push(ev);evSel=ev.id;save();renderTimer();evPrev()}
+  if(id==='evPrev')evPrev();
+  if(id==='evGo'){await evLive();renderTimer()}
+  if(id==='evOff'){off('cd');renderTimer()}
+  if(id==='evLogo')$('#evLogoFile').click();
+  if(id==='evLogoX'){curEvent().logo=null;save();renderTimer();evPrev()}
+  if(id==='evDel'){const ev=curEvent();if(!confirm('Excluir “'+ev.name+'”?'))return;DB.events=DB.events.filter(x=>x!==ev);evSel=null;save();renderTimer()}
+  if(b.dataset.rotev){const ev=curEvent();addToRot('event',ev.id,ev.name)}});
 /* ================= TIMER ================= */
 function startTimerData(t){
   const o={mode:t.mode,label:t.label||'',pos:t.pos||'dir',endText:t.endText||'00:00',secs:!!t.secs,running:true};
@@ -1200,10 +1284,32 @@ function startTimerData(t){
   else if(t.mode==='ate'){const[h,m]=String(t.at||'19:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);o.endAt=d.getTime();o.total=o.endAt-Date.now();o.mode='regressivo'}
   else if(t.mode==='cronometro'){o.startAt=Date.now();o.acc=0}
   return o}
+let evSel=null;
+function curEvent(){return DB.events.find(x=>x.id===evSel)||DB.events[0]}
+function evData(ev){if(!ev)return null;const at=new Date((ev.date||'2026-12-25')+'T'+(ev.time||'00:00')).getTime();return{name:ev.name,at,logo:ev.logo,above:ev.above,endText:ev.endText,todayText:ev.todayText,hours:ev.hours,pos:ev.pos,size:ev.size,lado:ev.lado,color:ev.color}}
+function eventCard(){const ev=curEvent();if(!ev)return'';const opt=(a,v)=>a.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
+  return`<div class="card" style="max-width:760px;margin-top:14px"><div class="row"><h3 style="flex:1">Contagem para evento (“Faltam X dias”)</h3>
+    <select id="evSel" style="flex:0 0 200px">${DB.events.map(e=>`<option value="${e.id}"${e.id===ev.id?' selected':''}>${escH(e.name)}</option>`).join('')}</select><button id="evNew" style="flex:0 0 auto">+ Novo</button></div>
+  <div class="hint" style="margin-top:2px">Coloque a data e a hora: a conta é automática todo dia. No próprio dia mostra as horas que faltam (ou “É HOJE!”).</div>
+  <div class="grid3"><div><label class="f">Nome do evento</label><input type="text" data-ev="name" value="${escH(ev.name)}"></div>
+    <div><label class="f">Data</label><input type="date" data-ev="date" value="${ev.date}" style="background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px;width:100%;color:inherit"></div>
+    <div><label class="f">Hora</label><input type="time" data-ev="time" value="${ev.time}"></div>
+    <div><label class="f">Texto em cima</label><input type="text" data-ev="above" value="${escH(ev.above)}"></div>
+    <div><label class="f">No dia, mostrar</label><select data-ev="hours">${opt([['1','Horas que faltam'],['0','Texto (ex.: É HOJE!)']],ev.hours?1:0)}</select></div>
+    <div><label class="f">Quando chegar</label><input type="text" data-ev="endText" value="${escH(ev.endText)}"></div>
+    <div><label class="f">Logo do evento</label><div class="row"><button id="evLogo">${ev.logo?'Trocar logo':'Escolher imagem'}</button>${ev.logo?'<button id="evLogoX" class="b-ghost" style="color:var(--live)">Tirar</button>':''}</div></div>
+    <div><label class="f">Posição</label><select data-ev="pos">${opt([['se','Canto sup. esquerdo'],['sd','Canto sup. direito'],['ie','Canto inf. esquerdo'],['id','Canto inf. direito'],['centro','Centro (grande)']],ev.pos)}</select></div>
+    <div><label class="f">Tamanho</label><select data-ev="size">${opt([[.7,'Pequeno'],[1,'Médio'],[1.4,'Grande'],[1.8,'Muito grande']],ev.size)}</select></div>
+    <div><label class="f">Cor do número</label><input type="color" data-ev="color" value="${ev.color||'#ffffff'}"></div>
+    <div><label class="chk" style="margin-top:30px"><input type="checkbox" data-ev="lado" ${ev.lado?'checked':''}> Texto ao lado do logo</label></div></div>
+  <div class="acts"><button class="b-prev big" id="evPrev">Prévia</button><button class="b-live big" id="evGo">▶ Contagem no ar</button>${LIVE.cd.on?'<button id="evOff">Tirar</button>':''}<button data-rotev="1">+ Roteiro</button>${DB.events.length>1?'<button id="evDel" class="b-ghost" style="color:var(--live)">Excluir evento</button>':''}</div>
+  <input type="file" id="evLogoFile" accept="image/*" hidden></div>`}
+function evPrev(){const d=evData(curEvent());if(!d)return;if(d.logo&&!MEDIA[d.logo])loadMedia(d.logo).then(()=>{PREV={cd:{...evData(curEvent()),src:MEDIA[d.logo]}};drawMonitors()});PREV={cd:{...d,src:d.logo?MEDIA[d.logo]:''}};drawMonitors()}
+async function evLive(){const d=evData(curEvent());if(d.logo){await loadMedia(d.logo);await pushMedia(d.logo)}goLive('cd',d)}
 function stoppedTimer(f){const o=startTimerData(f);o.running=false;if(o.mode==='regressivo'){o.remain=o.total||Math.max(0,o.endAt-Date.now())}else if(o.mode==='cronometro'){o.acc=0}return o}
 function timerForm(){const t=DB.timer;return{mode:t.mode,min:+$('#tMin')?.value||t.min,at:$('#tAt')?.value||t.at,label:$('#tLab').value,pos:t.pos,endText:$('#tEnd')?.value??t.endText,secs:$('#tSecs')?.checked}}
 function renderTimer(){
-  const t=DB.timer;const L=LIVE.tm;
+  const t=DB.timer;const L=LIVE.tm;setTimeout(()=>{if(V()==='timer'&&!PREV.tm&&!PREV.cd){PREV={tm:stoppedTimer(t)};drawMonitors()}},0);
   $('#secHead').innerHTML=`<h2>Timer</h2><span class="sub">Contagem regressiva, cronômetro ou relógio</span>`;
   const modeBtn=(k,l)=>`<button data-tm="${k}" class="${t.mode===k?'on':''}">${l}</button>`;
   $('#secBody').innerHTML=`<div class="card" style="max-width:760px">
@@ -1217,15 +1323,17 @@ function renderTimer(){
     ${t.mode==='relogio'?`<label class="chk"><input type="checkbox" id="tSecs" ${t.secs?'checked':''}> Mostrar segundos</label>`:''}
     <label class="f">Posição</label><div class="seg" id="tPos">${[['dir','Canto direito'],['esq','Canto esquerdo'],['centro','Centro grande'],['tela','Tela cheia']].map(([k,l])=>`<button data-v="${k}" class="${t.pos===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="bigclock" id="tLiveVal" style="${L.on?'':'color:var(--mu)'}">${L.on?'':'—'}</div>
-    <div class="acts">${t.mode!=='relogio'?`<button class="big" id="tStill" title="Entra no ar com o tempo cheio, sem começar a contar">⏸ No ar parado</button>`:''}<button class="b-live big" id="tGo">▶ ${t.mode==='relogio'?'Relógio no ar':L.on?'Reiniciar e contar':'No ar contando'}</button></div>
+    <div class="acts"><button class="b-prev big" id="tPrevB">Prévia</button>${t.mode!=='relogio'?`<button class="big" id="tStill" title="Entra no ar com o tempo cheio, sem começar a contar">⏸ No ar parado</button>`:''}<button class="b-live big" id="tGo">▶ ${t.mode==='relogio'?'Relógio no ar':L.on?'Reiniciar e contar':'No ar contando'}</button></div>
     ${L.on&&L.mode!=='relogio'?`<div class="acts"><button class="big ${L.running?'':'b-acc'}" id="tPause">${L.running?'⏸ Pausar':'▶ Play'}</button><button id="tReset" title="Volta ao tempo inicial, parado">⟲ Voltar ao início</button>${L.mode==='regressivo'?'<button id="tM1">− 1 min</button><button id="tP1">+ 1 min</button>':''}<button id="tOff" class="b-ghost" style="color:var(--live)">Tirar do ar</button></div>`:L.on?`<div class="acts"><button id="tOff" class="b-ghost" style="color:var(--live)">Tirar do ar</button></div>`:''}
-    <div class="acts"><button data-rot="1">+ Roteiro</button><span class="hint" style="align-self:center;margin:0">Mexeu nas opções? A prévia mostra na hora.</span></div>
+    <div class="acts"><button data-rot="1">+ Roteiro</button><span class="hint" style="align-self:center;margin:0">Mexeu nas opções? A prévia mostra na hora.</span></div></div>
+    ${eventCard()}<div>
     <div class="hint">Exemplos: 5 min antes do culto (“O culto começa em”), tempo do pregador no retorno, gincana. O timer roda na saída: se este computador travar, ele continua contando.</div></div>`;
 }
 $('#secBody').addEventListener('click',e=>{if(V()!=='timer')return;const b=e.target.closest('button');if(!b)return;const t=DB.timer;
   const keep=()=>{const f=timerForm();Object.assign(t,{min:f.min,at:f.at,label:f.label,endText:f.endText,secs:f.secs});save()};
   if(b.dataset.tm){keep();t.mode=b.dataset.tm;save();renderTimer();PREV={tm:stoppedTimer(timerForm())};drawMonitors();return}
   if(b.closest('#tPos')){keep();t.pos=b.dataset.v;save();if(LIVE.tm.on)goLive('tm',{...LIVE.tm,pos:t.pos});renderTimer();PREV={tm:stoppedTimer(timerForm())};drawMonitors();return}
+  if(b.id==='tPrevB'){keep();PREV={tm:stoppedTimer(timerForm())};drawMonitors()}
   if(b.id==='tStill'){keep();goLive('tm',stoppedTimer(timerForm()));renderTimer();renderList()}
   if(b.id==='tGo'){keep();goLive('tm',startTimerData(timerForm()));renderTimer();renderList()}
   const L=LIVE.tm;
@@ -1248,17 +1356,34 @@ $('#secBody').addEventListener('change',e=>{if(V()!=='timer')return;const f=time
 function renderScore(){
   const s=DB.score;const on=LIVE.sc.on;
   $('#secHead').innerHTML=`<h2>Placar</h2><span class="sub">${on?'<b style="color:var(--live)">● NO AR</b> — os pontos mudam na hora':'Monte e coloque no ar'}</span>`;
-  const team=k=>{const t=s[k];return`<div class="team"><div class="colorrow"><input type="color" data-sc="${k}.color" value="${t.color}"><input type="text" data-sc="${k}.name" value="${escH(t.name)}" placeholder="Nome"></div>
+  const team=k=>{const t=s[k];return`<div class="team"><div class="colorrow"><input type="color" data-sc="${k}.color" value="${t.color}"><input type="text" data-sc="${k}.hex" value="${t.color}" style="width:96px;flex:none;font-family:ui-monospace,monospace" title="Código da cor"><input type="text" data-sc="${k}.name" value="${escH(t.name)}" placeholder="Nome"></div>
     <div class="pts"><button data-pt="${k}" data-d="-1">−</button><b>${t.score}</b><button data-pt="${k}" data-d="1" class="b-acc">+</button></div>
-    <div class="acts" style="margin-top:8px"><button data-pt="${k}" data-d="2" class="b-sm">+2</button><button data-pt="${k}" data-d="3" class="b-sm">+3</button><button data-pt="${k}" data-d="5" class="b-sm">+5</button><button data-pt="${k}" data-d="10" class="b-sm">+10</button></div></div>`};
+    <div class="acts" style="margin-top:8px"><button data-pt="${k}" data-d="2" class="b-sm">+2</button><button data-pt="${k}" data-d="3" class="b-sm">+3</button><button data-pt="${k}" data-d="5" class="b-sm">+5</button><button data-pt="${k}" data-d="10" class="b-sm">+10</button><span class="sp" style="flex:1"></span><button data-goal="${k}" class="b-live b-sm" title="Ponto + animação GOL na tela">⚽ GOL!</button></div></div>`};
+  const K=DB.scoreClock;const clk=()=>{const ms=K.running?Date.now()-K.startAt+(K.acc||0):(K.acc||0);let x=Math.floor(ms/1000);if(K.down)x=Math.max(0,K.limit*60-x);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
   $('#secBody').innerHTML=`<div class="card" style="max-width:820px"><div class="score">${team('a')}${team('b')}</div>
     <div class="grid2"><div><label class="f">Texto do meio (opcional)</label><input type="text" data-sc="info" value="${escH(s.info||'')}" placeholder="Ex.: 1ª rodada"></div>
     <div><label class="f">Posição</label><div class="seg" id="scPos">${[['esq','Topo esq.'],['centro','Topo centro'],['dir','Topo dir.'],['baixo','Embaixo']].map(([k,l])=>`<button data-v="${k}" class="${s.pos===k?'on':''}">${l}</button>`).join('')}</div></div></div>
+    <div class="card" style="background:var(--bg);margin:14px 0 0"><div class="row"><h3 style="flex:1">Cronômetro do jogo (junto do placar)</h3><label class="chk" style="margin:0;flex:0 0 auto"><input type="checkbox" id="kShow" ${K.show?'checked':''}> mostrar no placar</label></div>
+      <div class="row" style="align-items:center"><div class="bigclock" id="kVal" style="flex:0 0 200px;font-size:48px">${clk()}</div>
+      <button id="kPlay" class="${K.running?'':'b-acc'}" style="flex:0 0 auto">${K.running?'⏸ Pausar':'▶ Iniciar'}</button><button id="kReset" style="flex:0 0 auto">⟲ Zerar</button>
+      <div style="flex:0 0 auto"><label class="f" style="margin-top:0">Acréscimo</label><div class="row" style="flex-wrap:nowrap"><button id="kAddM" class="b-sm">−</button><b style="min-width:34px;text-align:center">+${K.add||0}</b><button id="kAddP" class="b-sm">+</button></div></div>
+      <div style="flex:0 0 auto"><label class="f" style="margin-top:0">Tipo</label><select id="kDown" style="width:auto">${[['0','Progressivo'],['1','Regressivo']].map(([v,l])=>`<option value="${v}"${(K.down?'1':'0')===v?' selected':''}>${l}</option>`).join('')}</select></div>
+      ${K.down?`<div style="flex:0 0 90px"><label class="f" style="margin-top:0">Minutos</label><input type="number" id="kLimit" value="${K.limit}" min="1"></div>`:''}</div></div>
     <div class="acts"><button class="b-prev big" id="scPrevB">Prévia</button><button class="b-live big" id="scGo">▶ NO AR</button>${on?'<button id="scOff">Tirar do ar</button>':''}<button data-rot="1">+ Roteiro</button><button id="scZero" class="b-ghost">Zerar</button><button id="scSwap" class="b-ghost">Inverter lados</button></div></div>`;
 }
-function scoreData(){const s=DB.score;return{a:{...s.a},b:{...s.b},info:s.info,pos:s.pos}}
+function scoreData(extra){const s=DB.score;return{a:{...s.a},b:{...s.b},info:s.info,pos:s.pos,clock:{...DB.scoreClock},...(extra||{})}}
 function scorePush(){save();if(LIVE.sc.on)goLive('sc',scoreData());PREV={sc:scoreData()};drawMonitors()}
-$('#secBody').addEventListener('click',e=>{if(V()!=='placar')return;const b=e.target.closest('button');if(!b)return;const s=DB.score;
+setInterval(()=>{const e=$('#kVal');if(!e||V()!=='placar')return;const K=DB.scoreClock;const ms=K.running?Date.now()-K.startAt+(K.acc||0):(K.acc||0);let x=Math.floor(ms/1000);if(K.down)x=Math.max(0,K.limit*60-x);e.textContent=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')},250);
+$('#secBody').addEventListener('change',e=>{if(V()!=='placar')return;const K=DB.scoreClock;
+  if(e.target.id==='kShow'){K.show=e.target.checked;scorePush()}
+  if(e.target.id==='kDown'){K.down=e.target.value==='1';K.acc=0;K.running=false;scorePush();renderScore()}
+  if(e.target.id==='kLimit'){K.limit=+e.target.value||45;scorePush()}});
+$('#secBody').addEventListener('click',e=>{if(V()!=='placar')return;const b=e.target.closest('button');if(!b)return;const s=DB.score;const K=DB.scoreClock;
+  if(b.id==='kPlay'){const now=Date.now();if(K.running){K.acc=(K.acc||0)+(now-K.startAt);K.running=false}else{K.startAt=now;K.running=true;K.show=true}scorePush();renderScore();return}
+  if(b.id==='kReset'){K.running=false;K.acc=0;K.add=0;scorePush();renderScore();return}
+  if(b.id==='kAddP'||b.id==='kAddM'){K.add=Math.max(0,(K.add||0)+(b.id==='kAddP'?1:-1));scorePush();renderScore();return}
+  if(b.dataset.goal){const k=b.dataset.goal;s[k].score=(+s[k].score||0)+1;save();const g={team:s[k].name,color:s[k].color,word:'GOL!',t:Date.now()};
+    if(LIVE.sc.on)goLive('sc',scoreData({goal:g}));PREV={sc:scoreData({goal:g})};drawMonitors();renderScore();return}
   if(b.dataset.pt){s[b.dataset.pt].score=Math.max(0,(+s[b.dataset.pt].score||0)+(+b.dataset.d));scorePush();renderScore();return}
   if(b.closest('#scPos')){s.pos=b.dataset.v;scorePush();renderScore();return}
   if(b.id==='scPrevB'){PREV={sc:scoreData()};drawMonitors()}
@@ -1268,10 +1393,10 @@ $('#secBody').addEventListener('click',e=>{if(V()!=='placar')return;const b=e.ta
   if(b.id==='scSwap'){[s.a,s.b]=[s.b,s.a];scorePush();renderScore()}
 });
 $('#secBody').addEventListener('input',e=>{if(V()!=='placar')return;const k=e.target.dataset.sc;if(!k)return;const s=DB.score;
-  const [a,b]=k.split('.');if(b)s[a][b]=e.target.value;else s[a]=e.target.value;clearTimeout(s._t);s._t=setTimeout(()=>{delete s._t;scorePush()},250)});
+  const [a,b]=k.split('.');if(b==='hex'){const v=e.target.value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){s[a].color=v.startsWith('#')?v:'#'+v;const c=document.querySelector(`[data-sc="${a}.color"]`);if(c)c.value=s[a].color}else return}else if(b){s[a][b]=e.target.value;if(b==='color'){const h=document.querySelector(`[data-sc="${a}.hex"]`);if(h)h.value=e.target.value}}else s[a]=e.target.value;clearTimeout(s._t);s._t=setTimeout(()=>{delete s._t;scorePush()},250)});
 
 /* ================= backup ================= */
-function exportJson(){const b=new Blob([JSON.stringify({gc:'nibgc',v:2,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer,progs:DB.progs,templates:DB.templates,models:DB.models},null,1)],{type:'application/json'});
+function exportJson(){const b=new Blob([JSON.stringify({gc:'nibgc',v:2,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer,progs:DB.progs,templates:DB.templates,models:DB.models,events:DB.events},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='GC-NIBGC-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('#fileJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.gc!=='nibgc')throw 0;
   const addAll=(dst,src,key)=>{(src||[]).forEach(x=>{if(!dst.some(y=>key(y)===key(x)))dst.push({...x,id:x.id||uid()})})};
@@ -1328,7 +1453,9 @@ function renderStyle(){
       <div><label class="f">Posição</label><select data-k="lyrPos">${opt([['inferior','Embaixo'],['centro','Centro'],['topo','Em cima']],y.lyrPos)}</select></div>
       <div><label class="f">Fonte</label><select data-k="lyfont">${opt(FONTS.map(f=>[f,f]),y.lyfont)}</select></div>
     </div>
-    <label class="f">Tamanho <span id="vlyrSize">${y.lyrSize}%</span></label><input type="range" data-k="lyrSize" min="60" max="180" step="5" value="${y.lyrSize}">
+    <div class="grid3"><div><label class="f">Tamanho <span id="vlyrSize">${y.lyrSize}%</span></label><input type="range" data-k="lyrSize" min="50" max="200" step="5" value="${y.lyrSize}"></div>
+    <div><label class="f">Distância da borda <span id="vlyrY">${y.lyrY??60}px</span></label><input type="range" data-k="lyrY" min="0" max="500" step="5" value="${y.lyrY??60}"></div>
+    <div><label class="f">Largura máxima <span id="vlyrWidth">${y.lyrWidth||88}%</span></label><input type="range" data-k="lyrWidth" min="40" max="100" step="2" value="${y.lyrWidth||88}"></div></div>
     <div class="grid3">
       <div><label class="f">Animação da letra</label><select data-k="lyrAnim">${opt([['fade','Suave (fade)'],['nenhuma','Sem animação (corte seco)'],['subir','Subindo'],['zoom','Zoom']],y.lyrAnim||'fade')}</select></div>
       <div><label class="f">Cor da letra</label><div class="colorrow"><input type="color" data-k="lyrColor" value="${y.lyrColor||'#ffffff'}"><div class="swatches">${['#ffffff','#f5b82e','#cfdc2b','#000000'].map(c=>`<i style="background:${c};outline:1px solid #444" data-sw="lyrColor" data-c="${c}"></i>`).join('')}</div></div></div>
@@ -1400,7 +1527,7 @@ function miniPreset(k){
 }
 let stT;
 function setStyle(k,v){DB.style[k]=v;DB.style.ts=Date.now();const pg=curProg();if(pg)pg.style={...DB.style};save();
-  const lab=$('#v'+k);if(lab)lab.textContent=k==='margin'||k==='lyrSpacing'?v+'px':k==='speed'?v+'×':k==='lyrLine'?v:v+'%';
+  const lab=$('#v'+k);if(lab)lab.textContent=['margin','lyrSpacing','lyrY'].includes(k)?v+'px':k==='speed'?v+'×':k==='lyrLine'?v:v+'%';
   LIVE.style=DB.style;drawMonitors();clearTimeout(stT);stT=setTimeout(()=>send({style:DB.style}),120)}
 $('#secBody').addEventListener('input',e=>{if(V()!=='estilo'||!cmEdit)return;const m=DB.models.find(x=>x.id===cmEdit);if(!m)return;
   const k=e.target.dataset.cm,kt=e.target.dataset.cmt;
@@ -1461,6 +1588,7 @@ addEventListener('keydown',e=>{
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}
   else if(e.key==='Enter'){e.preventDefault();take()}
   else if(e.key==='Escape'){e.preventDefault();off(cur.kind==='deck'?'img':'ly')}
+  else if(e.key==='.'&&cur.kind==='song'){e.preventDefault();interlude()}
   else if(/^[vcpbtfi]$/i.test(e.key)&&(V()==='musicas'||cur.kind==='song')){if(jumpGroup(e.key.toUpperCase()))e.preventDefault()}
 });
 
@@ -1512,8 +1640,8 @@ function dial(){
 function showInfo(i){setConn('ok',i.saidas>1?`${i.saidas} saídas conectadas`:'Saída conectada');$('#outInfo').textContent=i.ops>1?`${i.ops} operadores nesta sala`:''}
 function adopt(st){
   const mine=DB.style.ts||0,theirs=(st.style&&st.style.ts)||0;
-  const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF};
-  const L=['lt','ly','tk','img','tm','sc','lg','cr','qr'];
+  const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF};
+  const L=['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'];
   if(firstState&&!L.some(k=>st[k]&&st[k].on)&&L.some(k=>LIVE[k].on)){ /* saída vazia e este painel já tinha algo no ar: envia */
     const p={};L.forEach(k=>{if(LIVE[k].on)p[k]=LIVE[k]});if(mine>theirs)p.style=DB.style;
     firstState=false;if(p.img)pushMedia(p.img.id).then(()=>send(p));else send(p);return}
@@ -1527,7 +1655,7 @@ function adopt(st){
   else if(cur.kind==='deck'&&LIVE.img.on){const d=DB.decks.find(x=>x.id===cur.id);const i=d?d.slides.indexOf(LIVE.img.id):-1;if(i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
   if(LIVE.img.on&&LIVE.img.id&&!MEDIA[LIVE.img.id])loadMedia(LIVE.img.id).then(drawMonitors);
   drawMonitors();renderList();if(['musicas','midia','biblia'].includes(V()))renderCenter();
-  if(V()==='placar'&&LIVE.sc.on&&LIVE.sc.a&&!document.activeElement.closest?.('#secBody')){DB.score={...DB.score,a:{...LIVE.sc.a},b:{...LIVE.sc.b},info:LIVE.sc.info,pos:LIVE.sc.pos};renderScore()}
+  if(V()==='placar'&&LIVE.sc.on&&LIVE.sc.a&&!document.activeElement.closest?.('#secBody')){DB.score={...DB.score,a:{...LIVE.sc.a},b:{...LIVE.sc.b},info:LIVE.sc.info,pos:LIVE.sc.pos};if(LIVE.sc.clock)DB.scoreClock={...LIVE.sc.clock};renderScore()}
 }
 
 /* início */

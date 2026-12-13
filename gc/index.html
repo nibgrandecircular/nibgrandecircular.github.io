@@ -176,6 +176,21 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 .rtab tr.rsel td{background:rgba(46,194,126,.08)}
 .rtab tr.rlive td{background:rgba(229,56,59,.1)}
 .rtab tr[data-rid]{cursor:pointer}
+.psteps{display:flex;gap:8px;margin-bottom:10px}.psteps div{flex:1;background:var(--p2,#1b1f27);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.psteps b{background:var(--acc);color:#14171c;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pchip{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:20px;border:1.5px solid #3a404c;background:transparent;font-weight:700;font-size:13px;cursor:pointer}
+.pchip .eye{opacity:.55;font-size:12px}.pchip.off{opacity:.5}.pchip.on{border-color:#6b7385}
+.pchip.sel{border-color:#2ec27e;background:rgba(46,194,126,.15);color:#fff}
+.pchip .mv{color:var(--acc);font-size:11px;font-weight:800}
+.pwrap{display:flex;gap:14px;align-items:flex-start}
+.pside{flex:0 0 220px}
+.psel-box{background:var(--p2,#1b1f27);border-radius:8px;padding:12px;font-size:13px;text-align:center;margin-bottom:10px;line-height:1.45}
+.psel-box b{font-size:16px;color:#2ec27e;display:block}
+.ppad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:180px;margin:0 auto 6px}
+.ppad button{height:46px;font-size:18px;padding:0}
+#posTop{font-weight:700}
+@media(max-width:900px){.pwrap{flex-direction:column}.pside{flex:auto;width:100%}.psteps{display:none}}
 .rtab td.grip{width:18px;color:#5a6170;cursor:grab;font-size:14px;letter-spacing:-3px;user-select:none;padding-right:0}
 .rtab tr:hover td.grip{color:var(--acc)}
 .ritem[draggable]{cursor:grab}
@@ -218,6 +233,7 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
   <span style="color:var(--mu);font-size:12px;font-weight:600">Programação</span><select id="progSel" title="Cada programação tem seu layout e seu roteiro"></select>
   <button class="pill" id="salaBtn" title="Trocar a sala"><span style="color:var(--mu)">Sala</span> <span id="salaName">—</span></button>
   <div class="pill" id="connPill"><span class="dot wait" id="connDot"></span><span id="connText">Conectando…</span></div>
+  <button id="posTop" data-openpos="" title="Mudar de lugar a letra, a tarja, o logo... arrastando com o mouse">✥ Mover na tela</button>
   <button id="linkBtn" class="b-acc">🔗 Link para OBS / vMix</button>
   <button id="clearAll" class="b-live" title="Tira tudo do ar (F1)">LIMPAR TUDO</button>
 </header>
@@ -341,14 +357,23 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
   <div class="dlg-f"><button data-close>Cancelar</button><button class="b-acc" id="impGo">Importar</button></div>
 </div></div>
 
-<div class="modal" id="posModal"><div class="dlg" style="width:min(1280px,100%);max-height:96vh">
-  <div class="dlg-h"><h3>✥ Posicionar na tela <span class="sub" style="font-weight:500;color:var(--mu)">— arraste cada elemento com o mouse · setas = ajuste fino (Shift = 10 px)</span></h3><button class="b-ghost" data-close>✕</button></div>
+<div class="modal" id="posModal"><div class="dlg" style="width:min(1320px,100%);max-height:97vh">
+  <div class="dlg-h"><h3>✥ Mover na tela</h3><span class="sub" style="flex:1;margin-left:10px">programação <b id="posProg" style="color:var(--acc)"></b></span><button class="b-acc" data-close>✓ Pronto</button></div>
   <div class="dlg-b" style="padding:12px 16px">
-    <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px" id="posShow"></div>
-    <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;border:2px solid var(--acc)"><iframe id="posFrame" src="saida.html?monitor=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="Posicionar"></iframe></div>
-    <div class="row" style="margin-top:10px;align-items:center"><span id="posSel" class="sub" style="flex:1">Clique num elemento para selecionar.</span>
-      <button id="posResetOne" style="flex:0 0 auto">↺ Voltar este ao padrão</button><button id="posResetAll" style="flex:0 0 auto">↺ Voltar todos</button><button class="b-acc" data-close style="flex:0 0 auto">✓ Pronto</button></div>
-    <div class="hint">As posições ficam no layout da programação <b id="posProg"></b> e valem na hora para todas as saídas. Para guardar como modelo: Estilo › Templates › “Salvar o layout atual como template”.</div>
+    <div class="psteps"><div><b>1</b>Escolha o que quer mover</div><div><b>2</b>Arraste na tela com o mouse</div><div><b>3</b>Clique em <i>Pronto</i> — já fica salvo</div></div>
+    <div class="pchips" id="posShow"></div>
+    <div class="pwrap">
+      <div style="position:relative;flex:1;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;border:2px solid var(--acc)"><iframe id="posFrame" src="saida.html?monitor=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="Mover na tela"></iframe></div>
+      <div class="pside">
+        <div id="posSel" class="psel-box">Escolha um item acima<br>ou clique nele na tela.</div>
+        <div class="ppad"><span></span><button data-nudge="0,-1" title="Subir">▲</button><span></span><button data-nudge="-1,0" title="Esquerda">◀</button><button data-nudge="c" title="Voltar ao lugar padrão">↺</button><button data-nudge="1,0" title="Direita">▶</button><span></span><button data-nudge="0,1" title="Descer">▼</button><span></span></div>
+        <label class="chk" style="justify-content:center;margin:4px 0 10px"><input type="checkbox" id="posBig" checked> passos grandes (10 px)</label>
+        <button id="posResetOne" style="width:100%">↺ Voltar este ao lugar padrão</button>
+        <button id="posResetAll" class="b-ghost" style="width:100%;margin-top:6px">Voltar todos ao padrão</button>
+        <div class="hint" style="margin-top:12px">Dica: perto do lugar original ele “gruda” sozinho. No teclado: setas (Shift = 10 px).</div>
+      </div>
+    </div>
+    <div class="hint">Vale na hora para todas as saídas. Para reaproveitar em outra programação: Estilo › Templates › “Salvar o layout atual como template”.</div>
   </div></div></div>
 <input type="file" id="fileSongs" accept=".txt,.xml,.json,.pro,.pro6,.pro5,.sng,.chordpro,.cho" multiple hidden>
 <input type="file" id="fileJson" accept=".json,application/json" hidden>
@@ -680,7 +705,7 @@ function renderRoteiro(){
       <div style="flex:2"><h3>Layout desta programação</h3><div class="hint">Modelo de tarja <b>${escH(({nibcredito:'Crédito NIB',niblinha:'Tarja 1 linha NIB',classico:'Clássico',moderno:'Moderno',faixa:'Faixa',minimal:'Minimal',duplo:'Duas caixas',tag:'Etiqueta'})[y.preset]||y.preset)}</b> · fonte ${escH(y.font)} · letra ${escH(({sombra:'sem fundo',nenhum:'sem fundo e sem sombra',caixa:'em caixa',faixa:'em faixa'})[y.lyrBox]||y.lyrBox)}
         <span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${y.accent};vertical-align:-2px;margin-left:6px"></span> <span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${y.box};vertical-align:-2px;outline:1px solid #444"></span></div>
         <div class="hint">Escolher a programação lá em cima aplica este layout em todas as saídas. O que você mudar na aba <b>Estilo</b> fica salvo aqui.</div></div>
-      <div style="flex:0 0 auto;display:flex;gap:8px"><button data-openpos="">✥ Posicionar na tela</button><button class="b-acc" id="rgStyle">Editar layout</button></div></div></div>
+      <div style="flex:0 0 auto;display:flex;gap:8px"><button data-openpos="">✥ Mover na tela</button><button class="b-acc" id="rgStyle">Editar layout</button></div></div></div>
     <div class="card"><h3>Itens do roteiro</h3><div class="hint" style="margin-bottom:8px">Renomeie à vontade (ex.: “Louvor 1”, “Pregação – Pr. João”). Clique em <b>Abrir</b> ou no item da lista à esquerda para usar. Durante o culto, <kbd>⇧</kbd>+<kbd>→</kbd> vai para o próximo item.</div>
     <div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><button class="b-live" id="rgStopAll" style="flex:0 0 auto">■ Parar tudo</button><button id="rgNext" style="flex:0 0 auto">⏭ Próximo do roteiro</button><span class="hint" style="margin:0;flex:1">Clique = prévia · ▶ entra · ■ sai · segure ⋮⋮ e arraste para mudar a ordem</span><button id="rgEdit" class="${rEdit?'b-acc':''}" style="flex:0 0 auto">${rEdit?'✓ Pronto':'✎ Organizar'}</button></div>
     ${p.items.length?`<table class="rtab">${p.items.map((it,i)=>{const live=it.type!=='sep'&&itemLive(it);return`<tr data-rid="${it.id}" class="${it.id===rSel?'rsel':''}${live?' rlive':''}" draggable="true">
@@ -869,7 +894,7 @@ function renderCenter(){
       <span class="sub" style="flex:0 0 auto">por</span><select id="muDur" style="width:auto;flex:0 0 auto;padding:5px 8px">${[[0,'fica'],[8,'8 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']].map(([v,l])=>`<option value="${v}"${+mc.dur===v?' selected':''}>${l}</option>`).join('')}</select>
       <div class="seg" id="muPos" style="flex:0 0 auto">${[['se','↖'],['sd','↗'],['ie','↙'],['id','↘']].map(([k,l])=>`<button data-v="${k}" class="${mc.pos===k?'on':''}">${l}</button>`).join('')}</div>
       <div class="seg" id="muSize" style="flex:0 0 auto">${[[.8,'P'],[1,'M'],[1.3,'G']].map(([k,l])=>`<button data-v="${k}" class="${+mc.size===k?'on':''}">${l}</button>`).join('')}</div>
-      <button class="b-sm" data-openpos="mu" style="flex:0 0 auto">✥ posição livre</button>
+      <button class="b-sm" data-openpos="mu" style="flex:0 0 auto">✥ Mover na tela</button>
       <label class="chk" style="margin:0;flex:0 0 auto"><input type="checkbox" id="muArt" ${mc.artist!==false?'checked':''}> artista</label>
       <span class="sp" style="flex:1"></span><button id="lyrLook" class="${ui.lyrLook?'b-acc':''}" style="flex:0 0 auto">🎨 Aparência da letra</button><button id="interBtn" class="b-acc" style="flex:0 0 auto" title="Tira a letra e a seta continua de onde parou (tecla .)">⏸ Interlúdio <kbd>.</kbd></button></div>
       ${ui.lyrLook?lyrQuick():''}
@@ -892,7 +917,7 @@ function renderCenter(){
       <div><label class="f">Tempo desta tarja</label><select id="fDur">${[['','Padrão (abaixo)'],['0','Fica até eu tirar'],['5','5 s'],['7','7 s'],['10','10 s'],['15','15 s'],['30','30 s'],['60','1 min']].map(([v,l])=>`<option value="${v}"${String(n?.dur??'')===v?' selected':''}>${l}</option>`).join('')}</select></div></div>
       <label class="f">Padrão: a tarja sai sozinha depois de</label>
       <div class="seg" id="ltAuto">${[[0,'Não sai (eu tiro)'],[5,'5 s'],[8,'8 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']].map(([v,l])=>`<button data-v="${v}" class="${(+DB.cfg.ltAuto||0)===v?'on':''}">${l}</button>`).join('')}</div>
-      ${formActs(n)}<div class="hint">Na lista à esquerda: um clique põe na prévia, dois cliques mandam direto ao ar. <button class="b-sm" data-openpos="lt">✥ Mudar a posição da tarja na tela</button></div></div>`;
+      ${formActs(n)}<div class="hint">Na lista à esquerda: um clique põe na prévia, dois cliques mandam direto ao ar. <button class="b-sm" data-openpos="lt">✥ Mover a tarja na tela</button></div></div>`;
     return;
   }
   if(T==='textos'){
@@ -918,7 +943,7 @@ function renderCenter(){
 }
 function lyrQuick(){const y=DB.style;const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
   const F=['Montserrat','Roboto','Poppins','Inter','Roboto Condensed','Oswald','Bebas Neue','Nunito','Playfair Display'];
-  return`<div class="card" id="lyrQuick" style="margin-bottom:14px"><div class="row"><button class="b-acc" data-openpos="ly" style="flex:0 0 auto">✥ Arrastar a letra na tela</button><h3 style="flex:1">Aparência da letra <span class="sub" style="font-weight:500">— vale para a programação “${escH(curProg().name)}”; a prévia mostra na hora</span></h3><button class="b-sm" id="lyrLookX" style="flex:0 0 auto">Fechar</button></div>
+  return`<div class="card" id="lyrQuick" style="margin-bottom:14px"><div class="row"><button class="b-acc" data-openpos="ly" style="flex:0 0 auto">✥ Mover a letra na tela</button><h3 style="flex:1">Aparência da letra <span class="sub" style="font-weight:500">— vale para a programação “${escH(curProg().name)}”; a prévia mostra na hora</span></h3><button class="b-sm" id="lyrLookX" style="flex:0 0 auto">Fechar</button></div>
   <div class="grid3">
     <div><label class="f">Posição</label><select data-k="lyrPos">${opt([['inferior','Embaixo'],['centro','Centro'],['topo','Em cima']],y.lyrPos)}</select></div>
     <div><label class="f">Distância da borda <span id="vlyrY">${y.lyrY??60}px</span></label><input type="range" data-k="lyrY" min="0" max="500" step="5" value="${y.lyrY??60}"></div>
@@ -1344,7 +1369,7 @@ function eventCard(){const ev=curEvent();if(!ev)return'';const opt=(a,v)=>a.map(
     <div><label class="f">Tamanho</label><select data-ev="size">${opt([[.7,'Pequeno'],[1,'Médio'],[1.4,'Grande'],[1.8,'Muito grande']],ev.size)}</select></div>
     <div><label class="f">Cor do número</label><input type="color" data-ev="color" value="${ev.color||'#ffffff'}"></div>
     <div><label class="chk" style="margin-top:30px"><input type="checkbox" data-ev="lado" ${ev.lado?'checked':''}> Texto ao lado do logo</label></div></div>
-  <div class="acts"><button data-openpos="cd">✥ Posição livre</button><button class="b-prev big" id="evPrev">Prévia</button><button class="b-live big" id="evGo">▶ Contagem no ar</button>${LIVE.cd.on?'<button id="evOff">Tirar</button>':''}<button data-rotev="1">+ Roteiro</button>${DB.events.length>1?'<button id="evDel" class="b-ghost" style="color:var(--live)">Excluir evento</button>':''}</div>
+  <div class="acts"><button data-openpos="cd">✥ Mover na tela</button><button class="b-prev big" id="evPrev">Prévia</button><button class="b-live big" id="evGo">▶ Contagem no ar</button>${LIVE.cd.on?'<button id="evOff">Tirar</button>':''}<button data-rotev="1">+ Roteiro</button>${DB.events.length>1?'<button id="evDel" class="b-ghost" style="color:var(--live)">Excluir evento</button>':''}</div>
   <input type="file" id="evLogoFile" accept="image/*" hidden></div>`}
 function evPrev(){const d=evData(curEvent());if(!d)return;if(d.logo&&!MEDIA[d.logo])loadMedia(d.logo).then(()=>{PREV={cd:{...evData(curEvent()),src:MEDIA[d.logo]}};drawMonitors()});PREV={cd:{...d,src:d.logo?MEDIA[d.logo]:''}};drawMonitors()}
 async function evLive(){const d=evData(curEvent());if(d.logo){await loadMedia(d.logo);await pushMedia(d.logo)}goLive('cd',d)}
@@ -1411,7 +1436,7 @@ function renderScore(){
       <div style="flex:0 0 auto"><label class="f" style="margin-top:0">Acréscimo</label><div class="row" style="flex-wrap:nowrap"><button id="kAddM" class="b-sm">−</button><b style="min-width:34px;text-align:center">+${K.add||0}</b><button id="kAddP" class="b-sm">+</button></div></div>
       <div style="flex:0 0 auto"><label class="f" style="margin-top:0">Tipo</label><select id="kDown" style="width:auto">${[['0','Progressivo'],['1','Regressivo']].map(([v,l])=>`<option value="${v}"${(K.down?'1':'0')===v?' selected':''}>${l}</option>`).join('')}</select></div>
       ${K.down?`<div style="flex:0 0 90px"><label class="f" style="margin-top:0">Minutos</label><input type="number" id="kLimit" value="${K.limit}" min="1"></div>`:''}</div></div>
-    <div class="acts"><button class="b-prev big" id="scPrevB">Prévia</button><button class="b-live big" id="scGo">▶ NO AR</button>${on?'<button id="scOff">Tirar do ar</button>':''}<button data-rot="1">+ Roteiro</button><button data-openpos="sc">✥ Posição livre</button><button id="scZero" class="b-ghost">Zerar</button><button id="scSwap" class="b-ghost">Inverter lados</button></div></div>`;
+    <div class="acts"><button class="b-prev big" id="scPrevB">Prévia</button><button class="b-live big" id="scGo">▶ NO AR</button>${on?'<button id="scOff">Tirar do ar</button>':''}<button data-rot="1">+ Roteiro</button><button data-openpos="sc">✥ Mover na tela</button><button id="scZero" class="b-ghost">Zerar</button><button id="scSwap" class="b-ghost">Inverter lados</button></div></div>`;
 }
 function scoreData(extra){const s=DB.score;return{a:{...s.a},b:{...s.b},info:s.info,pos:s.pos,clock:{...DB.scoreClock},...(extra||{})}}
 function scorePush(){save();if(LIVE.sc.on)goLive('sc',scoreData());PREV={sc:scoreData()};drawMonitors()}
@@ -1457,7 +1482,7 @@ const BOXSW=['#11141a','#0b1f3a','#1b2b1f','#2a1430','#3a0d10','#000000','#fffff
 function renderStyle(){
   if(cmEdit)return renderModelEditor();
   const y=DB.style;
-  $('#secHead').innerHTML=`<button class="b-acc" data-openpos="">✥ Posicionar na tela</button><h2>Estilo</h2><span class="sub">Layout da programação <b style="color:var(--acc)">${escH(curProg().name)}</b> · vale para todas as saídas, na hora</span><div class="sp" style="flex:1"></div><button id="stReset" class="b-ghost">Voltar ao padrão</button>`;
+  $('#secHead').innerHTML=`<button class="b-acc" data-openpos="">✥ Mover na tela</button><h2>Estilo</h2><span class="sub">Layout da programação <b style="color:var(--acc)">${escH(curProg().name)}</b> · vale para todas as saídas, na hora</span><div class="sp" style="flex:1"></div><button id="stReset" class="b-ghost">Voltar ao padrão</button>`;
   const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
   const pv=(k,l)=>`<button data-preset="${k}" class="${y.preset===k?'on':''}"><div class="mini">${miniPreset(k)}</div>${l}</button>`;
   $('#secBody').innerHTML=`
@@ -1629,15 +1654,21 @@ async function posState(){const st={style:DB.style};
   st.qr=posShow.qr?{...(await qrData()),on:true}:OFF;
   st.tk=OFF;st.img=OFF;st.cr=OFF;return st}
 async function posDraw(){const f=$('#posFrame');try{f.contentWindow.postMessage({gc:'state',state:withSrc(await posState())},'*');f.contentWindow.postMessage({gc:'edit',on:true},'*');if(posSel)f.contentWindow.postMessage({gc:'sel',k:posSel},'*')}catch(e){}}
-function posBar(){$('#posShow').innerHTML='<span class="sub" style="align-self:center">Mostrar:</span>'+Object.keys(POS_NM).map(k=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" data-ps="${k}" ${posShow[k]?'checked':''}> ${POS_NM[k]}${(DB.style.pos||{})[k]?' <span style="color:var(--acc)">•</span>':''}</label>`).join('');
-  $('#posSel').innerHTML=posSel?`Selecionado: <b>${POS_NM[posSel]}</b> · ${((DB.style.pos||{})[posSel])?'movido '+DB.style.pos[posSel].x+' × '+DB.style.pos[posSel].y+' px':'posição padrão'}`:'Clique num elemento para selecionar.';$('#posProg').textContent=curProg().name}
+const POS_IC={ly:'🎤',lt:'👤',mu:'🎵',cd:'📅',lg:'🖼️',sc:'⚽',tm:'⏱',qr:'▦'};
+function posBar(){const P=DB.style.pos||{};
+  $('#posShow').innerHTML=Object.keys(POS_NM).map(k=>`<button class="pchip ${posShow[k]?'on':'off'}${posSel===k?' sel':''}" data-pc="${k}" title="Clique para escolher · 👁 mostra/esconde na tela">${POS_IC[k]} ${POS_NM[k]}${P[k]?' <span class="mv">• movido</span>':''}<span class="eye" data-eye="${k}">${posShow[k]?'👁':'🚫'}</span></button>`).join('');
+  $('#posSel').innerHTML=posSel?`Movendo<b>${POS_IC[posSel]} ${POS_NM[posSel]}</b>${P[posSel]?'fora do lugar padrão':'no lugar padrão'}<br><span style="color:var(--mu);font-size:12px">arraste na tela ou use as setas</span>`:'Escolha um item acima<br>ou clique nele na tela.';
+  $('#posProg').textContent=curProg().name;$('#posResetOne').disabled=!posSel||!P[posSel];$$('.ppad button').forEach(b=>b.disabled=!posSel)}
 function openPos(focus){if(focus){posShow[focus]=true;posSel=focus}$('#posModal').classList.add('on');posBar();posDraw()}
 $('#posFrame').addEventListener('load',posDraw);
-$('#posShow').addEventListener('change',e=>{const k=e.target.dataset.ps;if(!k)return;posShow[k]=e.target.checked;posDraw()});
+$('#posShow').addEventListener('click',e=>{const eye=e.target.closest('[data-eye]');const c=e.target.closest('[data-pc]');if(!c)return;const k=c.dataset.pc;
+  if(eye){posShow[k]=!posShow[k];if(!posShow[k]&&posSel===k)posSel=null}else{posShow[k]=true;posSel=k}posBar();posDraw()});
+$('.ppad').addEventListener('click',e=>{const b=e.target.closest('[data-nudge]');if(!b||!posSel)return;if(b.dataset.nudge==='c'){setPos(posSel,null);return}
+  const [dx,dy]=b.dataset.nudge.split(',').map(Number);const st=$('#posBig').checked?10:1;const p=(DB.style.pos||{})[posSel]||{x:0,y:0};setPos(posSel,{x:p.x+dx*st,y:p.y+dy*st})});
 function setPos(k,p){const P={...(DB.style.pos||{})};if(p)P[k]=p;else delete P[k];setStyle('pos',P);posBar();posDraw()}
 addEventListener('message',e=>{const f=$('#posFrame');if(!f||e.source!==f.contentWindow)return;const d=e.data||{};
   if(d.gc==='sel'){posSel=d.k;posBar()}
-  if(d.gc==='moved'){posSel=d.k;setPos(d.k,(d.x||d.y)?{x:d.x,y:d.y}:null)}});
+  if(d.gc==='moved'){posSel=d.k;setPos(d.k,(d.x||d.y)?{x:d.x,y:d.y}:null);toast('✓ Posição salva')}});
 $('#posResetOne').onclick=()=>{if(posSel)setPos(posSel,null)};
 $('#posResetAll').onclick=()=>{if(!confirm('Voltar todos os elementos para a posição padrão?'))return;setStyle('pos',{});posBar();posDraw()};
 addEventListener('keydown',e=>{if(!$('#posModal').classList.contains('on')||!posSel)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m)return;

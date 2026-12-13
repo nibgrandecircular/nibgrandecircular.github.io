@@ -469,9 +469,10 @@ const PKS=['lt','ly','mu','cd','lg','sc','tm','qr','cdi','cdt'];const CHILDK={cd
 const VIN={};let odb=null;try{const r=indexedDB.open('gc-saida',1);r.onupgradeneeded=()=>r.result.createObjectStore('vid');r.onsuccess=()=>{odb=r.result}}catch(e){}
 function odbGet(k){return new Promise(res=>{if(!odb)return res(null);try{const q=odb.transaction('vid').objectStore('vid').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
 function odbPut(k,v){try{if(odb)odb.transaction('vid','readwrite').objectStore('vid').put(v,k)}catch(e){}}
-function vidMsg(d){if(d.t==='vstart'){VIN[d.id]={parts:new Array(d.n),type:d.type,n:d.n}}else if(d.t==='vchunk'){const v=VIN[d.id];if(v)v.parts[d.i]=d.b}
-  else if(d.t==='vend'){const v=VIN[d.id];if(!v)return;delete VIN[d.id];const blob=new Blob(v.parts,{type:v.type});MEDIA[d.id]=URL.createObjectURL(blob);odbPut(d.id,blob);render(S)}}
-const NEEDT={};function needMedia(id){if(VIN[id])return;if(!NEEDT['c'+id]){NEEDT['c'+id]=1;odbGet(id).then(b=>{if(b){MEDIA[id]=URL.createObjectURL(b);render(S)}else{delete NEEDT[id];needMedia2(id)}});return}needMedia2(id)}
+function vidMsg(d,c){if(d.t==='vstart'){VIN[d.id]={parts:new Array(d.n),type:d.type,n:d.n,size:d.size,t:Date.now()}}else if(d.t==='vchunk'){const v=VIN[d.id];if(v){v.parts[d.i]=d.b;v.t=Date.now()}}
+  else if(d.t==='vend'){const v=VIN[d.id];if(!v)return;delete VIN[d.id];let ok=true;for(let i=0;i<v.n;i++)if(!v.parts[i]){ok=false;break}const blob=ok?new Blob(v.parts,{type:v.type}):null;if(blob&&v.size&&blob.size!==v.size)ok=false;
+    if(!ok){try{c&&c.send({t:'vbad',id:d.id})}catch(e){}return}const old=MEDIA[d.id];MEDIA[d.id]=URL.createObjectURL(blob);if(old&&String(old).startsWith('blob:'))try{URL.revokeObjectURL(old)}catch(e){}odbPut(d.id,blob);try{c&&c.send({t:'vhave',id:d.id})}catch(e){}render(S)}}
+const NEEDT={};function needMedia(id){if(VIN[id]&&Date.now()-VIN[id].t<20000)return;if(VIN[id])delete VIN[id];if(!NEEDT['c'+id]){NEEDT['c'+id]=1;odbGet(id).then(b=>{if(b){MEDIA[id]=URL.createObjectURL(b);render(S)}else{delete NEEDT[id];needMedia2(id)}});return}needMedia2(id)}
 function needMedia2(id){if(!id||NEEDT[id]&&Date.now()-NEEDT[id]<4000)return;NEEDT[id]=Date.now();try{window.__needSend&&window.__needSend({t:'need',id})}catch(e){}}
 function applyPos(){const P=(S.style&&S.style.pos)||{};PKS.forEach(k=>{const el=document.querySelector('[data-pk="'+k+'"]');if(!el)return;const p=P[k];if(CHILDK[k]){el.style.transform=p?'translate('+p.x+'px,'+p.y+'px)':'';return}
   el.style.marginLeft=p?p.x+'px':'';el.style.marginRight=p?(-p.x)+'px':'';el.style.marginTop=p?p.y+'px':'';el.style.marginBottom=p?(-p.y)+'px':''})}
@@ -492,7 +493,7 @@ function render(st){
   const ss=im.style;ss.setProperty('--imz',I.zoom||1);ss.setProperty('--imx',(I.x||0)+'%');ss.setProperty('--imy',(I.y||0)+'%');const IC=I.crop||{};ss.setProperty('--ict',(IC.t||0)+'%');ss.setProperty('--icr',(IC.r||0)+'%');ss.setProperty('--icb',(IC.b||0)+'%');ss.setProperty('--icl',(IC.l||0)+'%');
   const isV=!!(src&&(I.video||src.startsWith('data:video')));const V=$('#imVid');V.autoplay=!I.paused;V.loop=!!I.loop;V.muted=MON||!I.sound;V.volume=Math.max(0,Math.min(1,I.volume??1));
   swapLayer(im,!!(I.on&&src&&CAM.includes('imagem')),String(I.id||'')+(src?src.length:''),()=>{im.classList.toggle('isvid',isV);if(isV){if(V.getAttribute('src')!==src){V.src=src;V._r=null}}else{try{V.pause()}catch(e){}V.removeAttribute('src');$('#imImg').src=src}},true);
-  if(isV&&I.on){V.loop=!!I.loop;V.muted=MON||!I.sound;if(V._r!==I.restart){V._r=I.restart;try{V.currentTime=0}catch(e){}}if(I.paused)V.pause();else{const p=V.play();if(p&&p.catch)p.catch(()=>{V.muted=true;V.play().catch(()=>{})})}}
+  if(isV&&I.on){V.loop=!!I.loop;V.muted=MON||!I.sound;if(V._r!==I.restart){V._r=I.restart;try{V.currentTime=0}catch(e){}}if(I.paused)V.pause();else if(!(V.ended&&!I.loop&&V._r===I.restart)){const p=V.play();if(p&&p.catch)p.catch(()=>{V.muted=true;V.play().catch(()=>{})})}}
   else if(!I.on){try{V.pause()}catch(e){}}
 
   const L0=S.lt||{};const lt=$('#lt');lt.className='lt p-'+(L0.preset||y.preset)+' pos-'+y.ltPos+(L0.anim?' ax-'+L0.anim:'')+(lt.classList.contains('on')?' on':'');
@@ -619,7 +620,7 @@ else{
         if(!d||typeof d!=='object')return;
         if(d.t==='hello'){c.role=d.role;bcast({t:'info',info:info()})}
         else if(d.t==='media'){onMedia(d);bcast(d,x=>x.role==='saida')}
-        else if(d.t==='vstart'||d.t==='vchunk'||d.t==='vend'){vidMsg(d)}
+        else if(d.t==='vstart'||d.t==='vchunk'||d.t==='vend'){vidMsg(d,c)}
         else if(d.t==='need'){if(MEDIA[d.id]&&!String(MEDIA[d.id]).startsWith('blob:'))c.send({t:'media',id:d.id,src:MEDIA[d.id]});else bcast(d,x=>x.role!=='saida')}
         else if(d.t==='set'){render(merge(S,d.patch||{}));persist();bcast({t:'state',state:S,info:info()})}
       });
@@ -639,7 +640,7 @@ else{
     p.on('open',()=>{
       const c=hubConn=p.connect(HUB,{reliable:true});
       c.on('open',()=>{opened=true;c.send({t:'hello',role:'saida'});dbg('Saída espelho · sala '+SALA)});
-      c.on('data',d=>{if(!d)return;if(d.t==='media')onMedia(d);if(d.t==='vstart'||d.t==='vchunk'||d.t==='vend')vidMsg(d);if(d.t==='state'){render(d.state);persist()}});
+      c.on('data',d=>{if(!d)return;if(d.t==='media')onMedia(d);if(d.t==='vstart'||d.t==='vchunk'||d.t==='vend')vidMsg(d,c);if(d.t==='state'){render(d.state);persist()}});
       c.on('close',()=>{if(p===peer)later(asHub,1200+Math.random()*1500)});
       setTimeout(()=>{if(!opened&&p===peer)later(asHub,500)},7000);
     });

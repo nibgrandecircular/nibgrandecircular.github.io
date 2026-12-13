@@ -250,6 +250,8 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 header button,header .pill{white-space:nowrap}
 @media(max-width:1600px){header button{padding:8px 11px;font-size:13px}header .brand small{display:none}}
 @media(max-width:1350px){#helpTop,#schTop{font-size:0;padding:8px 10px}#helpTop::first-letter,#schTop::first-letter{font-size:15px}}
+body.noout .screen.live{border-color:#777!important;border-style:dashed!important}
+body.noout .tag.live{background:#555!important}
 .dkset{margin-bottom:14px;max-width:1000px}
 .slide.th video{max-width:100%;max-height:100%;display:block}
 .lggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));max-width:1100px;gap:14px;align-items:start}
@@ -331,6 +333,7 @@ header button,header .pill{white-space:nowrap}
   <button id="schTop" title="Agendar: tirar ou colocar algo no ar numa hora certa">⏰ Agendar</button>
   <button id="posTop" data-openpos="" title="Mudar de lugar a letra, a tarja, o logo... arrastando com o mouse">✥ Mover na tela</button>
   <button id="linkBtn" class="b-acc">🔗 Link para OBS / vMix</button>
+  <button id="clearText" title="Tira letra, tarja, avisos, nome da música e créditos — mantém logos, placar, timer e contagem">Tirar textos</button>
   <button id="clearAll" class="b-live" title="Tira tudo do ar (F1)">LIMPAR TUDO</button>
 </header>
 
@@ -675,6 +678,7 @@ function openSch(layer,act){const sel=$('#schLayer');sel.innerHTML=Object.keys(L
   drawSchList();$('#schModal').classList.add('on')}
 function drawSchList(){const L=DB.sched.slice().sort((a,b)=>a.at-b.at);$('#schList').innerHTML=L.length?L.map(t=>`<div class="schrow"><b>${SCH_TXT(t)}</b><span class="sub">${new Date(t.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><span class="cd" data-cd="${t.id}">${fmtS(t.at-Date.now())}</span><button class="b-sm" data-schnow="${t.id}">Agora</button><button class="b-sm b-ghost" data-schx="${t.id}">✕</button></div>`).join(''):'<div class="sub">Nada agendado.</div>'}
 $('#schTop').onclick=()=>openSch();
+$('#clearText').onclick=()=>clearText();
 function safeMon(){['#monPrev','#monLive'].forEach(s=>{try{$(s).contentWindow.postMessage({gc:'safe',on:!!ui.safe},'*')}catch(e){}});$('#safeBtn').classList.toggle('b-acc',!!ui.safe)}
 $('#safeBtn').onclick=()=>{ui.safe=!ui.safe;safeMon()};
 $('#helpTop').onclick=()=>$('#helpModal').classList.add('on');
@@ -721,13 +725,13 @@ $('#ltHold').onclick=()=>{clearTimeout(ltTimer);ltEnd=0;drawLayers();toast('Tarj
 let sentMedia=new Set();
 async function pushMedia(id){if(!id||isAsset(id)||!conn||!conn.open||sentMedia.has(id))return;const src=await loadMedia(id);if(!src)return;if(String(src).startsWith('blob:')){streamBlob(id);return}try{conn.send({t:'media',id,src});sentMedia.add(id)}catch(e){}}
 /* vídeo grande: envia o arquivo em pedaços (sem converter), com barra de progresso; a saída guarda uma cópia */
-const STREAMING={};
-async function streamBlob(id){if(STREAMING[id]||sentMedia.has(id)||!conn||!conn.open)return;await loadMedia(id);const b=BLOBS[id];if(!b)return;STREAMING[id]=1;const c=conn;
+const STREAMING={},VACK={};
+async function streamBlob(id){if(STREAMING[id]||VACK[id]||sentMedia.has(id)||!conn||!conn.open)return;await loadMedia(id);const b=BLOBS[id];if(!b)return;STREAMING[id]=1;const c=conn;
   const CH=256*1024,n=Math.ceil(b.size/CH);const box=$('#upBox');const show=p=>{box.style.display='flex';box.innerHTML=`<span>⬆ Enviando vídeo para a saída</span><div class="pbar" style="flex:1;height:8px"><i style="width:${p}%"></i></div><b>${p}%</b>`};
   try{c.send({t:'vstart',id,size:b.size,type:b.type||'video/mp4',n});show(0);
     for(let i=0;i<n;i++){if(!c.open)throw 0;const dc=c.dataChannel;while(dc&&dc.bufferedAmount>6*1024*1024){await new Promise(r=>setTimeout(r,25));if(!c.open)throw 0}
       const buf=await b.slice(i*CH,Math.min(b.size,(i+1)*CH)).arrayBuffer();c.send({t:'vchunk',id,i,b:buf});if(i%8===0)show(Math.round(i/n*100))}
-    c.send({t:'vend',id});sentMedia.add(id);show(100);setTimeout(()=>box.style.display='none',1500);toast('✓ Vídeo chegou na saída')}
+    c.send({t:'vend',id,size:b.size});show(100);box.innerHTML='<span>⏳ Saída montando o vídeo…</span>';VACK[id]=setTimeout(()=>{delete VACK[id];box.style.display='none';toast('A saída não confirmou o vídeo — ele vai ser enviado de novo quando precisar',5000)},60000)}
   catch(e){box.style.display='none';toast('Envio do vídeo interrompido — tente de novo',4000)}delete STREAMING[id]}
 function modelCfg(pr){if(!pr||!String(pr).startsWith('custom:'))return null;const m=DB.models.find(x=>x.id===pr.slice(7));return m?m.cfg:null}
 function ltData(n){const d={name:n.name,sub:n.sub};const pr=n.preset||(String(DB.style.preset).startsWith('custom:')?DB.style.preset:'');
@@ -774,7 +778,8 @@ async function take(){
   if(p.tm)p.tm=startTimerData(p.tm);
   send(p);refresh();
 }
-function clearAll(){cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
+function clearText(){GEN++;cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','mu','cr'])if(LIVE[k].on)p[k]={...LIVE[k],on:false};clearTimeout(muTimer);muEnd=0;send(p);refresh();toast('Textos fora do ar (logos e placar continuam)')}
+function clearAll(){GEN++;clearTimeout(VM._vt);cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
 function refresh(){renderList();if(['musicas','biblia','midia','timer','placar','roteiro'].includes(V()))renderCenter();else drawCrumb()}
 
 /* ---------- itens sequenciais (música, versículo, slide) ---------- */
@@ -787,14 +792,16 @@ function itemsOf(kind,id){
   if(kind==='bible'){return bibleItems()}
   return[];
 }
+let GEN=0;
 async function showItem(kind,id,idx){
-  const it=itemsOf(kind,id);if(idx<0||idx>=it.length)return;
+  const it=itemsOf(kind,id);if(idx<0||idx>=it.length)return;const g0=GEN;
   if(kind==='song'&&DB.cfg.mu.auto&&DB.cfg.mu.start===false&&ui.muShownFor!==id){const sg=DB.songs.find(x=>x.id===id);if(sg){showMusic(sg);ui.muShownFor=id}}
   cur.inter=false;
   cur={kind,id,idx};const x=it[idx];
   const data={...x.data};
   if(x.layer==='ly'){const nx=it[idx+1];data.next=nx&&nx.layer==='ly'?nx.data.text:''}
-  if(x.layer==='img'){await loadMedia(data.id);await pushMedia(data.id)}
+  if(x.layer==='img'){await loadMedia(data.id);pushMedia(data.id)}
+  if(g0!==GEN)return;
   goLive(x.layer,data);
   setNext();refresh();
   const el=document.querySelector(`.slide[data-i="${idx}"]`);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -1576,7 +1583,7 @@ $('#secBody').addEventListener('click',e=>{if(V()!=='biblia'||!BIB.data)return;
   const it=e.target.closest('[data-vp]');if(it){const p=vplist()[+it.dataset.vp];BIB.book=p.b;BIB.ch=p.ch;BIB.mark=p.v1?[p.v1,p.v2||p.v1]:null;bibQ=ABR[p.b]+' '+(p.ch+1)+(p.v1?' '+p.v1+(p.v2&&p.v2!==p.v1?'-'+p.v2:''):'');cur.kind==='bible'&&(cur={kind:null,id:null,idx:-1});renderBible();
     const its=bibleItems();const idx=p.v1?its.findIndex(y=>y.v===p.v1):0;if(idx>=0){PREV={ly:its[idx].data,_next:{kind:'bible',id:'b',idx,b:BIB.book+':'+BIB.ch}};drawMonitors();renderBibleBody()}}});
 /* digitar em qualquer lugar da aba Bíblia já vai para a busca */
-addEventListener('keydown',e=>{if(V()!=='biblia'||!BIB.data)return;if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+addEventListener('keydown',e=>{if(V()!=='biblia'||!BIB.data)return;if(document.querySelector('.modal.on'))return;if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
   if((e.key==='s'||e.key==='S')&&cur.kind==='bible'&&LIVE.ly.on){e.preventDefault();e.stopImmediatePropagation();off('ly');renderBibleBody();toast('Versículo fora do ar (S)');return}
   if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&cur.kind==='bible'&&LIVE.ly.on){e.preventDefault();e.stopImmediatePropagation();bibStep(e.key==='ArrowRight'?1:-1);return}
   if(/^[a-zà-úA-ZÀ-Ú0-9]$/.test(e.key)){const q=$('#bibQ');if(!q)return;e.preventDefault();e.stopImmediatePropagation();if(/^[a-zA-Zà-úÀ-Ú]$/.test(e.key))bibQ='';bibQ+=e.key;q.value=bibQ;q.focus();bibApplyQ()}},true);
@@ -1681,7 +1688,7 @@ $('#mPrevPlay').onclick=()=>{const a=$('#pvAud');try{if(!PA.ctx)PA.ctx=VM.ctx||(
   if(a.paused){a.play().catch(()=>toast('Não consegui tocar o áudio da prévia'));$('#mPrevPlay').textContent='⏸ Parar'}else{a.pause();$('#mPrevPlay').textContent='▶ Ouvir'}
   cancelAnimationFrame(PA.raf);const buf=new Uint8Array(256);const draw=()=>{if(PA.an){PA.an.getByteTimeDomainData(buf);let pk=0;for(const x of buf)pk=Math.max(pk,Math.abs(x-128));drawVU($('#mPrevVU'),a.paused?0:Math.min(1,pk/128))}PA.raf=requestAnimationFrame(draw)};draw()};
 $('#mPrevVol').oninput=e=>{if(PA.g)PA.g.gain.value=e.target.value/100};
-$('#mAirVol').oninput=e=>{const v=e.target.value/100;if(!LIVE.img.on)return;clearTimeout(VM._vt);VM._vt=setTimeout(()=>{goLive('img',{...LIVE.img,volume:v});const d=DB.decks.find(x=>x.slides.includes(LIVE.img.id));if(d)setSlide(d,LIVE.img.id,{volume:v});if(V()==='midia'){const s2=$('#vVol');if(s2){s2.value=e.target.value;$('#vVolV').textContent=e.target.value+'%'}}vmSync()},60)};
+$('#mAirVol').oninput=e=>{const v=e.target.value/100;if(!LIVE.img.on)return;const id0=LIVE.img.id;clearTimeout(VM._vt);VM._vt=setTimeout(()=>{if(!LIVE.img.on||LIVE.img.id!==id0)return;goLive('img',{...LIVE.img,volume:v});const d=DB.decks.find(x=>x.slides.includes(LIVE.img.id));if(d)setSlide(d,LIVE.img.id,{volume:v});if(V()==='midia'){const s2=$('#vVol');if(s2){s2.value=e.target.value;$('#vVolV').textContent=e.target.value+'%'}}vmSync()},60)};
 $('#mAirMute').onclick=()=>{if(!LIVE.img.on)return;const snd=LIVE.img.sound===false;goLive('img',{...LIVE.img,sound:snd});const d=DB.decks.find(x=>x.slides.includes(LIVE.img.id));if(d)setSlide(d,LIVE.img.id,{sound:snd});drawMix();vmSync();const cb=$('#vSound');if(cb)cb.checked=snd};
 $('#mAirFone').onclick=()=>{ui.airFone=!ui.airFone;drawMix();vmSync();toast(ui.airFone?'🎧 Ouvindo no seu fone o que está no ar':'Fone desligado')};
 function drawMix(){$('#mAirMute').textContent=LIVE.img.sound===false?'🔇':'🔊';$('#mAirMute').classList.toggle('act',LIVE.img.sound===false);$('#mAirFone').classList.toggle('act',!!ui.airFone);$('#mAirVol').value=Math.round((LIVE.img.volume??1)*100);vmSync();pvMixSync()}
@@ -1700,7 +1707,7 @@ function vmSync(){const v=$('#vMon');if(!v)return;const live=!!(LIVE.img.on&&LIV
     if(VM.an){VM.an.getByteTimeDomainData(buf);let pk=0;for(const x of buf)pk=Math.max(pk,Math.abs(x-128));const lv=Math.min(1,pk/128*(LIVE.img.volume??1)*(LIVE.img.sound===false?0:1));[mc,$('#mAirVU')].forEach(cv=>{if(cv)drawVU(cv,lv)})}
     VM.raf=requestAnimationFrame(draw)};draw()}
 $('#secBody').addEventListener('input',e=>{if(V()!=='midia'||e.target.id!=='vVol')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;const m=d.slides[dkSelIdx(d)];const v=+e.target.value/100;setSlide(d,m,{volume:v});$('#vVolV').textContent=e.target.value+'%';
-  if(LIVE.img.on&&LIVE.img.id===m){clearTimeout(d._vt);d._vt=setTimeout(()=>goLive('img',{...LIVE.img,volume:v}),80)}});
+  if(LIVE.img.on&&LIVE.img.id===m){clearTimeout(d._vt);d._vt=setTimeout(()=>{if(LIVE.img.on&&LIVE.img.id===m)goLive('img',{...LIVE.img,volume:v})},80)}});
 $('#secBody').addEventListener('change',e=>{if(V()!=='midia')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;const m=d.slides[dkSelIdx(d)];
   if(e.target.id==='vEnd'){setSlide(d,m,{endOff:e.target.checked});dkApply(d)}
   if(e.target.id==='vLoop'){setSlide(d,m,{loop:e.target.checked});renderDeck();dkApply(d)}if(e.target.id==='vSound'){setSlide(d,m,{sound:e.target.checked});dkApply(d)}});
@@ -2289,12 +2296,14 @@ $('#copyOut').onclick=()=>copy($('#outLink').value);$('#copyOp').onclick=()=>cop
 $('#openOut').onclick=()=>window.open($('#outLink').value+'&status=1','gcsaida');
 $('#salaBtn').onclick=()=>{$('#salaInput').value=DB.cfg.sala;$('#salaModal').classList.add('on');setTimeout(()=>$('#salaInput').select(),30)};
 $('#salaSave').onclick=()=>{const s=cleanSala($('#salaInput').value);if(s.length<3){toast('Use pelo menos 3 letras');return}
+  if(s!==DB.cfg.sala){GEN++;cur={kind:null,id:null,idx:-1};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])LIVE[k]=OFF;DB.sched=[];noPush=true}
   DB.cfg.sala=s;save();$('#salaModal').classList.remove('on');$('#salaName').textContent=s;connect();toast('Sala: '+s)};
+let noPush=false;
 $('#salaInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#salaSave').click()});
 
 /* ---------------- rede (PeerJS) ---------------- */
 let peer=null,conn=null,rt=null,firstState=true;
-function setConn(k,t){$('#connDot').className='dot '+k;$('#connText').textContent=t}
+function setConn(k,t){$('#connDot').className='dot '+k;$('#connText').textContent=t;document.body.classList.toggle('noout',k!=='ok');const tg=document.querySelector('.tag.live');if(tg)tg.textContent=k==='ok'?'No ar':'Sem saída · só local'}
 function hubId(){return 'nibgc-gc-'+DB.cfg.sala+'-hub'}
 function sched(fn,ms){clearTimeout(rt);rt=setTimeout(fn,ms)}
 function connect(){
@@ -2318,7 +2327,8 @@ function dial(){
     if(d.t==='media'&&d.id&&d.src){MEDIA[d.id]=d.src;sentMedia.add(d.id)}
     if(d.t==='state')adopt(d.state);
     if(d.t==='need'&&d.id){sentMedia.delete(d.id);pushMedia(d.id)}
-    if(d.t==='vhave'&&d.id){sentMedia.add(d.id)}
+    if(d.t==='vhave'&&d.id){sentMedia.add(d.id);clearTimeout(VACK[d.id]);delete VACK[d.id];const bx=$('#upBox');if(bx.style.display!=='none'){bx.innerHTML='<span>✓ Vídeo pronto na saída</span>';setTimeout(()=>bx.style.display='none',1800)}}
+    if(d.t==='vbad'&&d.id){sentMedia.delete(d.id);clearTimeout(VACK[d.id]);delete VACK[d.id];$('#upBox').style.display='none';toast('O vídeo chegou incompleto na saída — tentando de novo',4000);setTimeout(()=>streamBlob(d.id),800)}
   });
   c.on('close',()=>{if(c!==conn)return;setConn('off','Saída desconectada');$('#outInfo').textContent='tentando de novo…';sched(dial,2000)});
   setTimeout(()=>{if(!opened&&c===conn){try{c.close()}catch(e){}sched(dial,500)}},8000);
@@ -2328,7 +2338,7 @@ function adopt(st){
   const mine=DB.style.ts||0,theirs=(st.style&&st.style.ts)||0;
   const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF};
   const L=['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'];
-  if(firstState&&!L.some(k=>st[k]&&st[k].on)&&L.some(k=>LIVE[k].on)){ /* saída vazia e este painel já tinha algo no ar: envia */
+  if(firstState&&!noPush&&!L.some(k=>st[k]&&st[k].on)&&L.some(k=>LIVE[k].on)){ /* saída vazia e este painel já tinha algo no ar: envia */
     const p={};L.forEach(k=>{if(LIVE[k].on)p[k]=LIVE[k]});if(mine>theirs)p.style=DB.style;
     firstState=false;if(p.img)pushMedia(p.img.id).then(()=>send(p));else send(p);return}
   if(firstState&&mine>theirs){LIVE={...base,...st,style:DB.style};conn.send({t:'set',patch:{style:DB.style}})}
@@ -2337,7 +2347,7 @@ function adopt(st){
   /* acompanha o que outro operador fez */
   if(cur.kind==='deck'&&!LIVE.img.on)cur={kind:null,id:null,idx:-1};
   else if(cur.kind&&cur.kind!=='deck'&&!LIVE.ly.on)cur={kind:null,id:null,idx:-1};
-  else if(cur.kind==='song'&&LIVE.ly.on){const s=DB.songs.find(x=>x.id===cur.id);const i=s?parseSong(s).findIndex(x=>x.text===LIVE.ly.text):-1;if(i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
+  else if(cur.kind==='song'&&LIVE.ly.on){const s=DB.songs.find(x=>x.id===cur.id);const sl=s?parseSong(s):[];const same=sl[cur.idx]&&sl[cur.idx].text===LIVE.ly.text;const i=same?cur.idx:sl.findIndex(x=>x.text===LIVE.ly.text);if(!cur.inter&&i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
   else if(cur.kind==='deck'&&LIVE.img.on){const d=DB.decks.find(x=>x.id===cur.id);const i=d?d.slides.indexOf(LIVE.img.id):-1;if(i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
   if(LIVE.img.on&&LIVE.img.id&&!MEDIA[LIVE.img.id])loadMedia(LIVE.img.id).then(drawMonitors);
   drawMonitors();renderList();if(['musicas','midia','biblia'].includes(V()))renderCenter();

@@ -1039,7 +1039,7 @@ function renderSide(){
     avisos:`<button class="b-acc" id="newItem">+ Novo aviso</button>`,
     midia:`<button class="b-acc" id="addMedia">+ Imagem / PDF / Vídeo</button>`,
     biblia:`<button id="impBible">Importar versão (.json)</button>`,
-    estilo:`<button id="expJson">Salvar backup</button><button id="impJson">Abrir backup</button>`
+    estilo:`<button id="expJson" title="Leva músicas, nomes, programações, modelos, logos e imagens para outro computador">💾 Salvar backup completo</button><button id="impJson">📂 Abrir backup</button>`
   })[ui.tab]||'';
 }
 $('#sideFoot').addEventListener('click',e=>{
@@ -2049,8 +2049,15 @@ $('#secBody').addEventListener('input',e=>{if(V()!=='placar')return;const k=e.ta
   const [a,b]=k.split('.');if(b==='hex'){const v=e.target.value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){s[a].color=v.startsWith('#')?v:'#'+v;const c=document.querySelector(`[data-sc="${a}.color"]`);if(c)c.value=s[a].color}else return}else if(b){s[a][b]=e.target.value;if(b==='color'){const h=document.querySelector(`[data-sc="${a}.hex"]`);if(h)h.value=e.target.value}}else s[a]=e.target.value;clearTimeout(s._t);s._t=setTimeout(()=>{delete s._t;scorePush()},250)});
 
 /* ================= backup ================= */
-function exportJson(){const b=new Blob([JSON.stringify({gc:'nibgc',v:2,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer,progs:DB.progs,templates:DB.templates,models:DB.models,events:DB.events},null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='GC-NIBGC-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function exportJson(){busy('Preparando backup completo…');
+  const ids=new Set();DB.decks.filter(d=>!d.video).forEach(d=>d.slides.forEach(m=>ids.add(m)));(DB.logoLib||[]).forEach(L=>ids.add(L.m));if(DB.cfg.logo&&DB.cfg.logo.custom)ids.add(DB.cfg.logo.custom);
+  (DB.events||[]).forEach(e=>e.logo&&ids.add(e.logo));(DB.models||[]).forEach(m=>m.cfg&&m.cfg.logo&&ids.add(m.cfg.logo));
+  const media={};for(const id of ids){if(!id||isAsset(id))continue;const v=await loadMedia(id);if(v&&!String(v).startsWith('blob:'))media[id]=v}
+  const out={gc:'nibgc',v:3,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer,progs:DB.progs,templates:DB.templates,models:DB.models,events:DB.events,
+    decks:DB.decks.filter(d=>!d.video),logoLib:DB.logoLib,styleModels:DB.styleModels,cfg:{logo:DB.cfg.logo,mu:DB.cfg.mu,colors:DB.cfg.colors,verseWords:DB.cfg.verseWords,ltAuto:DB.cfg.ltAuto},media};
+  const b=new Blob([JSON.stringify(out)],{type:'application/json'});busy();
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);const d=new Date();a.download='GC-NIBGC-backup-'+d.toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  const nv=DB.decks.filter(d=>d.video).length;toast('Backup salvo: músicas, nomes, programações, modelos, logos e imagens'+(nv?' · vídeos não vão no backup ('+nv+') — importe de novo no outro computador':''),7000)}
 $('#fileJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.gc!=='nibgc')throw 0;
   const addAll=(dst,src,key)=>{(src||[]).forEach(x=>{if(!dst.some(y=>key(y)===key(x)))dst.push({...x,id:x.id||uid()})})};
   addAll(DB.songs,o.songs,x=>x.title+'|'+x.text);addAll(DB.names,o.names,x=>x.name+'|'+x.sub);addAll(DB.texts,o.texts,x=>x.text);addAll(DB.avisos,o.avisos,x=>x.text);
@@ -2059,7 +2066,13 @@ $('#fileJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{con
   (o.models||[]).forEach(m=>{if(!DB.models.some(x=>x.name===m.name))DB.models.push(m)});
   (o.templates||[]).forEach(t=>{if(!DB.templates.some(x=>x.name===t.name))DB.templates.push({...t,id:t.id||uid()})});
   (o.progs||[]).forEach(p=>{if(!DB.progs.some(x=>x.name===p.name))DB.progs.push({...p,id:p.id||uid()})});drawProgSel();
-  Object.assign(DB.cfg.lines,o.lines||{});save();renderAll();toast('Backup aberto: itens juntados')}catch(err){toast('Arquivo inválido')}e.target.value=''};
+  if(o.media){busy('Restaurando imagens…');for(const [id,v] of Object.entries(o.media)){MEDIA[id]=v;await idbPut('media',id,v)}busy()}
+  (o.decks||[]).forEach(d=>{if(!DB.decks.some(x=>x.id===d.id))DB.decks.push(d)});
+  (o.logoLib||[]).forEach(L=>{DB.logoLib=DB.logoLib||[];if(!DB.logoLib.some(x=>x.m===L.m))DB.logoLib.push(L)});
+  if(o.styleModels){['bib','lyr'].forEach(k=>(o.styleModels[k]||[]).forEach(m=>{if(!DB.styleModels[k].some(x=>x.name===m.name))DB.styleModels[k].push(m)}))}
+  (o.events||[]).forEach(ev=>{if(!DB.events.some(x=>x.name===ev.name))DB.events.push(ev);else{const x=DB.events.find(y=>y.name===ev.name);Object.assign(x,ev,{id:x.id})}});
+  if(o.cfg){if(o.cfg.logo)DB.cfg.logo={...DB.cfg.logo,...o.cfg.logo};if(o.cfg.mu)DB.cfg.mu={...DB.cfg.mu,...o.cfg.mu};if(o.cfg.colors)DB.cfg.colors=[...new Set([...(o.cfg.colors||[]),...DB.cfg.colors])].slice(0,16);if(o.cfg.verseWords!=null)DB.cfg.verseWords=o.cfg.verseWords;if(o.cfg.ltAuto!=null)DB.cfg.ltAuto=o.cfg.ltAuto;drawSavedColors()}
+  Object.assign(DB.cfg.lines,o.lines||{});save();renderAll();toast('Backup aberto: tudo juntado neste computador',4000)}catch(err){busy();toast('Arquivo inválido')}e.target.value=''};
 
 /* ================= estilo ================= */
 const FONTS=['Roboto','Montserrat','Poppins','Inter','Roboto Condensed','Oswald','Bebas Neue','Nunito','Playfair Display'];

@@ -124,7 +124,8 @@ body.monitor{background:#1b1e24 repeating-conic-gradient(#23272e 0 25%,#1b1e24 0
 .ly.pc-topo{bottom:auto;top:60px}
 .ly.pc-topo.b-faixa{top:0}
 .ly.up .ly-text{text-transform:uppercase}
-.ly-text{color:var(--lycol,var(--txt));font-weight:var(--lyw,700)}
+.ly-text{color:var(--lycol,var(--txt));font-weight:var(--lyw,700);line-height:var(--lylh,1.24);letter-spacing:var(--lyls,0px)}
+.ly.al-left{text-align:left}.ly.al-right{text-align:right}
 .ly.stroke .ly-text{-webkit-text-stroke:calc(3px * var(--lys)) #000;paint-order:stroke fill}
 .ly.la-nenhuma,.ly.la-nenhuma .ly-in{transition:none!important}
 .ly.la-subir .ly-in,.ly.la-zoom .ly-in{transition:opacity calc(.22s / var(--sp)) ease,transform calc(.3s / var(--sp)) cubic-bezier(.2,.9,.2,1)}
@@ -296,7 +297,7 @@ function render(st){
   v.setProperty('--box',y.box);v.setProperty('--txt',y.txt);v.setProperty('--sub',y.sub);
   v.setProperty('--font',`'${y.font}'`);v.setProperty('--lyfont',`'${y.lyfont}'`);
   v.setProperty('--lts',y.ltSize/100);v.setProperty('--lys',(y.lyrSize/100)*ESCALA);
-  v.setProperty('--mb',y.margin+'px');v.setProperty('--lycol',y.lyrColor||y.txt);v.setProperty('--lyw',y.lyrBold===false?500:800);v.setProperty('--sp',y.speed||1);
+  v.setProperty('--mb',y.margin+'px');v.setProperty('--lycol',y.lyrColor||y.txt);v.setProperty('--lylh',y.lyrLine||1.24);v.setProperty('--lyls',(y.lyrSpacing||0)+'px');v.setProperty('--lyw',y.lyrBold===false?500:800);v.setProperty('--sp',y.speed||1);
   stage.classList.remove('a-deslizar','a-fade','a-zoom','a-nenhuma');stage.classList.add('a-'+y.anim);
 
   const I=S.img||{};const src=I.src||MEDIA[I.id];const im=$('#im');
@@ -308,7 +309,7 @@ function render(st){
   swapLayer(lt,ltOn,(L.name||'')+'|'+(L.sub||''),()=>{$('#ltName').textContent=T(L.name);$('#ltSub').textContent=T(L.sub)});
 
   const ly=$('#ly');const pos=POSLETRA||y.lyrPos;
-  ly.className='ly b-'+y.lyrBox+' pc-'+pos+' la-'+(y.lyrAnim||'fade')+(y.lyrUpper?' up':'')+(y.lyrStroke?' stroke':'')+(ly.classList.contains('on')?' on':'')+(ly.classList.contains('swap')?' swap':'');
+  ly.className='ly b-'+y.lyrBox+' pc-'+pos+' la-'+(y.lyrAnim||'fade')+' al-'+(y.lyrAlign||'center')+(y.lyrUpper?' up':'')+(y.lyrStroke?' stroke':'')+(ly.classList.contains('on')?' on':'')+(ly.classList.contains('swap')?' swap':'');
   const Y=S.ly||{};const lyOn=!!(Y.on&&CAM.includes('letra')&&(Y.text||Y.ref));
   swapLayer(ly,lyOn,(Y.text||'')+'|'+(Y.ref||''),()=>{$('#lyText').textContent=T(Y.text);$('#lyText').style.display=Y.text?'':'none';$('#lyRef').textContent=T(Y.ref)},true);
   requestAnimationFrame(()=>{const box=$('#ly .ly-in');const lyIn=lyOn&&pos==='inferior';

@@ -1251,6 +1251,11 @@ function renderStyle(){
       <div><label class="f">Cor da letra</label><div class="colorrow"><input type="color" data-k="lyrColor" value="${y.lyrColor||'#ffffff'}"><div class="swatches">${['#ffffff','#f5b82e','#cfdc2b','#000000'].map(c=>`<i style="background:${c};outline:1px solid #444" data-sw="lyrColor" data-c="${c}"></i>`).join('')}</div></div></div>
       <div></div>
     </div>
+    <div class="grid3">
+      <div><label class="f">Entrelinha <span id="vlyrLine">${y.lyrLine||1.24}</span></label><input type="range" data-k="lyrLine" min="0.9" max="1.8" step="0.02" value="${y.lyrLine||1.24}"></div>
+      <div><label class="f">Espaço entre letras <span id="vlyrSpacing">${y.lyrSpacing||0}px</span></label><input type="range" data-k="lyrSpacing" min="-3" max="10" step="0.5" value="${y.lyrSpacing||0}"></div>
+      <div><label class="f">Alinhamento</label><select data-k="lyrAlign">${opt([['center','Centro'],['left','Esquerda'],['right','Direita']],y.lyrAlign||'center')}</select></div>
+    </div>
     <label class="chk"><input type="checkbox" data-k="lyrBold" ${y.lyrBold!==false?'checked':''}> Negrito</label>
     <label class="chk"><input type="checkbox" data-k="lyrStroke" ${y.lyrStroke?'checked':''}> Contorno preto nas letras (ajuda a ler sem fundo)</label>
     <label class="chk"><input type="checkbox" data-k="lyrUpper" ${y.lyrUpper?'checked':''}> Tudo em MAIÚSCULAS</label>
@@ -1273,7 +1278,7 @@ function miniPreset(k){
 }
 let stT;
 function setStyle(k,v){DB.style[k]=v;DB.style.ts=Date.now();const pg=curProg();if(pg)pg.style={...DB.style};save();
-  const lab=$('#v'+k);if(lab)lab.textContent=k==='margin'?v+'px':k==='speed'?v+'×':v+'%';
+  const lab=$('#v'+k);if(lab)lab.textContent=k==='margin'||k==='lyrSpacing'?v+'px':k==='speed'?v+'×':k==='lyrLine'?v:v+'%';
   LIVE.style=DB.style;drawMonitors();clearTimeout(stT);stT=setTimeout(()=>send({style:DB.style}),120)}
 $('#secBody').addEventListener('input',e=>{if(V()!=='estilo')return;const k=e.target.dataset.k;if(!k)return;
   let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.type==='range')v=+v;setStyle(k,v)});

@@ -185,6 +185,25 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 #ltBarBox .pbar{flex:1;height:8px}
 #busy{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--p3);border:1px solid var(--ln);padding:10px 16px;border-radius:10px;font-weight:600;display:none;z-index:90}
 @media (max-width:1300px){main{grid-template-columns:250px 1fr 420px}}
+@media (max-width:900px){
+  html,body{overflow:auto}
+  #app{height:auto;min-height:100vh;grid-template-rows:auto auto 0}
+  header{flex-wrap:wrap;padding:8px 10px;gap:6px}
+  .brand small{display:none}
+  header .sp{display:none}
+  #linkBtn{display:none}
+  main{display:flex;flex-direction:column}
+  .right{order:-1;border-left:0;border-bottom:1px solid var(--ln);overflow:visible}
+  .right .mon:nth-child(2),.right .mon:nth-child(3){display:none}
+  aside{border-right:0;max-height:none}
+  .list{max-height:42vh}
+  .sec-body{overflow:visible}
+  .slides{grid-template-columns:1fr 1fr}
+  footer{display:none}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .rtab td:nth-child(4){display:none}
+  .pbtn{width:46px;height:42px;font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -236,6 +255,8 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
         <div class="layer" id="lyr-tm"><div class="lh"><span class="dot"></span>Timer</div><div class="lt">—</div><button data-off="tm">Tirar</button></div>
         <div class="layer" id="lyr-sc"><div class="lh"><span class="dot"></span>Placar</div><div class="lt">—</div><button data-off="sc">Tirar</button></div>
         <div class="layer" id="lyr-lg"><div class="lh"><span class="dot"></span>Logo</div><div class="lt">—</div><button data-off="lg">Tirar</button></div>
+        <div class="layer" id="lyr-cr"><div class="lh"><span class="dot"></span>Créditos</div><div class="lt">—</div><button data-off="cr">Tirar</button></div>
+        <div class="layer" id="lyr-qr"><div class="lh"><span class="dot"></span>QR Code</div><div class="lt">—</div><button data-off="qr">Tirar</button></div>
         <div class="layer" id="lyr-tk"><div class="lh"><span class="dot"></span>Avisos</div><div class="lt">—</div><button data-off="tk">Tirar</button></div>
       </div>
     </div>
@@ -359,6 +380,10 @@ DB.bibles=DB.bibles||[];
 if(DB.cfg.verseWords==null)DB.cfg.verseWords=0;
 if(DB.cfg.ltAuto==null)DB.cfg.ltAuto=0;
 DB.cfg.logo=DB.cfg.logo||{pos:'sd',size:120};
+DB.credits=DB.credits||{title:'Equipe de Mídia',text:'Direção: Nome\nCâmeras: Nome, Nome\nTransmissão: Nome\nGC: Nome\n\nNIB Grande Circular',speed:70,bg:true,loop:false};
+DB.qrc=DB.qrc||{url:'https://www.instagram.com/nibgrandecircular',l1:'Fiz uma',l2:'Decisão',pos:'esq',color:'#141d6b'};
+const DEF_CM={layout:'empilhado',align:'esq',x:110,y:90,nameBg:'#ffffff',nameColor:'#2b2b2b',nameFont:'Roboto',nameSize:46,nameWeight:800,nameUpper:true,subBg:'#2038f0',subColor:'#ffffff',subFont:'Roboto',subSize:32,subWeight:800,subUpper:true,barOn:true,barColor:'#2038f0',barW:10,radius:0,padX:28,padY:12,gap:0,shadow:false,gradient:true,logo:null,logoSize:90};
+DB.models=DB.models||[{id:'m'+uid(),name:'Minha tarja (exemplo)',cfg:{...DEF_CM}}];
 DB.templates=DB.templates||[
   {id:uid(),name:'NIB Culto Familiar (Singular)',style:{...DEF_STYLE,preset:'nibcredito',accent:'#2038f0',font:'Roboto',lyfont:'Montserrat'}},
   {id:uid(),name:'Clássico dourado',style:{...DEF_STYLE}},
@@ -393,7 +418,7 @@ function cleanSala(s){return String(s||'').trim().toLowerCase().normalize('NFD')
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast('Não deu para salvar neste navegador')}},250)}
 
 const OFF={on:false};
-let LIVE={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF};
+let LIVE={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF};
 let PREV={};
 let cur={kind:null,id:null,idx:-1};   /* o que está passando: song | bible | deck */
 let ui={tab:'roteiro',rItem:null,songId:DB.songs[0]?.id||null,nameId:null,textId:null,avisoId:null,deckId:DB.decks[0]?.id||null,q:''};
@@ -421,9 +446,9 @@ function grpKey(lab){const s=norm(lab);if(!s)return'';
 const curSong=()=>DB.songs.find(s=>s.id===ui.songId);
 
 /* ---------------- monitores ---------------- */
-function withSrc(st){let o=st;for(const k of ['img','lg']){const I=o[k];if(I&&I.on&&I.id&&!I.src&&MEDIA[I.id])o={...o,[k]:{...I,src:MEDIA[I.id]}}}return o}
+function withSrc(st){let o=st;for(const k of ['img','lg']){const I=o[k];if(I&&I.on&&I.id&&!I.src&&MEDIA[I.id])o={...o,[k]:{...I,src:MEDIA[I.id]}}}if(o.lt&&o.lt.cm&&o.lt.cm.logo&&MEDIA[o.lt.cm.logo])o={...o,lt:{...o.lt,cm:{...o.lt.cm,logoSrc:MEDIA[o.lt.cm.logo]}}};return o}
 function post(frame,state){try{frame.contentWindow.postMessage({gc:'state',state:withSrc(state)},'*')}catch(e){}}
-function prevState(){const o={style:DB.style};for(const k of ['lt','ly','tk','img','tm','sc','lg'])o[k]=PREV[k]?{...PREV[k],on:true}:OFF;return o}
+function prevState(){const o={style:DB.style};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr'])o[k]=PREV[k]?{...PREV[k],on:true}:OFF;return o}
 function drawMonitors(){post($('#monLive'),LIVE);post($('#monPrev'),prevState());drawLayers()}
 $('#monLive').addEventListener('load',drawMonitors);$('#monPrev').addEventListener('load',drawMonitors);
 function drawLayers(){
@@ -435,6 +460,8 @@ function drawLayers(){
   set('sc',LIVE.sc.a?`${LIVE.sc.a.name} ${LIVE.sc.a.score} × ${LIVE.sc.b.score} ${LIVE.sc.b.name}`:'');
   set('tk',LIVE.tk.text||'');
   set('lg',LIVE.lg.name||'logo');
+  set('cr',LIVE.cr.title||'rolando');
+  set('qr',[LIVE.qr.l1,LIVE.qr.l2].filter(Boolean).join(' ')||'qr');
   const bx=$('#ltBarBox');const on=!!(ltEnd&&LIVE.lt.on);bx.classList.toggle('on',on);
   if(on){const rem=Math.max(0,ltEnd-Date.now());$('#ltBarFill').style.width=(100-rem/ltDur*100)+'%';$('#ltBarTxt').textContent='Tarja sai em '+Math.ceil(rem/1000)+'s'}
   /* barra do timer regressivo no quadrinho */
@@ -448,7 +475,10 @@ $('#ltHold').onclick=()=>{clearTimeout(ltTimer);ltEnd=0;drawLayers();toast('Tarj
 /* ---------------- enviar ---------------- */
 let sentMedia=new Set();
 async function pushMedia(id){if(!id||!conn||!conn.open||sentMedia.has(id))return;const src=await loadMedia(id);if(!src)return;try{conn.send({t:'media',id,src});sentMedia.add(id)}catch(e){}}
-function ltData(n){const d={name:n.name,sub:n.sub};if(n.preset)d.preset=n.preset;if(n.dur!==undefined&&n.dur!=='')d.dur=+n.dur;return d}
+function modelCfg(pr){if(!pr||!String(pr).startsWith('custom:'))return null;const m=DB.models.find(x=>x.id===pr.slice(7));return m?m.cfg:null}
+function ltData(n){const d={name:n.name,sub:n.sub};const pr=n.preset||(String(DB.style.preset).startsWith('custom:')?DB.style.preset:'');
+  if(pr){const cm=modelCfg(pr);if(cm){d.preset='custom';d.cm={...cm}}else if(!pr.startsWith('custom:'))d.preset=pr}
+  if(n.dur!==undefined&&n.dur!=='')d.dur=+n.dur;return d}
 let ltTimer=null,ltEnd=0,ltTick=null,ltDur=0;
 function armLtAuto(){
   clearTimeout(ltTimer);ltEnd=0;
@@ -464,7 +494,7 @@ function send(patch){
   drawMonitors();
   if(conn&&conn.open){const p={...patch};for(const k of ['img','lg'])if(p[k]&&p[k].src){p[k]={...p[k]};delete p[k].src}try{conn.send({t:'set',patch:p})}catch(e){}}
 }
-function goLive(layer,data){send({[layer]:{...data,on:true}})}
+function goLive(layer,data){if(layer==='lt'&&data.cm&&data.cm.logo){pushMedia(data.cm.logo).then(()=>send({[layer]:{...data,on:true}}));return}send({[layer]:{...data,on:true}})}
 function off(layer){
   if(layer==='ly'&&cur.kind!=='deck')cur={kind:null,id:null,idx:-1};
   if(layer==='img'&&cur.kind==='deck')cur={kind:null,id:null,idx:-1};
@@ -472,14 +502,14 @@ function off(layer){
   refresh();
 }
 async function take(){
-  const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg'])if(PREV[k])p[k]={...PREV[k],on:true};
+  const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr'])if(PREV[k])p[k]={...PREV[k],on:true};
   if(!Object.keys(p).length){toast('A prévia está vazia');return}
   if(PREV._next){cur={...PREV._next};setNext()}
   if(p.img)await pushMedia(p.img.id);
   if(p.tm)p.tm=startTimerData(p.tm);
   send(p);refresh();
 }
-function clearAll(){cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
+function clearAll(){cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
 function refresh(){renderList();if(['musicas','biblia','midia','timer','placar','roteiro'].includes(V()))renderCenter();else drawCrumb()}
 
 /* ---------- itens sequenciais (música, versículo, slide) ---------- */
@@ -526,9 +556,9 @@ function jumpGroup(key){
 /* ================= ROTEIRO / PROGRAMAÇÕES ================= */
 const curProg=()=>DB.progs.find(p=>p.id===DB.cfg.progId)||DB.progs[0];
 const curItem=()=>{const p=curProg();return p&&p.items.find(x=>x.id===ui.rItem)};
-const TYPE_TAB={song:'musicas',name:'nomes',text:'textos',deck:'midia',aviso:'avisos',timer:'timer',placar:'placar',bible:'biblia',sep:'roteiro'};
-const TYPE_IC={song:'♪',name:'👤',text:'¶',deck:'🖼',aviso:'📢',timer:'⏱',placar:'🏆',bible:'📖'};
-const TYPE_NM={song:'Música',name:'Nome / tarja',text:'Texto',deck:'Imagem / PDF',aviso:'Faixa de avisos',timer:'Timer',placar:'Placar',bible:'Bíblia',sep:'Seção'};
+const TYPE_TAB={credits:'textos',qr:'midia',song:'musicas',name:'nomes',text:'textos',deck:'midia',aviso:'avisos',timer:'timer',placar:'placar',bible:'biblia',sep:'roteiro'};
+const TYPE_IC={credits:'🎬',qr:'▦',song:'♪',name:'👤',text:'¶',deck:'🖼',aviso:'📢',timer:'⏱',placar:'🏆',bible:'📖'};
+const TYPE_NM={credits:'Créditos rolando',qr:'QR Code',song:'Música',name:'Nome / tarja',text:'Texto',deck:'Imagem / PDF',aviso:'Faixa de avisos',timer:'Timer',placar:'Placar',bible:'Bíblia',sep:'Seção'};
 function V(){if(ui.tab!=='roteiro')return ui.tab;const it=curItem();return it?TYPE_TAB[it.type]:'roteiro'}
 function refName(it){
   if(it.type==='song'){const x=DB.songs.find(s=>s.id===it.ref);return x?x.title:'(música apagada)'}
@@ -546,6 +576,7 @@ function itemLive(it){
   if(it.type==='name'){const x=DB.names.find(s=>s.id===it.ref);return x&&LIVE.lt.on&&LIVE.lt.name===x.name&&LIVE.lt.sub===x.sub}
   if(it.type==='text'){const x=DB.texts.find(s=>s.id===it.ref);return x&&LIVE.ly.on&&LIVE.ly.text===x.text}
   if(it.type==='aviso'){const x=DB.avisos.find(s=>s.id===it.ref);return x&&LIVE.tk.on&&LIVE.tk.text===x.text}
+  if(it.type==='credits')return LIVE.cr.on;if(it.type==='qr')return LIVE.qr.on;
   if(it.type==='timer')return LIVE.tm.on;if(it.type==='placar')return LIVE.sc.on;if(it.type==='bible')return LIVE.ly.on&&cur.kind==='bible';
   return false}
 function drawProgSel(){$('#progSel').innerHTML=DB.progs.map(p=>`<option value="${p.id}"${p.id===DB.cfg.progId?' selected':''}>${escH(p.name)}</option>`).join('')}
@@ -578,24 +609,26 @@ $('#crumb').addEventListener('click',e=>{const b=e.target.closest('[data-cr]');i
   if(k==='prev')nextItem(-1);if(k==='next')nextItem(1);
   if(k==='edit'){ui.rItem=null;rEdit=true;renderList();renderCenter()}
   if(k==='ren'){const it=curItem();const n=prompt('Nome deste item no roteiro:',it.label||'');if(n!=null){it.label=n.trim();save();renderList();drawCrumb()}}});
-const TYPE_LAYER={name:'lt',text:'ly',aviso:'tk',deck:'img',timer:'tm',placar:'sc',song:'ly',bible:'ly'};
+const TYPE_LAYER={credits:'cr',qr:'qr',name:'lt',text:'ly',aviso:'tk',deck:'img',timer:'tm',placar:'sc',song:'ly',bible:'ly'};
 function itemData(it){
   if(it.type==='name'){const n=DB.names.find(x=>x.id===it.ref);if(!n)return null;const d=ltData(n);if(it.dur!==undefined&&it.dur!=='')d.dur=+it.dur;return d}
   if(it.type==='text'){const n=DB.texts.find(x=>x.id===it.ref);return n?{text:n.text,ref:n.ref}:null}
   if(it.type==='aviso'){const n=DB.avisos.find(x=>x.id===it.ref);return n?{text:n.text,label:n.label,speed:n.speed}:null}
   if(it.type==='timer')return stoppedTimer({...DB.timer,...(it.cfg||{})});
   if(it.type==='placar')return scoreData();
+  if(it.type==='credits')return crData();
   if(it.type==='song'){const x=DB.songs.find(s=>s.id===it.ref);const sl=x?parseSong(x):[];return sl[0]?{text:sl[0].text,ref:''}:null}
   return null}
 let rSel=null,rLast=-1,rEdit=false;
 async function previewItem(it){rSel=it.id;
+  if(it.type==='qr'){PREV={qr:await qrData()};drawMonitors();return}
   if(it.type==='deck'){const d=DB.decks.find(x=>x.id===it.ref);if(d&&d.slides[0]){await loadMedia(d.slides[0]);PREV={img:{id:d.slides[0],fit:d.fit||'contain',bg:d.bg||'preto',name:d.name},_next:{kind:'deck',id:d.id,idx:0}}}}
   else{const d=itemData(it);const L=TYPE_LAYER[it.type];PREV=d&&L?{[L]:d}:{};if(it.type==='song'&&d)PREV._next={kind:'song',id:it.ref,idx:0}}
   drawMonitors();$$('.rtab tr').forEach(tr=>tr.classList.toggle('rsel',tr.dataset.rid===rSel))}
 async function playItem(it){const p=curProg();rLast=p.items.indexOf(it);rSel=it.id;
   if(it.type==='song'||it.type==='bible'){selectItem(it.id);return}
   if(it.type==='deck'){await showItem('deck',it.ref,0);renderRoteiro();renderList();return}
-  const L=TYPE_LAYER[it.type];let d=itemData(it);if(!d){toast('Item sem conteúdo');return}
+  const L=TYPE_LAYER[it.type];let d=it.type==='qr'?await qrData():itemData(it);if(!d){toast('Item sem conteúdo');return}
   if(it.type==='timer')d=it.cfg&&it.cfg.still?d:startTimerData({...DB.timer,...(it.cfg||{})});
   if(L==='ly')cur={kind:null,id:null,idx:-1};
   goLive(L,L==='lt'?{...d,_re:1}:d);renderRoteiro();renderList()}
@@ -614,14 +647,14 @@ function renderRoteiro(){
       <div style="flex:0 0 auto"><button class="b-acc" id="rgStyle">Editar layout</button></div></div></div>
     <div class="card"><h3>Itens do roteiro</h3><div class="hint" style="margin-bottom:8px">Renomeie à vontade (ex.: “Louvor 1”, “Pregação – Pr. João”). Clique em <b>Abrir</b> ou no item da lista à esquerda para usar. Durante o culto, <kbd>⇧</kbd>+<kbd>→</kbd> vai para o próximo item.</div>
     <div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><button class="b-live" id="rgStopAll" style="flex:0 0 auto">■ Parar tudo</button><button id="rgNext" style="flex:0 0 auto">⏭ Próximo do roteiro</button><span class="hint" style="margin:0;flex:1">Clique na linha = prévia · ▶ = entra no ar · ■ = sai do ar</span><button id="rgEdit" class="${rEdit?'b-acc':''}" style="flex:0 0 auto">${rEdit?'✓ Pronto':'✎ Organizar'}</button></div>
-    ${p.items.length?`<table class="rtab">${p.items.map((it,i)=>{const live=it.type!=='sep'&&itemLive(it);return`<tr data-rid="${it.id}" class="${it.id===rSel?'rsel':''}${live?' rlive':''}">
+    ${p.items.length?`<table class="rtab">${p.items.map((it,i)=>{const live=it.type!=='sep'&&itemLive(it);return`<tr data-rid="${it.id}" class="${it.id===rSel?'rsel':''}${live?' rlive':''}" ${rEdit?'draggable="true"':''}>
       <td style="width:46px">${it.type==='sep'?'':`<button data-r="play" class="pbtn ${live?'b-live':''}" title="${live?'Tirar do ar':'Entrar no ar'}">${live?'■':'▶'}</button>`}</td>
       ${rEdit?`<td class="mv" style="width:62px;white-space:nowrap"><button data-r="up" ${i?'':'disabled'}>↑</button><button data-r="down" ${i<p.items.length-1?'':'disabled'}>↓</button></td>`:''}
       <td style="width:30px;text-align:center">${it.type==='sep'?'—':TYPE_IC[it.type]}</td>
       <td>${rEdit?`<input type="text" data-r="label" value="${escH(it.label)}" placeholder="${escH(TYPE_NM[it.type])}" ${it.type==='sep'?'style="font-weight:800;color:var(--acc);text-transform:uppercase"':''}>`:it.type==='sep'?`<b style="color:var(--acc);text-transform:uppercase;letter-spacing:.08em;font-size:12px">${escH(it.label||'Seção')}</b>`:`<b>${escH(it.label||refName(it)||TYPE_NM[it.type])}</b>`}</td>
       <td style="color:var(--mu);font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.type==='sep'?'seção':escH(TYPE_NM[it.type]+(refName(it)?' · '+refName(it):''))}</td>
       <td style="width:92px">${it.type==='name'?`<select data-r="dur" title="Tempo no ar" style="padding:5px 6px;font-size:12px">${[['','Padrão'],['0','Fica'],['5','00:05'],['7','00:07'],['10','00:10'],['15','00:15'],['30','00:30'],['60','01:00']].map(([v,l])=>`<option value="${v}"${String(it.dur??'')===v?' selected':''}>${l}</option>`).join('')}</select>`:''}</td>
-      <td style="width:${rEdit?150:70}px;white-space:nowrap;text-align:right">${it.type!=='sep'?'<button class="b-sm" data-r="open" title="Abrir para editar ou ver os slides">Abrir</button> ':''}${rEdit?'<button class="b-sm b-ghost" data-r="del" style="color:var(--live)">Remover</button>':''}</td></tr>`}).join('')}</table>`:'<div class="empty">Roteiro vazio. Adicione os itens abaixo.</div>'}
+      <td style="width:${rEdit?150:70}px;white-space:nowrap;text-align:right">${it.type!=='sep'?'<button class="b-sm" data-r="open" title="Abrir para editar ou ver os slides">Abrir</button> ':''}${rEdit?'<button class="b-sm" data-r="dup" title="Duplicar">⧉</button> <button class="b-sm b-ghost" data-r="del" style="color:var(--live)">Remover</button>':''}</td></tr>`}).join('')}</table>`:'<div class="empty">Roteiro vazio. Adicione os itens abaixo.</div>'}
     ${rEdit?`<div class="row" style="margin-top:14px;align-items:flex-end">
       <div style="flex:0 0 170px"><label class="f">Adicionar</label><select id="raType">${Object.entries(TYPE_NM).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
       <div id="raRefBox"><label class="f">Qual</label><select id="raRef">${opts('song')}</select></div>
@@ -648,12 +681,13 @@ $('#secBody').addEventListener('click',e=>{if(V()!=='roteiro')return;const b=e.t
   if(b.id==='raGo'){const t=$('#raType').value;let ref=$('#raRef')?$('#raRef').value:null;let cfg;
     if(['song','name','text','deck','aviso'].includes(t)&&!ref){toast('Não tem nenhum desse tipo salvo ainda');return}
     if(t==='bible'&&!ref){toast('Digite a referência');return}
-    if(t==='timer')cfg={...DB.timer};if(t==='sep'||t==='timer'||t==='placar')ref=null;
+    if(t==='timer')cfg={...DB.timer};if(['sep','timer','placar','credits','qr'].includes(t))ref=null;
     p.items.push({id:uid(),type:t,ref,label:$('#raLabel').value.trim()||(t==='sep'?'Nova seção':''),cfg});save();renderRoteiro();renderList();return}
   const tr=b.closest('tr');if(!tr)return;const i=p.items.findIndex(x=>x.id===tr.dataset.rid);const r=b.dataset.r;
   if(r==='up'&&i>0){[p.items[i-1],p.items[i]]=[p.items[i],p.items[i-1]]}
   if(r==='down'&&i<p.items.length-1){[p.items[i+1],p.items[i]]=[p.items[i],p.items[i+1]]}
   if(r==='del')p.items.splice(i,1);
+  if(r==='dup')p.items.splice(i+1,0,{...JSON.parse(JSON.stringify(p.items[i])),id:uid(),label:(p.items[i].label||'')+(p.items[i].label?' (cópia)':'')});
   if(r==='open'){selectItem(tr.dataset.rid);return}
   if(r==='play'){const it=p.items[i];if(itemLive(it))stopItem(it);else playItem(it);setTimeout(()=>{if(V()==='roteiro')renderRoteiro()},50);return}
   save();renderRoteiro();renderList()});
@@ -661,6 +695,13 @@ $('#secBody').addEventListener('click',e=>{if(V()!=='roteiro')return;if(e.target
   const it=curProg().items.find(x=>x.id===tr.dataset.rid);if(it&&it.type!=='sep')previewItem(it)});
 $('#secBody').addEventListener('dblclick',e=>{if(V()!=='roteiro')return;if(e.target.closest('button,input,select'))return;const tr=e.target.closest('tr[data-rid]');if(!tr)return;
   const it=curProg().items.find(x=>x.id===tr.dataset.rid);if(it&&it.type!=='sep')playItem(it)});
+let dragRid=null;
+$('#secBody').addEventListener('dragstart',e=>{const tr=e.target.closest&&e.target.closest('tr[data-rid]');if(!tr||V()!=='roteiro')return;dragRid=tr.dataset.rid;tr.style.opacity=.4;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragRid)}catch(_){}});
+$('#secBody').addEventListener('dragover',e=>{if(!dragRid)return;const tr=e.target.closest('tr[data-rid]');if(!tr)return;e.preventDefault();$$('.rtab tr').forEach(x=>x.style.boxShadow='');tr.style.boxShadow='inset 0 2px 0 var(--acc)'});
+$('#secBody').addEventListener('drop',e=>{if(!dragRid)return;e.preventDefault();e.stopPropagation();const tr=e.target.closest('tr[data-rid]');const p=curProg();
+  if(tr&&tr.dataset.rid!==dragRid){const from=p.items.findIndex(x=>x.id===dragRid);const it=p.items.splice(from,1)[0];const to=p.items.findIndex(x=>x.id===tr.dataset.rid);p.items.splice(to,0,it);save()}
+  dragRid=null;renderRoteiro();renderList()});
+$('#secBody').addEventListener('dragend',()=>{if(dragRid){dragRid=null;renderRoteiro()}});
 /* botões “+ Roteiro” nas outras abas */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rot]');if(!b)return;const k=V();
   if(k==='musicas'){const s=curSong();if(s)addToRot('song',s.id,s.title)}
@@ -674,7 +715,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rot]');if(
 });
 
 /* ---------------- abas ---------------- */
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tab=b.dataset.tab;ui.q='';$('#search').value='';
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tab=b.dataset.tab;cmEdit=null;ui.q='';$('#search').value='';
   $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderAll()});
 $('#search').addEventListener('input',e=>{ui.q=e.target.value.toLowerCase();renderList()});
 function renderAll(){renderSide();renderList();renderCenter()}
@@ -774,7 +815,7 @@ function renderCenter(){
     B.innerHTML=`<div class="card" style="max-width:680px">
       <label class="f" style="margin-top:0">Nome</label><input type="text" id="fName" value="${escH(n?.name||'')}" placeholder="Ex.: Pr. João Silva">
       <label class="f">Cargo / descrição <span style="text-transform:none;font-weight:500">(deixe vazio para tarja de 1 linha, ex.: TEMA)</span></label><input type="text" id="fSub" value="${escH(n?.sub||'')}" placeholder="Ex.: Pastor Presidente">
-      <div class="grid2"><div><label class="f">Modelo desta tarja</label><select id="fPreset">${[['','Padrão da programação'],['nibcredito','Crédito NIB (nome branco + cargo azul)'],['niblinha','Tarja 1 linha NIB (TEMA, PONTO)'],['classico','Clássico'],['moderno','Moderno'],['faixa','Faixa'],['minimal','Minimal'],['duplo','Duas caixas'],['tag','Etiqueta']].map(([v,l])=>`<option value="${v}"${(n?.preset||'')===v?' selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="grid2"><div><label class="f">Modelo desta tarja</label><select id="fPreset">${[['','Padrão da programação'],['nibcredito','Crédito NIB (nome branco + cargo azul)'],['niblinha','Tarja 1 linha NIB (TEMA, PONTO)'],['classico','Clássico'],['moderno','Moderno'],['faixa','Faixa'],['minimal','Minimal'],['duplo','Duas caixas'],['tag','Etiqueta'],...DB.models.map(m=>['custom:'+m.id,'★ '+m.name])].map(([v,l])=>`<option value="${v}"${(n?.preset||'')===v?' selected':''}>${escH(l)}</option>`).join('')}</select></div>
       <div><label class="f">Tempo desta tarja</label><select id="fDur">${[['','Padrão (abaixo)'],['0','Fica até eu tirar'],['5','5 s'],['7','7 s'],['10','10 s'],['15','15 s'],['30','30 s'],['60','1 min']].map(([v,l])=>`<option value="${v}"${String(n?.dur??'')===v?' selected':''}>${l}</option>`).join('')}</select></div></div>
       <label class="f">Padrão: a tarja sai sozinha depois de</label>
       <div class="seg" id="ltAuto">${[[0,'Não sai (eu tiro)'],[5,'5 s'],[8,'8 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']].map(([v,l])=>`<button data-v="${v}" class="${(+DB.cfg.ltAuto||0)===v?'on':''}">${l}</button>`).join('')}</div>
@@ -787,7 +828,7 @@ function renderCenter(){
     B.innerHTML=`<div class="card" style="max-width:760px">
       <label class="f" style="margin-top:0">Texto</label><textarea id="fText" rows="5" placeholder="Digite o texto">${escH(n?.text||'')}</textarea>
       <label class="f">Referência / rodapé (opcional)</label><input type="text" id="fRef" value="${escH(n?.ref||'')}" placeholder="Ex.: João 3:16">
-      ${formActs(n)}</div>`;
+      ${formActs(n)}</div>${creditsCard()}`;
     return;
   }
   if(T==='avisos'){
@@ -802,6 +843,19 @@ function renderCenter(){
   }
   renderStyle();
 }
+function creditsCard(){const c=DB.credits;return`<div class="card" style="max-width:760px"><h3>Créditos rolando (fim do culto, espetáculo)</h3>
+  <div class="hint" style="margin-top:0">Uma linha por pessoa. Use “Função: Nome” para a função aparecer em cima, pequena. Linha em branco dá um espaço.</div>
+  <div class="grid2"><div><label class="f">Título</label><input type="text" id="crTitle" value="${escH(c.title)}"></div><div><label class="f">Velocidade</label><input type="range" id="crSpeed" min="30" max="160" step="5" value="${c.speed}"></div></div>
+  <label class="f">Nomes</label><textarea id="crText" rows="6">${escH(c.text)}</textarea>
+  <label class="chk"><input type="checkbox" id="crBg" ${c.bg?'checked':''}> Escurecer o fundo</label><label class="chk"><input type="checkbox" id="crLoop" ${c.loop?'checked':''}> Repetir sem parar</label>
+  <div class="acts"><button class="b-prev big" id="crPrev">Prévia</button><button class="b-live big" id="crGo">▶ Rolar no ar</button>${LIVE.cr.on?'<button id="crOff">Tirar</button>':''}<button data-rotcr="1">+ Roteiro</button></div></div>`}
+function crData(){const c=DB.credits;return{title:c.title,text:c.text,speed:c.speed,bg:c.bg,loop:c.loop,t0:Date.now()}}
+function qrCard(){const q=DB.qrc;return`<div class="card" style="max-width:820px;margin-top:14px"><h3>QR Code na tela (ex.: “Fiz uma Decisão”)</h3>
+  <div class="grid2"><div><label class="f">Link do QR Code</label><input type="text" id="qrUrl" value="${escH(q.url)}" placeholder="https://…"></div>
+  <div class="grid2" style="gap:0 10px"><div><label class="f">Texto pequeno</label><input type="text" id="qrL1" value="${escH(q.l1)}"></div><div><label class="f">Texto grande</label><input type="text" id="qrL2" value="${escH(q.l2)}"></div></div></div>
+  <div class="row" style="margin-top:10px"><div style="flex:0 0 auto"><label class="f">Canto</label><div class="seg" id="qrPos"><button data-v="esq" class="${q.pos!=='dir'?'on':''}">↙ Esquerdo</button><button data-v="dir" class="${q.pos==='dir'?'on':''}">↘ Direito</button></div></div>
+  <div style="flex:0 0 auto"><label class="f">Cor</label><input type="color" id="qrColor" value="${q.color}"></div></div>
+  <div class="acts"><button class="b-prev big" id="qrPrevB">Prévia</button><button class="b-live big" id="qrGo">▶ QR Code no ar</button>${LIVE.qr.on?'<button id="qrOff">Tirar</button>':''}<button data-rotqr="1">+ Roteiro</button></div></div>`}
 function formActs(n){return`<div class="acts"><button class="b-prev big" id="aPrev">Prévia</button><button class="b-live big" id="aLive">▶ NO AR</button></div>
   <div class="acts"><button id="aSave">${n?'Salvar alterações':'Salvar na lista'}</button><button data-rot="1">+ Roteiro</button>${n?'<button id="aSaveNew">Salvar como novo</button><button class="b-ghost" id="aDel" style="color:var(--live)">Excluir</button>':''}</div>`}
 function formData(){
@@ -835,12 +889,17 @@ $('#secBody').addEventListener('click',e=>{
 });
 $('#secBody').addEventListener('click',e=>{const b=e.target.closest('#ltAuto button');if(!b)return;DB.cfg.ltAuto=+b.dataset.v;save();$$('#ltAuto button').forEach(x=>x.classList.toggle('on',x===b));
   if(LIVE.lt.on){if(DB.cfg.ltAuto)armLtAuto();else{clearTimeout(ltTimer);ltEnd=0;drawLayers()}}toast(DB.cfg.ltAuto?'Tarja sai sozinha em '+DB.cfg.ltAuto+' s':'Tarja fica até você tirar')});
+let livePrevT;
+function livePreview(){const k=V();if(!['nomes','textos','avisos'].includes(k))return;clearTimeout(livePrevT);livePrevT=setTimeout(()=>{const d=formData();if(!d)return;const L=layerOf();
+  if(k==='nomes'?!d.name&&!d.sub:!d.text)return;PREV={[L]:L==='lt'?ltData(d):d};drawMonitors()},90)}
+$('#secBody').addEventListener('input',e=>{if(e.target.closest('input,textarea'))livePreview()});
+$('#secBody').addEventListener('change',e=>{if(e.target.closest('select,input[type=range]'))livePreview()});
 $('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(V())){e.preventDefault();$('#aLive')&&$('#aLive').click()}});
 $('#secHead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||V()!=='musicas')return;const s=curSong();
   if(b.dataset.v!==undefined&&s){DB.cfg.lines[s.id]=+b.dataset.v;save();if(cur.kind==='song'&&cur.id===s.id){cur.idx=Math.min(cur.idx,parseSong(s).length-1);setNext()}renderCenter();renderList();drawMonitors()}
   if(b.dataset.g)jumpGroup(b.dataset.g);
   if(b.id==='editSong')openSong(s);
-  if(b.id==='titleLive'&&s){goLive('lt',{name:s.title,sub:s.artist||''});toast('Título no ar')}
+  if(b.id==='titleLive'&&s){goLive('lt',{...ltData({name:s.title,sub:s.artist||''}),_re:1});toast('Título no ar')}
 });
 
 /* editor de música */
@@ -1054,6 +1113,10 @@ function hasAlpha(c){try{const d=c.getContext('2d').getImageData(0,0,c.width,c.h
 function canvasToData(c,alphaOk){return alphaOk&&hasAlpha(c)?c.toDataURL('image/webp',0.9):c.toDataURL('image/jpeg',0.86)}
 function loadImg(src){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src})}
 async function imageFileToData(f){const url=URL.createObjectURL(f);try{const im=await loadImg(url);return canvasToData(fitImage(im),true)}finally{URL.revokeObjectURL(url)}}
+let qrReady=null;
+function loadQr(){if(qrReady)return qrReady;qrReady=new Promise((r,j)=>{const s=document.createElement('script');s.src='vendor/qrcode.js';s.onload=r;s.onerror=j;document.head.appendChild(s)});return qrReady}
+async function qrData(){await loadQr();const q=qrcode(0,'M');q.addData(DB.qrc.url||' ');q.make();const n=q.getModuleCount(),sz=8,c=document.createElement('canvas');c.width=c.height=n*sz;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*sz,r*sz,sz,sz);return{src:c.toDataURL('image/png'),l1:DB.qrc.l1,l2:DB.qrc.l2,pos:DB.qrc.pos,color:DB.qrc.color}}
 let pdfjsReady=null;
 function loadPdfJs(){if(pdfjsReady)return pdfjsReady;pdfjsReady=new Promise((r,j)=>{const s=document.createElement('script');s.src='vendor/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';r()};s.onerror=j;document.head.appendChild(s)});return pdfjsReady}
 async function pdfToData(f){await loadPdfJs();const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];
@@ -1084,7 +1147,7 @@ function renderDeck(){
   const H=$('#secHead'),B=$('#secBody');const d=DB.decks.find(x=>x.id===ui.deckId);
   if(!d){H.innerHTML='<h2>Mídia</h2>';B.innerHTML=`<div class="card" style="max-width:700px"><h3>Imagem de última hora? Arraste para cá.</h3>
     <div class="hint">Arraste <b>imagens</b> (uma ou várias) ou um <b>PDF</b> em qualquer lugar do painel, ou copie uma imagem e aperte <kbd>⌘V</kbd>. Cada página do PDF vira um slide.<br><br><b>PowerPoint / Keynote:</b> salve como PDF (Arquivo › Exportar › PDF) e arraste o PDF. Assim o slide sai exatamente igual, com as fontes certas.</div>
-    <div class="acts"><button class="b-acc" onclick="$('#fileMedia').click()">Escolher arquivo</button></div></div>`;return}
+    <div class="acts"><button class="b-acc" onclick="$('#fileMedia').click()">Escolher arquivo</button></div></div>${qrCard()}`;return}
   H.innerHTML=`<div style="min-width:0;flex:1"><h2>${escH(d.name)}</h2><div class="sub">${d.slides.length} slide(s)</div></div>
     <span class="sub">Ajuste</span><div class="seg" id="dkFit"><button data-v="contain" class="${d.fit!=='cover'?'on':''}">Inteira</button><button data-v="cover" class="${d.fit==='cover'?'on':''}">Preencher tela</button></div>
     <span class="sub">Fundo</span><div class="seg" id="dkBg"><button data-v="preto" class="${d.bg!=='transparente'?'on':''}">Preto</button><button data-v="transparente" class="${d.bg==='transparente'?'on':''}">Transparente</button></div>
@@ -1095,7 +1158,7 @@ function renderDeck(){
     <button id="lgGo" class="b-live">▶ Logo no ar</button>${LIVE.lg.on?'<button id="lgOff">Tirar logo</button>':''}<button id="dkDel" class="b-ghost" style="color:var(--live)">Excluir</button>`;
   const pv=PREV._next&&PREV._next.kind==='deck'&&PREV._next.id===d.id?PREV._next.idx:-1;const liveOn=cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on;
   B.innerHTML=`<div class="slides thumbs">${d.slides.map((m,i)=>`<div class="slide th${liveOn&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${MEDIA[m]?`<img src="${MEDIA[m]}" alt="">`:'<span class="sub">carregando…</span>'}</div>`).join('')}
-    <div class="slide blank th" data-blank="img" style="background:var(--p1)">⬛ Tirar imagem do ar</div></div>`;
+    <div class="slide blank th" data-blank="img" style="background:var(--p1)">⬛ Tirar imagem do ar</div></div>${qrCard()}`;
   const miss=d.slides.filter(m=>!MEDIA[m]);if(miss.length)Promise.all(miss.map(loadMedia)).then(()=>{if(V()==='midia'&&ui.deckId===d.id)renderDeck()});
 }
 $('#secHead').addEventListener('click',async e=>{if(V()!=='midia')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;const b=e.target.closest('button');if(!b)return;
@@ -1110,12 +1173,26 @@ $('#secHead').addEventListener('click',async e=>{if(V()!=='midia')return;const d
 });
 /* arrastar e colar */
 let dragN=0;
-addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){dragN++;$('#drop').classList.add('on')}});
+addEventListener('dragenter',e=>{if(!dragRid&&[...(e.dataTransfer?.types||[])].includes('Files')){dragN++;$('#drop').classList.add('on')}});
 addEventListener('dragleave',()=>{dragN=Math.max(0,dragN-1);if(!dragN)$('#drop').classList.remove('on')});
 addEventListener('dragover',e=>{e.preventDefault()});
 addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').classList.remove('on');const fs=[...(e.dataTransfer?.files||[])];if(fs.length)addMediaFiles(fs)});
 addEventListener('paste',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();addMediaFiles(fs,'Imagem colada '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}});
 
+$('#secBody').addEventListener('input',e=>{const id=e.target.id;
+  if(['crTitle','crText','crSpeed','crBg','crLoop'].includes(id)){const c=DB.credits;c.title=$('#crTitle').value;c.text=$('#crText').value;c.speed=+$('#crSpeed').value;c.bg=$('#crBg').checked;c.loop=$('#crLoop').checked;save();clearTimeout(c._t);c._t=setTimeout(()=>{delete c._t;PREV={cr:crData()};drawMonitors()},300)}
+  if(['qrUrl','qrL1','qrL2','qrColor'].includes(id)){const q=DB.qrc;q.url=$('#qrUrl').value.trim();q.l1=$('#qrL1').value;q.l2=$('#qrL2').value;q.color=$('#qrColor').value;save();clearTimeout(q._t);q._t=setTimeout(async()=>{delete q._t;const d=await qrData();PREV={qr:d};drawMonitors();if(LIVE.qr.on)goLive('qr',d)},250)}});
+$('#secBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
+  if(id==='crPrev'){PREV={cr:crData()};drawMonitors()}
+  if(id==='crGo'){goLive('cr',crData());renderCenter()}
+  if(id==='crOff'){off('cr')}
+  if(b.dataset.rotcr)addToRot('credits',null,DB.credits.title||'Créditos');
+  if(b.closest('#qrPos')){DB.qrc.pos=b.dataset.v;save();$$('#qrPos button').forEach(x=>x.classList.toggle('on',x===b));const d=await qrData();PREV={qr:d};drawMonitors();if(LIVE.qr.on)goLive('qr',d)}
+  if(id==='qrPrevB'){PREV={qr:await qrData()};drawMonitors()}
+  if(id==='qrGo'){goLive('qr',await qrData());renderCenter()}
+  if(id==='qrOff'){off('qr')}
+  if(b.dataset.rotqr)addToRot('qr',null,(DB.qrc.l1+' '+DB.qrc.l2).trim()||'QR Code');
+});
 /* ================= TIMER ================= */
 function startTimerData(t){
   const o={mode:t.mode,label:t.label||'',pos:t.pos||'dir',endText:t.endText||'00:00',secs:!!t.secs,running:true};
@@ -1180,7 +1257,7 @@ function renderScore(){
     <div class="acts"><button class="b-prev big" id="scPrevB">Prévia</button><button class="b-live big" id="scGo">▶ NO AR</button>${on?'<button id="scOff">Tirar do ar</button>':''}<button data-rot="1">+ Roteiro</button><button id="scZero" class="b-ghost">Zerar</button><button id="scSwap" class="b-ghost">Inverter lados</button></div></div>`;
 }
 function scoreData(){const s=DB.score;return{a:{...s.a},b:{...s.b},info:s.info,pos:s.pos}}
-function scorePush(){save();if(LIVE.sc.on)goLive('sc',scoreData());else if(PREV.sc){PREV={sc:scoreData()};drawMonitors()}}
+function scorePush(){save();if(LIVE.sc.on)goLive('sc',scoreData());PREV={sc:scoreData()};drawMonitors()}
 $('#secBody').addEventListener('click',e=>{if(V()!=='placar')return;const b=e.target.closest('button');if(!b)return;const s=DB.score;
   if(b.dataset.pt){s[b.dataset.pt].score=Math.max(0,(+s[b.dataset.pt].score||0)+(+b.dataset.d));scorePush();renderScore();return}
   if(b.closest('#scPos')){s.pos=b.dataset.v;scorePush();renderScore();return}
@@ -1194,13 +1271,14 @@ $('#secBody').addEventListener('input',e=>{if(V()!=='placar')return;const k=e.ta
   const [a,b]=k.split('.');if(b)s[a][b]=e.target.value;else s[a]=e.target.value;clearTimeout(s._t);s._t=setTimeout(()=>{delete s._t;scorePush()},250)});
 
 /* ================= backup ================= */
-function exportJson(){const b=new Blob([JSON.stringify({gc:'nibgc',v:2,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer,progs:DB.progs,templates:DB.templates},null,1)],{type:'application/json'});
+function exportJson(){const b=new Blob([JSON.stringify({gc:'nibgc',v:2,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer,progs:DB.progs,templates:DB.templates,models:DB.models},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='GC-NIBGC-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('#fileJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.gc!=='nibgc')throw 0;
   const addAll=(dst,src,key)=>{(src||[]).forEach(x=>{if(!dst.some(y=>key(y)===key(x)))dst.push({...x,id:x.id||uid()})})};
   addAll(DB.songs,o.songs,x=>x.title+'|'+x.text);addAll(DB.names,o.names,x=>x.name+'|'+x.sub);addAll(DB.texts,o.texts,x=>x.text);addAll(DB.avisos,o.avisos,x=>x.text);
   if(o.style){DB.style={...DEF_STYLE,...o.style,ts:Date.now()};send({style:DB.style})}
   if(o.score)DB.score=o.score;if(o.timer)DB.timer=o.timer;
+  (o.models||[]).forEach(m=>{if(!DB.models.some(x=>x.name===m.name))DB.models.push(m)});
   (o.templates||[]).forEach(t=>{if(!DB.templates.some(x=>x.name===t.name))DB.templates.push({...t,id:t.id||uid()})});
   (o.progs||[]).forEach(p=>{if(!DB.progs.some(x=>x.name===p.name))DB.progs.push({...p,id:p.id||uid()})});drawProgSel();
   Object.assign(DB.cfg.lines,o.lines||{});save();renderAll();toast('Backup aberto: itens juntados')}catch(err){toast('Arquivo inválido')}e.target.value=''};
@@ -1210,6 +1288,7 @@ const FONTS=['Roboto','Montserrat','Poppins','Inter','Roboto Condensed','Oswald'
 const SW=['#f5b82e','#cfdc2b','#2ec27e','#1fb5d6','#4c8dff','#8b5cf6','#e5383b','#ff7a1a','#ffffff','#11141a'];
 const BOXSW=['#11141a','#0b1f3a','#1b2b1f','#2a1430','#3a0d10','#000000','#ffffff','#f4efe6'];
 function renderStyle(){
+  if(cmEdit)return renderModelEditor();
   const y=DB.style;
   $('#secHead').innerHTML=`<h2>Estilo</h2><span class="sub">Layout da programação <b style="color:var(--acc)">${escH(curProg().name)}</b> · vale para todas as saídas, na hora</span><div class="sp" style="flex:1"></div><button id="stReset" class="b-ghost">Voltar ao padrão</button>`;
   const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
@@ -1224,8 +1303,12 @@ function renderStyle(){
     </div>
     <div class="acts"><button id="tplSave">💾 Salvar o layout atual como template</button><button id="tplUpd">Atualizar o selecionado com o atual</button><button id="tplDel" class="b-ghost" style="color:var(--live)">Excluir template</button></div>
   </div>
+  <div class="card"><div class="row"><h3 style="flex:1">Minhas tarjas (criadas do zero)</h3><button class="b-acc" id="cmNew" style="flex:0 0 auto">+ Criar tarja do zero</button></div>
+    <div class="hint" style="margin-top:2px">Monte a sua tarja: caixas, cores, fontes, tamanhos, barrinha, logo e posição. Ela aparece com ★ na lista de modelos.</div>
+    ${DB.models.length?`<table class="rtab" style="margin-top:8px">${DB.models.map(m=>`<tr data-cm="${m.id}"><td><b>★ ${escH(m.name)}</b></td><td style="text-align:right;white-space:nowrap"><button class="b-sm" data-cma="edit">Editar</button> <button class="b-sm" data-cma="dup">Duplicar</button> <button class="b-sm b-ghost" data-cma="del" style="color:var(--live)">Excluir</button></td></tr>`).join('')}</table>`:''}
+  </div>
   <div class="card"><h3>Tarja de nome / cargo</h3>
-    <label class="f">Modelo</label><div class="presets">${pv('nibcredito','Crédito NIB')}${pv('niblinha','Tarja 1 linha NIB')}${pv('classico','Clássico')}${pv('moderno','Moderno')}${pv('faixa','Faixa')}${pv('minimal','Minimal')}${pv('duplo','Duas caixas')}${pv('tag','Etiqueta')}</div>
+    <label class="f">Modelo</label><div class="presets">${DB.models.map(m=>`<button data-preset="custom:${m.id}" class="${y.preset==='custom:'+m.id?'on':''}"><div class="mini" style="background:#3a4150"><i style="position:absolute;left:8px;bottom:16px;width:55%;height:10px;background:${m.cfg.nameBg}"></i><i style="position:absolute;left:8px;bottom:8px;width:35%;height:8px;background:${m.cfg.subBg}"></i></div>★ ${escH(m.name)}</button>`).join('')}${pv('nibcredito','Crédito NIB')}${pv('niblinha','Tarja 1 linha NIB')}${pv('classico','Clássico')}${pv('moderno','Moderno')}${pv('faixa','Faixa')}${pv('minimal','Minimal')}${pv('duplo','Duas caixas')}${pv('tag','Etiqueta')}</div>
     <div class="grid3"><div><label class="f">Posição</label><select data-k="ltPos">${opt([['esq','Esquerda'],['centro','Centro'],['dir','Direita']],y.ltPos)}</select></div>
     <div><label class="f">Fonte</label><select data-k="font">${opt(FONTS.map(f=>[f,f]),y.font)}</select></div>
     <div><label class="f">Tamanho <span id="vltSize">${y.ltSize}%</span></label><input type="range" data-k="ltSize" min="60" max="160" step="5" value="${y.ltSize}"></div></div>
@@ -1261,11 +1344,50 @@ function renderStyle(){
     <label class="chk"><input type="checkbox" data-k="lyrUpper" ${y.lyrUpper?'checked':''}> Tudo em MAIÚSCULAS</label>
   </div>
   <div class="card"><h3>Animação das tarjas, timer e placar</h3>
-    <div class="grid2"><div><label class="f">Tipo</label><select data-k="anim">${opt([['deslizar','Deslizar'],['fade','Suave (fade)'],['zoom','Zoom'],['nenhuma','Sem animação']],y.anim)}</select></div>
+    <div class="grid3"><div><label class="f">Entrada</label><select data-k="anim">${opt([['deslizar','Deslizar'],['fade','Suave (fade)'],['zoom','Zoom'],['nenhuma','Sem animação']],y.anim)}</select></div>
+    <div><label class="f">Saída</label><select data-k="animOut">${opt([['','Igual à entrada'],['deslizar','Deslizar'],['fade','Suave (fade)'],['zoom','Zoom'],['nenhuma','Sem animação (some na hora)']],y.animOut||'')}</select></div>
     <div><label class="f">Velocidade <span id="vspeed">${y.speed}×</span></label><input type="range" data-k="speed" min="0.5" max="2" step="0.25" value="${y.speed}"></div></div>
     <div class="acts"><button class="b-prev" id="stTest">Testar na prévia</button></div>
   </div>`;
 }
+let cmEdit=null;
+function renderModelEditor(){
+  const m=DB.models.find(x=>x.id===cmEdit);if(!m){cmEdit=null;return renderStyle()}
+  const c={...DEF_CM,...m.cfg};m.cfg=c;
+  const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
+  const F=['Roboto','Montserrat','Poppins','Inter','Roboto Condensed','Oswald','Bebas Neue','Nunito','Playfair Display'];
+  const col=(k,lab,allowT)=>`<div><label class="f">${lab}</label><div class="colorrow"><input type="color" data-cm="${k}" value="${c[k]==='transparent'?'#000000':c[k]}">${allowT?`<label class="chk" style="margin:0"><input type="checkbox" data-cmt="${k}" ${c[k]==='transparent'?'checked':''}> sem fundo</label>`:''}</div></div>`;
+  const rng=(k,lab,min,max,st,un)=>`<div><label class="f">${lab} <span id="cmv-${k}">${c[k]}${un||''}</span></label><input type="range" data-cm="${k}" min="${min}" max="${max}" step="${st||1}" value="${c[k]}"></div>`;
+  $('#secHead').innerHTML=`<button id="cmBack">← Voltar</button><h2>Editor de tarja</h2><input type="text" id="cmName" value="${escH(m.name)}" style="max-width:260px"><span class="sp" style="flex:1"></span><button id="cmTest" class="b-live">▶ Testar no ar</button>`;
+  $('#secBody').innerHTML=`<div class="hint" style="margin:0 0 10px">Tudo que você muda aparece na <b>Prévia</b> na hora, com um nome de exemplo.</div>
+  <div class="card"><h3>Posição</h3>
+    <div class="grid3"><div><label class="f">Lado</label><select data-cm="align">${opt([['esq','Esquerda'],['centro','Centro'],['dir','Direita']],c.align)}</select></div>
+    ${rng('x','Distância da lateral',0,900,5,'px')}${rng('y','Distância de baixo',0,900,5,'px')}</div>
+    <div class="acts">${[['Inferior esq.',['esq',110,90]],['Inferior centro',['centro',0,90]],['Inferior dir.',['dir',110,90]],['Superior esq.',['esq',110,880]],['Meio esq.',['esq',110,450]]].map(([l,v])=>`<button class="b-sm" data-cmpos="${v.join(',')}">${l}</button>`).join('')}</div></div>
+  <div class="card"><h3>Formato</h3><div class="grid3">
+    <div><label class="f">Cargo</label><select data-cm="layout">${opt([['empilhado','Embaixo do nome'],['lado','Ao lado do nome']],c.layout)}</select></div>
+    ${rng('radius','Cantos arredondados',0,40,1,'px')}${rng('gap','Espaço entre as caixas',0,30,1,'px')}
+    ${rng('padX','Margem interna (lados)',6,80,1,'px')}${rng('padY','Margem interna (altura)',2,40,1,'px')}
+    <div><label class="chk"><input type="checkbox" data-cm="gradient" ${c.gradient?'checked':''}> Leve degradê nas caixas</label><label class="chk"><input type="checkbox" data-cm="shadow" ${c.shadow?'checked':''}> Sombra</label></div></div></div>
+  <div class="card"><h3>Caixa do nome</h3><div class="grid3">
+    ${col('nameBg','Fundo',true)}${col('nameColor','Cor do texto')}<div><label class="f">Fonte</label><select data-cm="nameFont">${opt(F.map(f=>[f,f]),c.nameFont)}</select></div>
+    ${rng('nameSize','Tamanho',20,110,1,'px')}<div><label class="f">Peso</label><select data-cm="nameWeight">${opt([[500,'Normal'],[700,'Negrito'],[800,'Extra negrito'],[900,'Black']],c.nameWeight)}</select></div>
+    <div><label class="chk" style="margin-top:30px"><input type="checkbox" data-cm="nameUpper" ${c.nameUpper?'checked':''}> MAIÚSCULAS</label></div></div></div>
+  <div class="card"><h3>Caixa do cargo</h3><div class="grid3">
+    ${col('subBg','Fundo',true)}${col('subColor','Cor do texto')}<div><label class="f">Fonte</label><select data-cm="subFont">${opt(F.map(f=>[f,f]),c.subFont)}</select></div>
+    ${rng('subSize','Tamanho',14,80,1,'px')}<div><label class="f">Peso</label><select data-cm="subWeight">${opt([[500,'Normal'],[700,'Negrito'],[800,'Extra negrito'],[900,'Black']],c.subWeight)}</select></div>
+    <div><label class="chk" style="margin-top:30px"><input type="checkbox" data-cm="subUpper" ${c.subUpper?'checked':''}> MAIÚSCULAS</label></div></div></div>
+  <div class="card"><h3>Barrinha e logo</h3><div class="grid3">
+    <div><label class="chk" style="margin-top:30px"><input type="checkbox" data-cm="barOn" ${c.barOn!==false?'checked':''}> Barrinha na lateral</label></div>${col('barColor','Cor da barrinha')}${rng('barW','Largura da barrinha',2,40,1,'px')}
+    <div><label class="f">Logo dentro da tarja</label><div class="row"><button id="cmLogo">${c.logo?'Trocar logo':'Escolher imagem'}</button>${c.logo?'<button id="cmLogoX" class="b-ghost" style="color:var(--live)">Tirar</button>':''}</div></div>${rng('logoSize','Tamanho do logo',30,250,2,'px')}<div></div></div></div>
+  <input type="file" id="cmLogoFile" accept="image/*" hidden>`;
+  cmPrev();
+}
+function cmPrev(){const m=DB.models.find(x=>x.id===cmEdit);if(!m)return;const ex=DB.names[0]||{name:'Pr. Nome Sobrenome',sub:'Pastor Presidente'};
+  if(m.cfg.logo&&!MEDIA[m.cfg.logo])loadMedia(m.cfg.logo).then(drawMonitors);
+  PREV={lt:{name:ex.name||'Pr. Nome Sobrenome',sub:ex.sub||'Pastor Presidente',preset:'custom',cm:{...m.cfg}}};drawMonitors()}
+function cmLiveUpdate(){const m=DB.models.find(x=>x.id===cmEdit);if(!m)return;save();cmPrev();
+  if(LIVE.lt.on&&LIVE.lt.preset==='custom'&&LIVE.lt._cmid===m.id)goLive('lt',{...LIVE.lt,cm:{...m.cfg}})}
 function miniPreset(k){
   if(k==='classico')return`<i style="position:absolute;left:8px;bottom:6px;width:3px;height:16px;background:var(--acc)"></i><i style="position:absolute;left:11px;bottom:6px;width:50%;height:16px;background:#11141a"></i>`;
   if(k==='moderno')return`<i style="position:absolute;left:8px;bottom:6px;width:55%;height:16px;border-radius:8px;background:#11141a;border-left:3px solid var(--acc)"></i>`;
@@ -1280,11 +1402,35 @@ let stT;
 function setStyle(k,v){DB.style[k]=v;DB.style.ts=Date.now();const pg=curProg();if(pg)pg.style={...DB.style};save();
   const lab=$('#v'+k);if(lab)lab.textContent=k==='margin'||k==='lyrSpacing'?v+'px':k==='speed'?v+'×':k==='lyrLine'?v:v+'%';
   LIVE.style=DB.style;drawMonitors();clearTimeout(stT);stT=setTimeout(()=>send({style:DB.style}),120)}
-$('#secBody').addEventListener('input',e=>{if(V()!=='estilo')return;const k=e.target.dataset.k;if(!k)return;
+$('#secBody').addEventListener('input',e=>{if(V()!=='estilo'||!cmEdit)return;const m=DB.models.find(x=>x.id===cmEdit);if(!m)return;
+  const k=e.target.dataset.cm,kt=e.target.dataset.cmt;
+  if(kt){m.cfg[kt]=e.target.checked?'transparent':(document.querySelector(`[data-cm="${kt}"]`).value);cmLiveUpdate();return}
+  if(!k)return;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.type==='range'||['nameWeight','subWeight'].includes(k))v=+v;
+  if(e.target.type==='color'){const t=document.querySelector(`[data-cmt="${k}"]`);if(t)t.checked=false}
+  m.cfg[k]=v;const lab=$('#cmv-'+k);if(lab)lab.textContent=v+'px';cmLiveUpdate()});
+$('#secBody').addEventListener('change',e=>{if(V()!=='estilo'||!cmEdit)return;if(e.target.tagName==='SELECT'&&e.target.dataset.cm){const m=DB.models.find(x=>x.id===cmEdit);let v=e.target.value;if(['nameWeight','subWeight'].includes(e.target.dataset.cm))v=+v;m.cfg[e.target.dataset.cm]=v;cmLiveUpdate()}
+  if(e.target.id==='cmLogoFile'){const f=e.target.files[0];if(!f)return;imageFileToData(f).then(async d=>{const id='m'+uid();MEDIA[id]=d;await idbPut('media',id,d);DB.models.find(x=>x.id===cmEdit).cfg.logo=id;save();renderModelEditor()})}});
+$('#secHead').addEventListener('change',e=>{if(V()==='estilo'&&cmEdit&&e.target.id==='cmName'){const m=DB.models.find(x=>x.id===cmEdit);m.name=e.target.value.trim()||m.name;save()}});
+$('#secHead').addEventListener('click',e=>{if(V()!=='estilo'||!cmEdit)return;const b=e.target.closest('button');if(!b)return;const m=DB.models.find(x=>x.id===cmEdit);
+  if(b.id==='cmBack'){cmEdit=null;renderStyle()}
+  if(b.id==='cmTest'){const ex=DB.names[0]||{name:'Pr. Nome Sobrenome',sub:'Pastor Presidente'};goLive('lt',{name:ex.name,sub:ex.sub,preset:'custom',cm:{...m.cfg},_cmid:m.id,_re:1})}});
+$('#secBody').addEventListener('click',e=>{if(V()!=='estilo')return;const b=e.target.closest('button');if(!b)return;
+  if(b.id==='cmNew'){const m={id:'m'+uid(),name:'Nova tarja',cfg:{...DEF_CM}};DB.models.push(m);save();cmEdit=m.id;renderStyle();return}
+  const tr=b.closest('[data-cm]');if(b.dataset.cma&&tr){const m=DB.models.find(x=>x.id===tr.dataset.cm);if(!m)return;
+    if(b.dataset.cma==='edit'){cmEdit=m.id;renderStyle()}
+    if(b.dataset.cma==='dup'){DB.models.push({id:'m'+uid(),name:m.name+' (cópia)',cfg:{...m.cfg}});save();renderStyle()}
+    if(b.dataset.cma==='del'){if(!confirm('Excluir a tarja “'+m.name+'”?'))return;DB.models=DB.models.filter(x=>x!==m);save();renderStyle()}
+    return}
+  if(!cmEdit)return;
+  if(b.dataset.cmpos){const[a,x,y]=b.dataset.cmpos.split(',');const m=DB.models.find(x=>x.id===cmEdit);Object.assign(m.cfg,{align:a,x:+x,y:+y});renderModelEditor();cmLiveUpdate()}
+  if(b.id==='cmLogo')$('#cmLogoFile').click();
+  if(b.id==='cmLogoX'){DB.models.find(x=>x.id===cmEdit).cfg.logo=null;save();renderModelEditor()}
+});
+$('#secBody').addEventListener('input',e=>{if(V()!=='estilo')return;if(cmEdit)return;const k=e.target.dataset.k;if(!k)return;
   let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.type==='range')v=+v;setStyle(k,v)});
-$('#secBody').addEventListener('click',e=>{if(V()!=='estilo')return;
+$('#secBody').addEventListener('click',e=>{if(V()!=='estilo'||cmEdit)return;
   const sw=e.target.closest('[data-sw]');if(sw){setStyle(sw.dataset.sw,sw.dataset.c);renderStyle();return}
-  const p=e.target.closest('[data-preset]');if(p){setStyle('preset',p.dataset.preset);renderStyle();PREV={lt:{name:'Pr. Nome Sobrenome',sub:'Pastor Presidente'}};drawMonitors();return}
+  const p=e.target.closest('[data-preset]');if(p){setStyle('preset',p.dataset.preset);renderStyle();PREV={lt:ltData({name:'Pr. Nome Sobrenome',sub:'Pastor Presidente'})};drawMonitors();return}
   const tid=$('#tplSel')&&$('#tplSel').value;const tp=DB.templates.find(x=>x.id===tid);
   if(e.target.id==='tplSave'){const n=prompt('Nome do template:',curProg().name);if(!n)return;DB.templates.push({id:uid(),name:n.trim(),style:{...DB.style}});save();renderStyle();toast('Template salvo')}
   if(e.target.id==='tplUpd'&&tp){if(!confirm('Substituir “'+tp.name+'” pelo layout atual?'))return;tp.style={...DB.style};save();toast('Template atualizado')}
@@ -1295,7 +1441,7 @@ $('#secBody').addEventListener('click',e=>{if(V()!=='estilo')return;
   if(e.target.id==='stTest'){PREV={lt:{name:'Pr. Nome Sobrenome',sub:'Pastor Presidente'},ly:{text:'Assim fica a letra\nna transmissão',ref:''}};drawMonitors();
     setTimeout(()=>{const k=PREV;PREV={};drawMonitors();setTimeout(()=>{PREV=k;drawMonitors()},900)},1600)}
 });
-$('#secBody').addEventListener('change',e=>{if(V()==='estilo'&&e.target.type==='color')renderStyle()});
+$('#secBody').addEventListener('change',e=>{if(V()==='estilo'&&!cmEdit&&e.target.type==='color')renderStyle()});
 
 /* ---------------- botões fixos ---------------- */
 $$('[data-off]').forEach(b=>b.onclick=()=>off(b.dataset.off));
@@ -1366,8 +1512,8 @@ function dial(){
 function showInfo(i){setConn('ok',i.saidas>1?`${i.saidas} saídas conectadas`:'Saída conectada');$('#outInfo').textContent=i.ops>1?`${i.ops} operadores nesta sala`:''}
 function adopt(st){
   const mine=DB.style.ts||0,theirs=(st.style&&st.style.ts)||0;
-  const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF};
-  const L=['lt','ly','tk','img','tm','sc','lg'];
+  const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF};
+  const L=['lt','ly','tk','img','tm','sc','lg','cr','qr'];
   if(firstState&&!L.some(k=>st[k]&&st[k].on)&&L.some(k=>LIVE[k].on)){ /* saída vazia e este painel já tinha algo no ar: envia */
     const p={};L.forEach(k=>{if(LIVE[k].on)p[k]=LIVE[k]});if(mine>theirs)p.style=DB.style;
     firstState=false;if(p.img)pushMedia(p.img.id).then(()=>send(p));else send(p);return}

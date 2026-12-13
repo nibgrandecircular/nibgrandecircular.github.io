@@ -244,6 +244,12 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 .mk-tag{justify-content:center}.mk-tag b{background:var(--acc);color:#111;border-radius:10px;padding:3px 8px}.mk-tag em{display:none}
 .mk-cus b{background:#6b4de6;color:#fff}.mk-cus em{background:#11141a;color:#fff}
 .mk-new{align-items:center;justify-content:center;font-size:22px;color:var(--acc)}
+.mix{display:none;align-items:center;gap:8px;margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:12px;font-weight:700}
+.mix.on{display:flex}.mix .ml{white-space:nowrap}.mix canvas{border-radius:3px;background:#111;flex:1;min-width:60px}.mix input[type=range]{width:80px}.mix .mt{font:700 11px ui-monospace,monospace;color:var(--mu)}
+.mix button.act{background:var(--acc);color:#14171c;border-color:var(--acc)}
+header button,header .pill{white-space:nowrap}
+@media(max-width:1600px){header button{padding:8px 11px;font-size:13px}header .brand small{display:none}}
+@media(max-width:1350px){#helpTop,#schTop{font-size:0;padding:8px 10px}#helpTop::first-letter,#schTop::first-letter{font-size:15px}}
 .dkset{margin-bottom:14px;max-width:1000px}
 .slide.th video{max-width:100%;max-height:100%;display:block}
 .lggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));max-width:1100px;gap:14px;align-items:start}
@@ -360,12 +366,17 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
       <div id="airStrip"></div>
       <div class="mon-h"><span class="tag live">No ar</span><span style="color:var(--mu);font-weight:600;letter-spacing:0;text-transform:none" id="outInfo"></span></div>
       <div class="screen live"><iframe id="monLive" src="saida.html?monitor=1" title="No ar"></iframe></div>
+      <div class="mix" id="mixAir"><span class="ml">🔴 Áudio no ar</span><canvas id="mAirVU" width="140" height="12"></canvas><span class="mt" id="mAirT">0:00</span>
+        <button class="b-sm" id="mAirMute" title="Liga/desliga o som que vai para o OBS/vMix">🔊</button><input type="range" id="mAirVol" min="0" max="100" value="100" title="Volume do vídeo no ar"><button class="b-sm" id="mAirFone" title="Ouvir no seu fone o que está no ar (não muda a transmissão)">🎧</button></div>
+      <video id="vMon" playsinline preload="auto" style="display:none"></video>
       <div id="muBarBox"><span id="muBarTxt">Nome da música</span><div class="pbar"><i id="muBarFill"></i></div><button class="b-sm" id="muHoldB" title="Deixa no ar até você tirar">Segurar</button><button class="b-sm b-acc" id="muAgain">🎵 Mostrar de novo</button></div>
       <div id="ltBarBox"><span id="ltBarTxt">Tarja</span><div class="pbar"><i id="ltBarFill"></i></div><button class="b-sm" id="ltHold" title="Deixa a tarja no ar até você tirar">Segurar</button></div>
     </div>
     <div class="mon">
       <div class="mon-h"><span class="tag prev">Prévia</span><span class="sp"></span><button class="b-sm b-ghost" id="safeBtn" title="Mostra as margens de segurança (safe zone) na prévia e no no ar do painel">▢ margens</button></div>
       <div class="screen prev"><iframe id="monPrev" src="saida.html?monitor=1" title="Prévia"></iframe></div>
+ <div class="mix" id="mixPrev"><span class="ml">🎧 Prévia — só no seu fone</span><button class="b-sm" id="mPrevPlay">▶ Ouvir</button><canvas id="mPrevVU" width="140" height="12"></canvas><input type="range" id="mPrevVol" min="0" max="100" value="80" title="Volume no seu fone"></div>
+      <video id="pvAud" playsinline preload="auto" style="display:none"></video>
       <div class="acts" style="margin-top:8px"><button class="b-live big" id="takeBtn">▶ Mandar prévia ao ar <kbd>Enter</kbd></button></div>
     </div>
     <div class="mon"><div class="mon-h"><span class="tag" style="background:#2a2f3a">O que está no ar</span></div>
@@ -683,7 +694,7 @@ function schTick(){const now=Date.now();const due=DB.sched.filter(t=>t.at<=now);
   $('#schBox').innerHTML=soon.map(t=>`<div class="schpop${t.at-now<=10000?' urg':''}"><span class="big">${fmtS(t.at-now)}</span><span class="tx">${SCH_TXT(t)}<span>agendado</span></span><button class="b-sm" data-schnow="${t.id}">Agora</button><button class="b-sm b-ghost" data-schx="${t.id}">✕</button></div>`).join('');
   $$('[data-cd]').forEach(el=>{const t=DB.sched.find(y=>y.id===el.dataset.cd);if(t)el.textContent=fmtS(t.at-now)})}
 setInterval(schTick,500);
-function drawLayers(){drawAir();
+function drawLayers(){drawAir();try{drawMix()}catch(e){}
   const set=(k,txt)=>{const e=$('#lyr-'+k);const on=!!LIVE[k].on;e.classList.toggle('on',on);e.querySelector('.lt').textContent=on?txt:'—'};
   set('lt',(ltEnd&&LIVE.lt.on?'⏱ '+Math.max(0,Math.ceil((ltEnd-Date.now())/1000))+'s · ':'')+[LIVE.lt.name,LIVE.lt.sub].filter(Boolean).join(' · '));
   set('ly',(LIVE.ly.text||LIVE.ly.ref||'').replace(/\n/g,' / '));
@@ -1611,7 +1622,7 @@ async function addMediaFiles(files,nameHint){
   }catch(err){console.error(err);toast('Não consegui abrir esse arquivo',3000)}
   busy();
   if(lastDeck){save();ui.deckId=lastDeck.id;if(ui.tab!=='midia')$('[data-tab=midia]').click();else{renderList();renderCenter()}
-    PREV={img:{id:lastDeck.slides[0],fit:'contain',bg:'preto',name:lastDeck.name},_next:{kind:'deck',id:lastDeck.id,idx:0}};drawMonitors();
+    PREV={img:{...deckData(lastDeck,lastDeck.slides[0],0),src:MEDIA[lastDeck.slides[0]]},_next:{kind:'deck',id:lastDeck.id,idx:0}};drawMonitors();
     toast('Pronto: está na prévia. Enter manda ao ar.',2600)}
   if(songs.length)importSongFiles(songs);
 }
@@ -1629,8 +1640,7 @@ function renderDeck(){
   const vidCtl=d.video?`<div class="vidbox"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button id="vPause">${LIVE.img.on&&LIVE.img.paused?'▶ Continuar':'⏸ Pausar'}</button><button id="vRestart">⏮ Do começo</button>
       <label class="chk" style="margin:0 0 0 8px"><input type="checkbox" id="vLoop" ${SS.loop?'checked':''}> Repetir (loop)</label><label class="chk" style="margin:0"><input type="checkbox" id="vEnd" ${SS.endOff&&!SS.loop?'checked':''} ${SS.loop?'disabled':''}> Sair do ar quando terminar</label><label class="chk" style="margin:0"><input type="checkbox" id="vSound" ${SS.sound?'checked':''}> Com som</label></div>
       <div class="row" style="gap:10px;align-items:center;margin-top:8px"><span class="sub" id="vTime" style="font:700 13px ui-monospace,monospace;min-width:96px">0:00 / 0:00</span><div class="pbar" style="flex:1;height:8px"><i id="vProg"></i></div></div>
-      <div class="row" style="gap:10px;align-items:center;margin-top:8px"><span class="sub" style="min-width:96px">🔊 Volume <b id="vVolV">${Math.round(SS.volume*100)}%</b></span><input type="range" id="vVol" min="0" max="100" step="1" value="${Math.round(SS.volume*100)}" style="flex:1"><canvas id="vMeter" width="160" height="14" title="Áudio do vídeo" style="border-radius:4px;background:#111"></canvas></div>
-      <video id="vMon" src="${MEDIA[sm]||''}" playsinline preload="auto" style="display:none"></video></div>
+      <div class="row" style="gap:10px;align-items:center;margin-top:8px"><span class="sub" style="min-width:96px">🔊 Volume <b id="vVolV">${Math.round(SS.volume*100)}%</b></span><input type="range" id="vVol" min="0" max="100" step="1" value="${Math.round(SS.volume*100)}" style="flex:1"><canvas id="vMeter" width="160" height="14" title="Áudio do vídeo" style="border-radius:4px;background:#111"></canvas></div></div>
       <div class="hint" style="margin:0 0 8px">Som: no OBS marque “Controlar áudio pelo OBS” na fonte de navegador; no vMix o áudio vem pelo próprio input.</div>`:'';
   const card=`<div class="card dkset"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h3 style="flex:1;margin:0">⚙ Ajustes ${d.video?'do vídeo':'desta imagem'}${d.slides.length>1?` <span class="sub">(${si+1} de ${d.slides.length})</span>`:''}</h3>
       <button class="b-live big" id="dkGo">${selLive?'● No ar':'▶ No ar'}</button>${selLive?'<button id="dkOff">■ Tirar</button>':''}<button class="b-prev" id="dkPrevB">Prévia</button></div>
@@ -1662,20 +1672,32 @@ $('#secBody').addEventListener('dblclick',e=>{if(V()!=='midia')return;const th=e
 $('#secBody').addEventListener('input',e=>{if(V()!=='midia')return;const k=e.target.dataset.dk;const d=DB.decks.find(x=>x.id===ui.deckId);if(!k||!d)return;const v=+e.target.value;const m=d.slides[dkSelIdx(d)];const S_=slideSet(d,m);
   if(k==='opacity')setSlide(d,m,{opacity:v/100});else if(k==='zoom')setSlide(d,m,{zoom:v/100});else if(k==='x'||k==='y')setSlide(d,m,{[k]:v});else setSlide(d,m,{crop:{...S_.crop,[k[1]]:v}});
   const lab=$('#dkv-'+k);if(lab)lab.textContent=v+'%';clearTimeout(d._t);d._t=setTimeout(()=>{delete d._t;dkApply(d)},60)});
+function drawVU(cv,lv){const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);const gr=c.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#2ec27e');gr.addColorStop(.7,'#f5b82e');gr.addColorStop(1,'#e83a3a');c.fillStyle=gr;c.fillRect(0,0,W*lv,H)}
+/* mixer da prévia: toca o vídeo da prévia só no fone do operador */
+const PA={ctx:null,an:null,g:null,el:null,raf:0};
+function pvMixSync(){const P=PREV.img;const isV=!!(P&&(P.video||DB.decks.some(d=>d.video&&d.slides.includes(P.id))));const on=!!(P&&isV&&(P.src||MEDIA[P.id]));$('#mixPrev').classList.toggle('on',on);const a=$('#pvAud');
+  if(!on){if(!a.paused)a.pause();$('#mPrevPlay').textContent='▶ Ouvir';return}const src=P.src||MEDIA[P.id];if(a.getAttribute('src')!==src){a.pause();a.src=src;$('#mPrevPlay').textContent='▶ Ouvir'}}
+$('#mPrevPlay').onclick=()=>{const a=$('#pvAud');try{if(!PA.ctx)PA.ctx=VM.ctx||(VM.ctx=new (window.AudioContext||window.webkitAudioContext)());if(PA.el!==a){PA.el=a;const s=PA.ctx.createMediaElementSource(a);PA.an=PA.ctx.createAnalyser();PA.an.fftSize=512;PA.g=PA.ctx.createGain();s.connect(PA.an);PA.an.connect(PA.g);PA.g.connect(PA.ctx.destination)}PA.ctx.resume();PA.g.gain.value=$('#mPrevVol').value/100}catch(e){}
+  if(a.paused){a.play().catch(()=>toast('Não consegui tocar o áudio da prévia'));$('#mPrevPlay').textContent='⏸ Parar'}else{a.pause();$('#mPrevPlay').textContent='▶ Ouvir'}
+  cancelAnimationFrame(PA.raf);const buf=new Uint8Array(256);const draw=()=>{if(PA.an){PA.an.getByteTimeDomainData(buf);let pk=0;for(const x of buf)pk=Math.max(pk,Math.abs(x-128));drawVU($('#mPrevVU'),a.paused?0:Math.min(1,pk/128))}PA.raf=requestAnimationFrame(draw)};draw()};
+$('#mPrevVol').oninput=e=>{if(PA.g)PA.g.gain.value=e.target.value/100};
+$('#mAirVol').oninput=e=>{const v=e.target.value/100;if(!LIVE.img.on)return;clearTimeout(VM._vt);VM._vt=setTimeout(()=>{goLive('img',{...LIVE.img,volume:v});const d=DB.decks.find(x=>x.slides.includes(LIVE.img.id));if(d)setSlide(d,LIVE.img.id,{volume:v});if(V()==='midia'){const s2=$('#vVol');if(s2){s2.value=e.target.value;$('#vVolV').textContent=e.target.value+'%'}}vmSync()},60)};
+$('#mAirMute').onclick=()=>{if(!LIVE.img.on)return;const snd=LIVE.img.sound===false;goLive('img',{...LIVE.img,sound:snd});const d=DB.decks.find(x=>x.slides.includes(LIVE.img.id));if(d)setSlide(d,LIVE.img.id,{sound:snd});drawMix();vmSync();const cb=$('#vSound');if(cb)cb.checked=snd};
+$('#mAirFone').onclick=()=>{ui.airFone=!ui.airFone;drawMix();vmSync();toast(ui.airFone?'🎧 Ouvindo no seu fone o que está no ar':'Fone desligado')};
+function drawMix(){$('#mAirMute').textContent=LIVE.img.sound===false?'🔇':'🔊';$('#mAirMute').classList.toggle('act',LIVE.img.sound===false);$('#mAirFone').classList.toggle('act',!!ui.airFone);$('#mAirVol').value=Math.round((LIVE.img.volume??1)*100);vmSync();pvMixSync()}
 /* vídeo: espelho local (tempo, medidor de áudio, sair ao terminar) */
 const VM={ctx:null,an:null,el:null,raf:0,src:null};
-function vmSync(){const v=$('#vMon');if(!v)return;const live=LIVE.img.on&&cur.kind==='deck'&&LIVE.img.id===(DB.decks.find(x=>x.id===ui.deckId)||{slides:[]}).slides[dkSelIdx(DB.decks.find(x=>x.id===ui.deckId)||{id:0,slides:[0]})];
+function vmSync(){const v=$('#vMon');if(!v)return;const live=!!(LIVE.img.on&&LIVE.img.video&&MEDIA[LIVE.img.id]);$('#mixAir').classList.toggle('on',live);if(live&&v.getAttribute('src')!==MEDIA[LIVE.img.id]){v.src=MEDIA[LIVE.img.id];VM.st=null}
   if(!live){try{v.pause()}catch(e){}return}
-  try{if(!VM.ctx)VM.ctx=new (window.AudioContext||window.webkitAudioContext)();if(VM.el!==v){VM.el=v;VM.src=VM.ctx.createMediaElementSource(v);VM.an=VM.ctx.createAnalyser();VM.an.fftSize=512;const g=VM.ctx.createGain();g.gain.value=0;VM.src.connect(VM.an);VM.an.connect(g);g.connect(VM.ctx.destination)}VM.ctx.resume()}catch(e){}
+  try{if(!VM.ctx)VM.ctx=new (window.AudioContext||window.webkitAudioContext)();if(VM.el!==v){VM.el=v;VM.src=VM.ctx.createMediaElementSource(v);VM.an=VM.ctx.createAnalyser();VM.an.fftSize=512;const g=VM.g=VM.ctx.createGain();g.gain.value=0;VM.src.connect(VM.an);VM.an.connect(g);g.connect(VM.ctx.destination)}VM.ctx.resume();if(VM.g)VM.g.gain.value=ui.airFone?(LIVE.img.sound===false?0:(LIVE.img.volume??1)):0}catch(e){}
   const L=LIVE.img,now=Date.now();const st=VM.st||(VM.st={});if(st.r!==L.restart){st.r=L.restart;st.t0=now;st.acc=0;st.p=false}
   if(L.paused&&!st.p){st.acc+=now-st.t0;st.p=true}else if(!L.paused&&st.p){st.t0=now;st.p=false}
   const want=(st.acc+(st.p?0:now-st.t0))/1000;v.loop=!!L.loop;if(Math.abs((v.currentTime||0)-want)>0.6){try{v.currentTime=v.duration&&L.loop?want%v.duration:want}catch(e){}}
   if(L.paused)v.pause();else v.play().catch(()=>{});
   v.onended=()=>{if(LIVE.img.on&&!LIVE.img.loop&&LIVE.img.endOff!==false){off('img');toast('Vídeo terminou — saiu do ar');renderDeck()}};
   cancelAnimationFrame(VM.raf);const buf=new Uint8Array(256);const draw=()=>{const vv=$('#vMon');if(!vv)return;const tt=$('#vTime'),pp=$('#vProg'),mc=$('#vMeter');
-    if(tt)tt.textContent=fmtS(vv.currentTime*1000)+' / '+fmtS((vv.duration||0)*1000);if(pp)pp.style.width=(vv.duration?vv.currentTime/vv.duration*100:0)+'%';
-    if(mc&&VM.an){VM.an.getByteTimeDomainData(buf);let pk=0;for(const x of buf)pk=Math.max(pk,Math.abs(x-128));const lv=Math.min(1,pk/128*(LIVE.img.volume??1)*(LIVE.img.sound===false?0:1));const c=mc.getContext('2d');c.clearRect(0,0,160,14);
-      const gr=c.createLinearGradient(0,0,160,0);gr.addColorStop(0,'#2ec27e');gr.addColorStop(.7,'#f5b82e');gr.addColorStop(1,'#e83a3a');c.fillStyle=gr;c.fillRect(0,0,160*lv,14)}
+    const tx=fmtS(vv.currentTime*1000)+' / '+fmtS((vv.duration||0)*1000);if(tt)tt.textContent=tx;const at=$('#mAirT');if(at)at.textContent=tx;if(pp)pp.style.width=(vv.duration?vv.currentTime/vv.duration*100:0)+'%';
+    if(VM.an){VM.an.getByteTimeDomainData(buf);let pk=0;for(const x of buf)pk=Math.max(pk,Math.abs(x-128));const lv=Math.min(1,pk/128*(LIVE.img.volume??1)*(LIVE.img.sound===false?0:1));[mc,$('#mAirVU')].forEach(cv=>{if(cv)drawVU(cv,lv)})}
     VM.raf=requestAnimationFrame(draw)};draw()}
 $('#secBody').addEventListener('input',e=>{if(V()!=='midia'||e.target.id!=='vVol')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;const m=d.slides[dkSelIdx(d)];const v=+e.target.value/100;setSlide(d,m,{volume:v});$('#vVolV').textContent=e.target.value+'%';
   if(LIVE.img.on&&LIVE.img.id===m){clearTimeout(d._vt);d._vt=setTimeout(()=>goLive('img',{...LIVE.img,volume:v}),80)}});

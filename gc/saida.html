@@ -6,7 +6,7 @@
 <title>GC · Saída</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@400;600;700;800&family=Roboto+Condensed:wght@400;700;900&family=Bebas+Neue&family=Oswald:wght@400;600;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@400;600;700;800&family=Roboto+Condensed:wght@400;700;900&family=Bebas+Neue&family=Oswald:wght@400;600;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&family=Nunito:wght@600;800;900&family=Roboto:wght@500;700;900&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:transparent}
 body.bg-preto{background:#000}
@@ -79,6 +79,21 @@ body.monitor{background:#1b1e24 repeating-conic-gradient(#23272e 0 25%,#1b1e24 0
 .lt.p-tag .lt-name{background:var(--box);border-radius:16px;padding:16px 36px;opacity:0;transform:translateY(24px);box-shadow:0 14px 40px rgba(0,0,0,.35);transition:all calc(.45s / var(--sp)) cubic-bezier(.2,.9,.2,1)}
 .lt.p-tag.on .lt-sub,.lt.p-tag.on .lt-name{opacity:1;transform:none}
 
+.lt.p-nibcredito .lt-acc{width:10px;background:linear-gradient(#3048ff,#0a1580)}
+.lt.p-nibcredito .lt-body{background:none;padding:0!important;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.lt.p-nibcredito.pos-dir .lt-body{align-items:flex-end}
+.lt.p-nibcredito .lt-name{background:linear-gradient(#ffffff,#e6e6e6);color:#2b2b2b;font-family:Roboto,sans-serif;font-weight:700;text-transform:uppercase;font-size:46px;padding:10px 44px 10px 20px;line-height:1.1}
+.lt.p-nibcredito .lt-sub{background:linear-gradient(90deg,#2038f0,#0b1a8f);color:#fff;font-family:Roboto,sans-serif;font-weight:900;font-size:34px;padding:6px 40px 6px 20px;margin:0;letter-spacing:.01em}
+.lt.p-niblinha .lt-acc{width:12px;background:linear-gradient(#3048ff,#0a1580)}
+.lt.p-niblinha .lt-body{background:linear-gradient(#ffffff,#e0e0e0);padding:24px 70px 24px 26px;min-width:1150px}
+.lt.p-niblinha .lt-name{color:#222;font-family:Roboto,sans-serif;font-weight:900;text-transform:uppercase;font-size:42px}
+.lt.p-niblinha .lt-sub{color:#444;font-family:Roboto,sans-serif}
+.lg{position:absolute;top:46px;right:64px;opacity:0;transition:opacity calc(.5s / var(--sp)) ease}
+.lg.on{opacity:1}
+.lg img{height:calc(var(--lgs,120) * 1px);display:block}
+.lg.p-se{right:auto;left:64px}
+.lg.p-id{top:auto;bottom:46px}
+.lg.p-ie{top:auto;bottom:46px;right:auto;left:64px}
 #stage.a-fade .lt .lt-acc,#stage.a-fade .lt .lt-body,#stage.a-fade .lt .lt-name,#stage.a-fade .lt .lt-sub{transform:none!important;clip-path:none!important;transition:opacity calc(.4s / var(--sp)) ease!important}
 #stage.a-fade .lt .lt-acc,#stage.a-fade .lt .lt-body{opacity:0}
 #stage.a-fade .lt.on .lt-acc,#stage.a-fade .lt.on .lt-body{opacity:1}
@@ -116,7 +131,7 @@ body.monitor{background:#1b1e24 repeating-conic-gradient(#23272e 0 25%,#1b1e24 0
 .ly.la-subir:not(.on) .ly-in,.ly.la-subir.swap .ly-in{transform:translateY(34px)}
 .ly.la-zoom:not(.on) .ly-in,.ly.la-zoom.swap .ly-in{transform:scale(.9)}
 #stage.a-nenhuma .lt,#stage.a-nenhuma .lt *{transition:none!important}
-#stage.a-nenhuma .tm,#stage.a-nenhuma .sc,#stage.a-nenhuma .tk,#stage.a-nenhuma .im,#stage.a-nenhuma .im img{transition:none!important}
+#stage.a-nenhuma .lg,#stage.a-nenhuma .tm,#stage.a-nenhuma .sc,#stage.a-nenhuma .tk,#stage.a-nenhuma .im,#stage.a-nenhuma .im img{transition:none!important}
 
 .tm{position:absolute;top:56px;right:var(--mx);font-family:var(--font),sans-serif;background:var(--box);border-radius:16px;padding:14px 34px 16px;text-align:center;
   opacity:0;translate:0 -24px;transition:opacity calc(.4s / var(--sp)),translate calc(.4s / var(--sp)) cubic-bezier(.2,.9,.2,1);border-bottom:7px solid var(--acc);box-shadow:0 14px 40px rgba(0,0,0,.35)}
@@ -186,6 +201,7 @@ body.retorno .lt,body.retorno .ly,body.retorno .tk,body.retorno .sc,body.retorno
     <div class="sc-t b"><div class="sc-bar" id="scBarB"></div><div class="sc-name" id="scNameB"></div><div class="sc-pts" id="scPtsB">0</div></div>
   </div>
   <div class="tm" id="tm"><div class="tm-lab" id="tmLab"></div><div class="tm-val" id="tmVal">00:00</div></div>
+  <div class="lg" id="lg"><img id="lgImg" alt=""></div>
   <div class="tk" id="tk"><div class="tk-lab" id="tkLab"></div><div class="tk-run" id="tkRun"><div class="tk-txt" id="tkTxt"></div></div></div>
   <div id="stg">
     <div class="stg-top"><span id="stgClock">--:--</span><span class="stg-tm" id="stgTm"></span><span class="sp"></span><span class="stg-name" id="stgName"></span></div>
@@ -204,7 +220,7 @@ const MON=Q.has('monitor');
 const SALA=(Q.get('sala')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
 const MODO=Q.get('modo')||'';
 const FUNDO=Q.get('fundo')||(MODO==='telao'||MODO==='retorno'?'preto':'');
-const CAM=(Q.get('camadas')||(MODO==='telao'?'letra,imagem,timer':'nome,letra,avisos,imagem,timer,placar')).split(',');
+const CAM=(Q.get('camadas')||(MODO==='telao'?'letra,imagem,timer':'nome,letra,avisos,imagem,timer,placar,logo')).split(',');
 const POSLETRA=Q.get('letra')||(MODO==='telao'?'centro':'');
 const ESCALA=parseFloat(Q.get('escala')||(MODO==='telao'?'1.45':'1'))||1;
 const DBG=Q.has('status');
@@ -219,7 +235,7 @@ addEventListener('resize',fit);fit();
 
 const DEF_STYLE={ts:0,preset:'classico',accent:'#f5b82e',box:'#11141a',txt:'#ffffff',sub:'#d7dbe2',font:'Montserrat',lyfont:'Montserrat',
   ltSize:100,ltPos:'esq',margin:90,lyrSize:100,lyrPos:'inferior',lyrBox:'sombra',lyrUpper:false,lyrAnim:'fade',lyrColor:'#ffffff',lyrBold:true,lyrStroke:false,anim:'deslizar',speed:1};
-let S={style:{...DEF_STYLE},lt:{on:false},ly:{on:false},tk:{on:false},img:{on:false},tm:{on:false},sc:{on:false}};
+let S={style:{...DEF_STYLE},lt:{on:false},ly:{on:false},tk:{on:false},img:{on:false},tm:{on:false},sc:{on:false},lg:{on:false}};
 const MEDIA={};
 const KEY='gc-saida-'+SALA;
 if(!MON){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.style)S.style={...DEF_STYLE,...o.style};if(o&&o.tk)S.tk={...o.tk,on:false}}catch(e){}}
@@ -287,7 +303,7 @@ function render(st){
   im.classList.toggle('cover',I.fit==='cover');im.classList.toggle('bgt',I.bg==='transparente');
   swapLayer(im,!!(I.on&&src&&CAM.includes('imagem')),String(I.id||'')+(src?src.length:''),()=>{$('#imImg').src=src},true);
 
-  const lt=$('#lt');lt.className='lt p-'+y.preset+' pos-'+y.ltPos+(lt.classList.contains('on')?' on':'');
+  const L0=S.lt||{};const lt=$('#lt');lt.className='lt p-'+(L0.preset||y.preset)+' pos-'+y.ltPos+(lt.classList.contains('on')?' on':'');
   const L=S.lt||{};const ltOn=!!(L.on&&CAM.includes('nome')&&(L.name||L.sub));
   swapLayer(lt,ltOn,(L.name||'')+'|'+(L.sub||''),()=>{$('#ltName').textContent=T(L.name);$('#ltSub').textContent=T(L.sub)});
 
@@ -298,6 +314,9 @@ function render(st){
   requestAnimationFrame(()=>{const box=$('#ly .ly-in');const lyIn=lyOn&&pos==='inferior';
     stage.style.setProperty('--lyh',lyIn?(box.offsetHeight+(y.lyrBox==='faixa'?24:84))+'px':'0px')});
 
+  const G=S.lg||{};const gsrc=G.src||MEDIA[G.id];const lg=$('#lg');lg.className='lg p-'+(G.pos||'sd')+(lg.classList.contains('on')?' on':'');
+  lg.style.setProperty('--lgs',G.size||120);if(gsrc&&$('#lgImg').getAttribute('src')!==gsrc)$('#lgImg').src=gsrc;
+  lg.classList.toggle('on',!!(G.on&&gsrc&&CAM.includes('logo')));
   const M=S.tm||{};const tm=$('#tm');tm.className='tm p-'+(M.pos||'dir')+(tm.classList.contains('on')?' on':'');
   $('#tmLab').textContent=T(M.label);tickTimer();
   tm.classList.toggle('on',!!(M.on&&CAM.includes('timer')));
@@ -334,14 +353,14 @@ else{
   const info=()=>{let s=1,o=0;conns.forEach(c=>{if(c.role==='saida')s++;else if(c.role==='op')o++});return{saidas:s,ops:o}};
   const bcast=(m,filter)=>conns.forEach(c=>{if(filter&&!filter(c))return;try{c.open&&c.send(m)}catch(e){}});
   function later(fn,ms){clearTimeout(rt);rt=setTimeout(fn,ms)}
-  function onMedia(d){if(!d.id||!d.src)return;MEDIA[d.id]=d.src;const ids=Object.keys(MEDIA);if(ids.length>80)delete MEDIA[ids[0]];if(S.img&&S.img.id===d.id)render(S)}
+  function onMedia(d){if(!d.id||!d.src)return;MEDIA[d.id]=d.src;const ids=Object.keys(MEDIA);if(ids.length>80)delete MEDIA[ids[0]];if((S.img&&S.img.id===d.id)||(S.lg&&S.lg.id===d.id))render(S)}
   function asHub(){
     try{peer&&peer.destroy()}catch(e){}
     conns=new Set();
     const p=peer=new Peer(HUB,{debug:0});
     p.on('open',()=>dbg('Saída principal · sala '+SALA));
     p.on('connection',c=>{
-      c.on('open',()=>{conns.add(c);const I=S.img||{};if(I.id&&MEDIA[I.id])c.send({t:'media',id:I.id,src:MEDIA[I.id]});c.send({t:'state',state:S,info:info()})});
+      c.on('open',()=>{conns.add(c);[S.img,S.lg].forEach(I=>{if(I&&I.id&&MEDIA[I.id])c.send({t:'media',id:I.id,src:MEDIA[I.id]})});c.send({t:'state',state:S,info:info()})});
       c.on('data',d=>{
         if(!d||typeof d!=='object')return;
         if(d.t==='hello'){c.role=d.role;bcast({t:'info',info:info()})}

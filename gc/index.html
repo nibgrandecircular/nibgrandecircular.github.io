@@ -218,6 +218,9 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 @keyframes popin{from{transform:translateY(20px);opacity:0}}
 .lchip .sch{background:transparent!important;border:0!important;color:inherit!important;padding:0 4px!important;font-size:13px!important}
 .vidbox{background:rgba(255,255,255,.04);border-radius:10px;padding:10px;margin:8px 0}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:10px}.help>div{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+.help>div b:first-child{display:block;font-size:14px;margin-bottom:3px;color:var(--acc)}
+@media(max-width:900px){.help{grid-template-columns:1fr}}
 .dkset{margin-bottom:14px;max-width:1000px}
 .slide.th video{max-width:100%;max-height:100%;display:block}
 .lggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));max-width:1100px;gap:14px;align-items:start}
@@ -295,6 +298,7 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
   <span style="color:var(--mu);font-size:12px;font-weight:600">Programação</span><select id="progSel" title="Cada programação tem seu layout e seu roteiro"></select>
   <button class="pill" id="salaBtn" title="Trocar a sala"><span style="color:var(--mu)">Sala</span> <span id="salaName">—</span></button>
   <div class="pill" id="connPill"><span class="dot wait" id="connDot"></span><span id="connText">Conectando…</span></div>
+  <button id="helpTop" title="Guia rápido: o que cada parte faz">❓ Ajuda</button>
   <button id="schTop" title="Agendar: tirar ou colocar algo no ar numa hora certa">⏰ Agendar</button>
   <button id="posTop" data-openpos="" title="Mudar de lugar a letra, a tarja, o logo... arrastando com o mouse">✥ Mover na tela</button>
   <button id="linkBtn" class="b-acc">🔗 Link para OBS / vMix</button>
@@ -454,6 +458,22 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
     <label class="f">Agendados</label><div id="schList"></div>
   </div></div></div>
 <div id="schBox"></div>
+<div class="modal" id="helpModal"><div class="dlg" style="width:min(860px,100%)">
+  <div class="dlg-h"><h3>❓ Guia rápido do GC</h3><button class="b-ghost" data-close>✕</button></div>
+  <div class="dlg-b help">
+    <div><b>🟢 Prévia e 🔴 No ar</b>Quase tudo funciona assim: <b>1 clique = prévia</b> (quadro verde), <b>2 cliques ou ▶ No ar = entra na transmissão</b> (quadro vermelho). <kbd>Enter</kbd> manda a prévia ao ar.</div>
+    <div><b>Tirar do ar</b>No topo da direita, a faixa <b>NO AR</b> mostra tudo que está passando — o <b>✕</b> tira, o <b>⏰</b> agenda a saída. Em cada aba, a faixa <b>Nesta aba</b> tem ▶ Pôr / Tirar. <b>LIMPAR TUDO</b> (ou <kbd>F1</kbd>) tira tudo.</div>
+    <div><b>📋 Roteiro</b>A programação do culto em ordem. ▶ entra, ■ sai, segure ⋮⋮ e arraste para mudar a ordem. ✎ Organizar adiciona/renomeia.</div>
+    <div><b>🎵 Músicas</b>Clique na música, depois em <b>🎵 Início</b> (nome + artista no alto) e vá com <kbd>→</kbd>. Letras de partes: <kbd>V</kbd> verso, <kbd>C</kbd> refrão, <kbd>P</kbd> pré, <kbd>B</kbd> ponte. <b>⏸ Interlúdio</b> tira a letra sem perder o lugar. <b>🎨 Aparência da letra</b> muda fonte, cor, posição — e <b>💾 Salvar como modelo</b>.</div>
+    <div><b>📖 Bíblia</b>Só digite: <b>e</b> mostra os livros com E, <b>ec 3 1</b> abre Eclesiastes 3:1. <kbd>Enter</kbd> = prévia, <kbd>Enter</kbd> de novo = no ar. <b>🎨 Modelo do versículo</b> tem tela dividida, faixa etc.</div>
+    <div><b>👤 Nomes</b>Escreva nome e cargo (ou 1 linha só). A tarja cresce com o texto. Escolha modelo, animação e tempo de cada tarja.</div>
+    <div><b>⭐ Logos</b>Biblioteca de logos, logo da igreja e logo do evento com <b>FALTAM X DIAS</b>. ✏ Editar fundo apaga/restaura com pincel.</div>
+    <div><b>🖼 Mídia</b>Arraste imagem, PDF ou vídeo em qualquer lugar. Cada imagem tem seus ajustes (zoom, posição, corte, transparência). Vídeo: volume, repetir, sair ao terminar.</div>
+    <div><b>⏰ Agendar</b>Tirar ou colocar algo no ar numa hora certa. Faltando 1 minuto aparece a caixinha com a contagem.</div>
+    <div><b>✥ Mover na tela</b>Arraste letra, tarja, logos, placar… para onde quiser. Fica salvo no layout da programação.</div>
+    <div><b>🎨 Cores</b>Todo seletor de cor tem o <b>código</b> (#2038F0), o <b>💧 conta-gotas</b> (pega a cor de qualquer lugar da tela) e <b>★</b> para salvar na paleta.</div>
+    <div><b>🔗 OBS / vMix</b>“Link para OBS / vMix” → fonte de Navegador / Web Browser 1920×1080. Mesma <b>sala</b> no painel e na saída.</div>
+  </div></div></div>
 <div class="modal" id="posModal"><div class="dlg" style="width:min(1320px,100%);max-height:97vh">
   <div class="dlg-h"><h3>✥ Mover na tela</h3><span class="sub" style="flex:1;margin-left:10px">programação <b id="posProg" style="color:var(--acc)"></b></span><button class="b-acc" data-close>✓ Pronto</button></div>
   <div class="dlg-b" style="padding:12px 16px">
@@ -602,7 +622,7 @@ const LNM={lt:'Tarja',ly:'Letra/Texto',img:'Imagem/Vídeo',tm:'Timer',sc:'Placar
 const TAB_LAYERS={musicas:['ly','mu'],biblia:['ly'],nomes:['lt'],textos:['ly','cr'],midia:['img','qr'],logos:['lg','cd'],timer:['tm','cd'],placar:['sc'],avisos:['tk']};
 function canGo(k){return({lg:1,cd:1,mu:!!(cur.kind==='song'||curSong()),sc:1,tm:1,tk:!!DB.avisos.length})[k]}
 async function layerGo(k){if(k==='lg')await churchLive();else if(k==='cd')await evLive();else if(k==='mu'){const sg=cur.kind==='song'?DB.songs.find(x=>x.id===cur.id):curSong();if(sg)showMusic(sg)}
-  else if(k==='sc')goLive('sc',scoreData());else if(k==='tm')goLive('tm',startTimerData(DB.timer));else if(k==='tk'){const a=DB.avisos.find(x=>x.id===ui.avisoId)||DB.avisos[0];if(a)goLive('tk',{text:a.text,label:a.label,speed:a.speed})}
+  else if(k==='sc')goLive('sc',scoreData());else if(k==='tm')goLive('tm',startTimerData(DB.timer));else if(k==='tk'){const a=DB.avisos.find(x=>x.id===ui.avisoId)||DB.avisos[0];if(a)goLive('tk',avisoData(a))}
   refresh();if(['logos','timer','placar','musicas','avisos'].includes(V()))renderCenter()}
 function chipH(k){const on=!!LIVE[k].on;const go=canGo(k);return`<span class="lchip${on?' on':''}"><span class="d"></span>${LNM[k]} ${on?'· NO AR':'· fora'}${on?`<button data-loff="${k}">Tirar</button>`:go?`<button data-lgo="${k}">▶ Pôr</button>`:''}</span>`}
 function drawAir(){const on=Object.keys(LNM).filter(k=>LIVE[k].on);
@@ -618,6 +638,7 @@ function openSch(layer,act){const sel=$('#schLayer');sel.innerHTML=Object.keys(L
   drawSchList();$('#schModal').classList.add('on')}
 function drawSchList(){const L=DB.sched.slice().sort((a,b)=>a.at-b.at);$('#schList').innerHTML=L.length?L.map(t=>`<div class="schrow"><b>${SCH_TXT(t)}</b><span class="sub">${new Date(t.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><span class="cd" data-cd="${t.id}">${fmtS(t.at-Date.now())}</span><button class="b-sm" data-schnow="${t.id}">Agora</button><button class="b-sm b-ghost" data-schx="${t.id}">✕</button></div>`).join(''):'<div class="sub">Nada agendado.</div>'}
 $('#schTop').onclick=()=>openSch();
+$('#helpTop').onclick=()=>$('#helpModal').classList.add('on');
 $('#schAct').addEventListener('click',e=>{const b=e.target.closest('button');if(b)$$('#schAct button').forEach(x=>x.classList.toggle('on',x===b))});
 $('#schAdd').onclick=()=>{const layer=$('#schLayer').value,act=$('#schAct .on').dataset.v;let at;
   if(document.querySelector('[name=schW]:checked').value==='em')at=Date.now()+((+$('#schMin').value||0)*60+(+$('#schSec').value||0))*1000;
@@ -801,7 +822,7 @@ async function selectItem(id){
   if(it.type==='playlist'){const pl=plist();if(pl[0])ui.songId=pl[0]}
   if(it.type==='name'){ui.nameId=it.ref;const n=DB.names.find(x=>x.id===it.ref);if(n){PREV={lt:ltData(n)};drawMonitors()}}
   if(it.type==='text'){ui.textId=it.ref;const n=DB.texts.find(x=>x.id===it.ref);if(n){PREV={ly:{text:n.text,ref:n.ref}};drawMonitors()}}
-  if(it.type==='aviso'){ui.avisoId=it.ref;const n=DB.avisos.find(x=>x.id===it.ref);if(n){PREV={tk:{text:n.text,label:n.label,speed:n.speed}};drawMonitors()}}
+  if(it.type==='aviso'){ui.avisoId=it.ref;const n=DB.avisos.find(x=>x.id===it.ref);if(n){PREV={tk:avisoData(n)};drawMonitors()}}
   if(it.type==='deck'){ui.deckId=it.ref;const d=DB.decks.find(x=>x.id===it.ref);if(d&&d.slides[0]){await loadMedia(d.slides[0]);PREV={img:{id:d.slides[0],fit:d.fit||'contain',bg:d.bg||'preto',name:d.name},_next:{kind:'deck',id:d.id,idx:0}};drawMonitors()}}
   if(it.type==='timer'&&it.cfg){Object.assign(DB.timer,it.cfg);save()}
   if(it.type==='event'){evSel=it.ref;setTimeout(evPrev,50)}
@@ -827,7 +848,7 @@ const TYPE_LAYER={event:'cd',credits:'cr',qr:'qr',name:'lt',text:'ly',aviso:'tk'
 function itemData(it){
   if(it.type==='name'){const n=DB.names.find(x=>x.id===it.ref);if(!n)return null;const d=ltData(n);if(it.dur!==undefined&&it.dur!=='')d.dur=+it.dur;return d}
   if(it.type==='text'){const n=DB.texts.find(x=>x.id===it.ref);return n?{text:n.text,ref:n.ref}:null}
-  if(it.type==='aviso'){const n=DB.avisos.find(x=>x.id===it.ref);return n?{text:n.text,label:n.label,speed:n.speed}:null}
+  if(it.type==='aviso'){const n=DB.avisos.find(x=>x.id===it.ref);return n?avisoData(n):null}
   if(it.type==='timer')return stoppedTimer({...DB.timer,...(it.cfg||{})});
   if(it.type==='placar')return scoreData();
   if(it.type==='credits')return crData();
@@ -883,7 +904,7 @@ function renderRoteiro(){
 }
 $('#secHead').addEventListener('change',e=>{if(V()!=='roteiro')return;if(e.target.id==='rgName'){const p=curProg();p.name=e.target.value.trim()||p.name;save();drawProgSel();renderList()}});
 $('#secHead').addEventListener('click',e=>{if(V()!=='roteiro')return;const id=e.target.id;const p=curProg();
-  if(id==='rgNew'){const n=prompt('Nome da nova programação (ex.: Culto de Santa Ceia):');if(!n)return;const np={id:uid(),name:n.trim(),style:{...DB.style},items:[]};DB.progs.push(np);applyProg(np.id)}
+  if(id==='rgNew'){const n=prompt('Nome da nova programação (ex.: Culto de Santa Ceia):');if(!n)return;const zero=confirm('Começar DO ZERO (layout padrão, roteiro vazio)?\n\nOK = do zero\nCancelar = copiar o layout da programação atual (roteiro vazio)');const np={id:uid(),name:n.trim(),style:zero?{...DEF_STYLE,ts:Date.now()}:{...DB.style},items:[]};DB.progs.push(np);applyProg(np.id);toast('Programação criada — adicione itens em ✎ Organizar e ajuste o layout em Estilo',4500)}
   if(id==='rgDup'){const np={id:uid(),name:p.name+' (cópia)',style:{...p.style},items:p.items.map(x=>({...x,id:uid()}))};DB.progs.push(np);applyProg(np.id)}
   if(id==='rgDel'){if(DB.progs.length<2){toast('Precisa ter pelo menos uma programação');return}if(!confirm('Excluir a programação “'+p.name+'”? (músicas e nomes continuam salvos)'))return;DB.progs=DB.progs.filter(x=>x!==p);applyProg(DB.progs[0].id)}});
 $('#secBody').addEventListener('change',e=>{if(V()!=='roteiro')return;
@@ -1016,7 +1037,7 @@ $('#list').addEventListener('click',e=>{if(ui.tab==='roteiro'){const r=e.target.
   if(ui.tab==='musicas')ui.songId=id;
   if(ui.tab==='nomes'){ui.nameId=id;const n=DB.names.find(x=>x.id===id);PREV={lt:ltData(n)};drawMonitors()}
   if(ui.tab==='textos'){ui.textId=id;const n=DB.texts.find(x=>x.id===id);PREV={ly:{text:n.text,ref:n.ref}};drawMonitors()}
-  if(ui.tab==='avisos'){ui.avisoId=id;const n=DB.avisos.find(x=>x.id===id);PREV={tk:{text:n.text,label:n.label,speed:n.speed}};drawMonitors()}
+  if(ui.tab==='avisos'){ui.avisoId=id;const n=DB.avisos.find(x=>x.id===id);PREV={tk:avisoData(n)};drawMonitors()}
   if(ui.tab==='midia'){ui.deckId=id;const d=DB.decks.find(x=>x.id===id);if(d&&d.slides[0])loadMedia(d.slides[0]).then(()=>{PREV={img:{id:d.slides[0],fit:d.fit||'contain',bg:d.bg||'preto',name:d.name},_next:{kind:'deck',id:d.id,idx:0}};drawMonitors()})}
   if(ui.tab==='biblia'){selectBible(id);return}
   renderList();renderCenter()});
@@ -1100,6 +1121,16 @@ function renderCenter(){setTimeout(drawAir,0);
       <div class="grid2" style="grid-template-columns:200px 1fr"><div><label class="f" style="margin-top:0">Etiqueta</label><input type="text" id="fLab" value="${escH(n?.label??'Avisos')}" placeholder="Avisos"></div>
       <div><label class="f" style="margin-top:0">Velocidade</label><input type="range" id="fSpd" min="50" max="260" step="10" value="${n?.speed||120}"></div></div>
       <label class="f">Texto</label><textarea id="fText" rows="3" placeholder="Ex.: Culto de Natal dia 25 às 19h • Inscrições abertas">${escH(n?.text||'')}</textarea>
+      <div class="card" style="background:rgba(255,255,255,.03);margin-top:12px"><h3 style="margin:0 0 6px">🎨 Layout da faixa</h3>
+      <div class="grid3"><div><label class="f">Como passa</label><select id="fMode">${optH([['rolar','Rolando (letreiro)'],['trocar','Um aviso por vez (troca)'],['fixo','Parado']],n?.mode||'rolar')}</select></div>
+        <div><label class="f">Onde</label><select id="fPos">${optH([['baixo','Embaixo'],['topo','Em cima']],n?.pos||'baixo')}</select></div>
+        <div><label class="f">Formato</label><select id="fShape">${optH([['faixa','Faixa de ponta a ponta'],['float','Caixa arredondada']],n?.shape||'faixa')}</select></div>
+        <div><label class="f">Tamanho <span id="fSizeV">${n?.size||100}%</span></label><input type="range" id="fSize" min="60" max="180" step="5" value="${n?.size||100}"></div>
+        <div><label class="f">Troca a cada (s)</label><input type="number" id="fDurS" min="2" max="60" value="${n?.dur||6}"></div>
+        <div><label class="f">Fonte</label><select id="fFont">${optH([['','Do layout'],...FONTS.map(f=>[f,f])],n?.font||'')}</select></div>
+        <div><label class="f">Fundo da faixa</label><input type="color" id="fBg" value="${n?.bg||DB.style.box||'#101828'}"></div>
+        <div><label class="f">Cor do texto</label><input type="color" id="fCol" value="${n?.color||DB.style.txt||'#ffffff'}"></div>
+        <div><label class="f">Etiqueta: fundo / texto</label><div class="row" style="gap:4px;flex-wrap:wrap"><input type="color" id="fLbg" value="${n?.lbg||DB.style.accent||'#f5b82e'}"><input type="color" id="fLcol" value="${n?.lcolor||'#111111'}"></div></div></div></div>
       ${formActs(n)}<div class="hint">Cada linha vira um aviso separado por •. A faixa fica no ar junto com nome e letra.</div></div>`;
     return;
   }
@@ -1141,7 +1172,7 @@ function formActs(n){return`<div class="acts"><button class="b-prev big" id="aPr
 function formData(){
   if(V()==='nomes'){const one=$('#fLines .on')?.dataset.v==='1';return{name:$('#fName').value.trim(),sub:one?'':$('#fSub').value.trim(),lines:one?1:2,preset:$('#fPreset').value,anim:$('#fAnim').value,dur:$('#fDur').value}}
   if(V()==='textos')return{text:$('#fText').value.trim(),ref:$('#fRef').value.trim()};
-  if(V()==='avisos')return{text:$('#fText').value.trim().replace(/\s*\n\s*/g,'   •   '),label:$('#fLab').value.trim(),speed:+$('#fSpd').value};
+  if(V()==='avisos')return{text:$('#fText').value.trim().replace(/\s*\n\s*/g,'   •   '),label:$('#fLab').value.trim(),speed:+$('#fSpd').value,mode:$('#fMode').value,pos:$('#fPos').value,shape:$('#fShape').value,size:+$('#fSize').value,dur:+$('#fDurS').value,font:$('#fFont').value,bg:$('#fBg').value,color:$('#fCol').value,lbg:$('#fLbg').value,lcolor:$('#fLcol').value};
 }
 const layerOf=()=>({nomes:'lt',textos:'ly',avisos:'tk'})[V()];
 const coll=()=>({nomes:DB.names,textos:DB.texts,avisos:DB.avisos})[V()];
@@ -1170,9 +1201,11 @@ $('#secBody').addEventListener('click',e=>{
 $('#secBody').addEventListener('click',e=>{const b=e.target.closest('#ltAuto button');if(!b)return;DB.cfg.ltAuto=+b.dataset.v;save();$$('#ltAuto button').forEach(x=>x.classList.toggle('on',x===b));
   if(LIVE.lt.on){if(DB.cfg.ltAuto)armLtAuto();else{clearTimeout(ltTimer);ltEnd=0;drawLayers()}}toast(DB.cfg.ltAuto?'Tarja sai sozinha em '+DB.cfg.ltAuto+' s':'Tarja fica até você tirar')});
 let livePrevT;
+function avisoData(n){const {id,...r}=n;return r}
 function livePreview(){const k=V();if(!['nomes','textos','avisos'].includes(k))return;clearTimeout(livePrevT);livePrevT=setTimeout(()=>{const d=formData();if(!d)return;const L=layerOf();
   if(k==='nomes'?!d.name&&!d.sub:!d.text)return;PREV={[L]:L==='lt'?ltData(d):d};drawMonitors()},90)}
-$('#secBody').addEventListener('input',e=>{if(e.target.closest('input,textarea'))livePreview()});
+$('#secBody').addEventListener('input',e=>{if(e.target.id==='fSize')$('#fSizeV').textContent=e.target.value+'%';if(e.target.closest('input,textarea'))livePreview()});
+$('#secBody').addEventListener('change',e=>{if(V()==='avisos'&&e.target.tagName==='SELECT')livePreview()});
 $('#secBody').addEventListener('click',e=>{const b=e.target.closest('#fLines button');if(!b)return;$$('#fLines button').forEach(x=>x.classList.toggle('on',x===b));$('#fSubBox').style.display=b.dataset.v==='1'?'none':'';livePreview()});
 $('#secBody').addEventListener('change',e=>{if(e.target.closest('select,input[type=range]'))livePreview()});
 $('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(V())){e.preventDefault();$('#aLive')&&$('#aLive').click()}});

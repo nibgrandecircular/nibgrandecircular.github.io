@@ -278,6 +278,14 @@ body.monitor{background:#1b1e24 repeating-conic-gradient(#23272e 0 25%,#1b1e24 0
 .tk-lab:empty{display:none}
 .tk-run{flex:1;overflow:hidden;position:relative}
 .tk-txt{position:absolute;top:0;height:64px;line-height:64px;white-space:nowrap;left:0;color:var(--txt);font-size:30px;font-weight:600;will-change:transform}
+.tk{height:calc(64px * var(--tks,1));background:var(--tkbg,var(--box))}
+.tk .tk-txt{height:calc(64px * var(--tks,1));line-height:calc(64px * var(--tks,1));font-size:calc(30px * var(--tks,1));color:var(--tkc,var(--txt));font-family:var(--tkf,var(--font)),sans-serif}
+.tk .tk-lab{background:var(--tklb,var(--acc));color:var(--tklc,var(--acctxt));font-size:calc(27px * var(--tks,1))}
+.tk.tp-top{bottom:auto;top:0;transform:translateY(-100%)}.tk.tp-top.on{transform:none}
+.tk.sh-float{left:80px;right:80px;bottom:40px;border-radius:calc(32px * var(--tks,1));overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35);transform:translateY(160%)}
+.tk.sh-float.tp-top{bottom:auto;top:40px;transform:translateY(-160%)}.tk.sh-float.on{transform:none}
+.tk.m-fixo .tk-txt,.tk.m-trocar .tk-txt{position:static;text-align:center;width:100%;transition:opacity .45s ease}
+.tk.m-trocar .tk-txt.out{opacity:0}
 
 #stg{position:absolute;inset:0;background:#000;color:#fff;font-family:Inter,sans-serif;display:none;flex-direction:column;padding:40px 60px;box-sizing:border-box}
 body.retorno #stg{display:flex}
@@ -535,9 +543,13 @@ function render(st){
   sc.classList.toggle('on',!!(C.on&&CAM.includes('placar')));
 
   const K=S.tk||{};const tkOn=!!(K.on&&CAM.includes('avisos')&&K.text);
-  stage.classList.toggle('has-tick',tkOn);
-  if(tkOn){const k=K.text+'|'+(K.label||'')+'|'+(K.speed||120);
-    if(k!==tkKey){tkKey=k;$('#tkLab').textContent=T(K.label);$('#tkTxt').textContent=T(K.text);requestAnimationFrame(runTicker)}
+  stage.classList.toggle('has-tick',tkOn&&K.pos!=='topo'&&K.shape!=='float');
+  const tke=$('#tk');tke.className='tk m-'+(K.mode||'rolar')+(K.pos==='topo'?' tp-top':'')+(K.shape==='float'?' sh-float':'')+(tke.classList.contains('on')?' on':'');
+  const ts=tke.style;[['--tkbg',K.bg],['--tkc',K.color],['--tklb',K.lbg],['--tklc',K.lcolor],['--tkf',K.font?"'"+K.font+"'":''],['--tks',K.size?K.size/100:'']].forEach(([p,v])=>v?ts.setProperty(p,v):ts.removeProperty(p));
+  if(tkOn){const k=K.text+'|'+(K.label||'')+'|'+(K.speed||120)+'|'+(K.mode||'rolar')+'|'+(K.dur||6)+'|'+(K.size||100);
+    if(k!==tkKey){tkKey=k;$('#tkLab').textContent=T(K.label);clearInterval(window._tkSw);const tt=$('#tkTxt');tt.getAnimations().forEach(a=>a.cancel());tt.style.transform='';
+      if((K.mode||'rolar')==='rolar'){tt.textContent=T(K.text);requestAnimationFrame(runTicker)}
+      else{const items=String(K.text).split(/\s*•\s*/).filter(Boolean);let i=0;tt.textContent=T(items[0]||'');if(K.mode==='trocar'&&items.length>1)window._tkSw=setInterval(()=>{tt.classList.add('out');setTimeout(()=>{i=(i+1)%items.length;tt.textContent=T(items[i]);tt.classList.remove('out')},450)},(K.dur||6)*1000)}}
     $('#tk').classList.add('on')}else{$('#tk').classList.remove('on')}
 
   if(MODO==='retorno'){$('#stgCur').textContent=Y.on?(T(Y.text)+(Y.ref?'\n'+Y.ref:'')):'';$('#stgNext').textContent=Y.on?T(Y.next):'';

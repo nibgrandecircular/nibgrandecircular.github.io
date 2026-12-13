@@ -56,7 +56,7 @@ aside{background:var(--p1);border-right:1px solid var(--ln)}
 .item .t{flex:1;min-width:0}
 .item .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .item .t span{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .liveTag{font-size:10px;font-weight:800;color:#fff;background:var(--live);border-radius:4px;padding:1px 5px}
+.liveTag{flex:none;font-size:10px;font-weight:800;color:#fff;background:var(--live);border-radius:4px;padding:1px 5px}
 .side-foot{display:flex;gap:6px;padding:10px;border-top:1px solid var(--ln);flex-wrap:wrap}
 .side-foot button{flex:1}
 .empty{color:var(--mu);text-align:center;padding:30px 14px;font-size:13px}
@@ -155,6 +155,30 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 #toast.on{opacity:1;transform:translateX(-50%)}
 #drop{position:fixed;inset:0;background:rgba(13,15,19,.85);border:4px dashed var(--acc);display:none;align-items:center;justify-content:center;z-index:80;font-size:26px;font-weight:800;color:var(--acc);pointer-events:none}
 #drop.on{display:flex}
+#crumb{display:none;align-items:center;gap:8px;padding:8px 16px;background:#1a1d25;border-bottom:1px solid var(--ln);font-size:13px;flex-wrap:wrap}
+#crumb.on{display:flex}
+#crumb b{color:var(--acc)}
+#crumb .sp{flex:1}
+.ritem{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.ritem:hover{background:var(--p2)}
+.ritem.sel{background:var(--p3);border-color:var(--acc)}
+.ritem .ic{width:26px;height:26px;border-radius:6px;background:var(--p3);display:grid;place-items:center;font-size:13px;flex:none}
+.ritem .no{color:var(--mu);font-size:11px;width:16px;text-align:right;flex:none}
+.ritem .t{flex:1;min-width:0}
+.ritem .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ritem .t span{display:block;color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsep{padding:12px 10px 4px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);cursor:pointer;border-radius:6px}
+.rsep.sel{background:var(--p3)}
+.rtab{width:100%;border-collapse:collapse}
+.rtab td{padding:5px 4px;border-bottom:1px solid #1d2129;vertical-align:middle}
+.rtab input{padding:6px 9px}
+.rtab .mv button{padding:3px 7px;font-size:12px}
+#progSel{background:var(--bg);border:1px solid var(--ln);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;width:auto;max-width:220px}
+.pbar{height:5px;border-radius:3px;background:#2a2f3a;overflow:hidden;margin-top:2px}
+.pbar i{display:block;height:100%;background:var(--acc);transition:width .45s linear}
+#ltBarBox{display:none;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:700;color:var(--acc)}
+#ltBarBox.on{display:flex}
+#ltBarBox .pbar{flex:1;height:8px}
 #busy{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--p3);border:1px solid var(--ln);padding:10px 16px;border-radius:10px;font-weight:600;display:none;z-index:90}
 @media (max-width:1300px){main{grid-template-columns:250px 1fr 420px}}
 </style>
@@ -164,6 +188,7 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 <header>
   <div class="brand"><div class="logo">GC</div><div>GC · NIB Grande Circular<small>Gerador de caracteres da Mídia</small></div></div>
   <div class="sp"></div>
+  <span style="color:var(--mu);font-size:12px;font-weight:600">Programação</span><select id="progSel" title="Cada programação tem seu layout e seu roteiro"></select>
   <button class="pill" id="salaBtn" title="Trocar a sala"><span style="color:var(--mu)">Sala</span> <span id="salaName">—</span></button>
   <div class="pill" id="connPill"><span class="dot wait" id="connDot"></span><span id="connText">Conectando…</span></div>
   <button id="linkBtn" class="b-acc">🔗 Link para OBS / vMix</button>
@@ -173,7 +198,8 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 <main>
   <aside>
     <div class="tabs" id="tabs">
-      <button data-tab="musicas" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Músicas</button>
+      <button data-tab="roteiro" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Roteiro</button>
+      <button data-tab="musicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Músicas</button>
       <button data-tab="biblia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M12 7v6M9 10h6"/></svg>Bíblia</button>
       <button data-tab="nomes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Nomes</button>
       <button data-tab="textos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Textos</button>
@@ -189,6 +215,7 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
   </aside>
 
   <section>
+    <div id="crumb"></div>
     <div class="sec-head" id="secHead"></div>
     <div class="sec-body" id="secBody"></div>
   </section>
@@ -197,6 +224,7 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
     <div class="mon">
       <div class="mon-h"><span class="tag live">No ar</span><span style="color:var(--mu);font-weight:600;letter-spacing:0;text-transform:none" id="outInfo"></span></div>
       <div class="screen live"><iframe id="monLive" src="saida.html?monitor=1" title="No ar"></iframe></div>
+      <div id="ltBarBox"><span id="ltBarTxt">Tarja</span><div class="pbar"><i id="ltBarFill"></i></div><button class="b-sm" id="ltHold" title="Deixa a tarja no ar até você tirar">Segurar</button></div>
       <div class="layers">
         <div class="layer" id="lyr-lt"><div class="lh"><span class="dot"></span>Nome</div><div class="lt">—</div><button data-off="lt">Tirar</button></div>
         <div class="layer" id="lyr-ly"><div class="lh"><span class="dot"></span>Letra/Texto</div><div class="lt">—</div><button data-off="ly">Tirar <kbd>Esc</kbd></button></div>
@@ -325,6 +353,31 @@ DB.timer=DB.timer||{mode:'regressivo',min:5,at:'19:00',label:'O culto começa em
 DB.bibles=DB.bibles||[];
 if(DB.cfg.verseWords==null)DB.cfg.verseWords=0;
 if(DB.cfg.ltAuto==null)DB.cfg.ltAuto=0;
+DB.templates=DB.templates||[
+  {id:uid(),name:'Clássico dourado',style:{...DEF_STYLE}},
+  {id:uid(),name:'Jovem limão',style:{...DEF_STYLE,preset:'moderno',accent:'#cfdc2b',font:'Poppins',lyfont:'Poppins',lyrUpper:true}},
+  {id:uid(),name:'Etiqueta roxa',style:{...DEF_STYLE,preset:'tag',accent:'#8b5cf6',font:'Nunito',lyfont:'Nunito'}},
+  {id:uid(),name:'Espetáculo',style:{...DEF_STYLE,preset:'duplo',accent:'#e5383b',font:'Oswald',lyfont:'Oswald'}},
+  {id:uid(),name:'Telão limpo',style:{...DEF_STYLE,preset:'minimal',accent:'#ffffff',lyrBox:'nenhum',lyrStroke:true,lyrAnim:'nenhuma',anim:'fade'}}];
+if(!DB.progs||!DB.progs.length){
+  const P=(name,st,items)=>({id:uid(),name,style:{...DEF_STYLE,...st},items:items||[]});
+  const s0=DB.songs[0],n0=DB.names[0],a0=DB.avisos[0];
+  DB.progs=[
+    P('Culto Familiar',{...DB.style},[
+      {id:uid(),type:'sep',label:'Abertura'},
+      {id:uid(),type:'timer',label:'Contagem para o culto',cfg:{mode:'regressivo',min:5,at:'19:00',label:'O culto começa em',pos:'centro',endText:'00:00',secs:false}},
+      {id:uid(),type:'sep',label:'Louvor'},
+      ...(s0?[{id:uid(),type:'song',ref:s0.id,label:'Louvor 1'}]:[]),
+      {id:uid(),type:'sep',label:'Palavra'},
+      ...(n0?[{id:uid(),type:'name',ref:n0.id,label:'Pregação'}]:[]),
+      {id:uid(),type:'sep',label:'Final'},
+      ...(a0?[{id:uid(),type:'aviso',ref:a0.id,label:'Avisos'}]:[])]),
+    P('Nova Jovens',{preset:'moderno',accent:'#cfdc2b',lyrUpper:true,font:'Poppins',lyfont:'Poppins'}),
+    P('Nova Teens',{preset:'tag',accent:'#8b5cf6',font:'Nunito',lyfont:'Nunito'}),
+    P('Espetáculo',{preset:'duplo',accent:'#e5383b',font:'Oswald',lyfont:'Oswald'})];
+  DB.cfg.progId=DB.progs[0].id;
+}
+if(!DB.progs.find(p=>p.id===DB.cfg.progId))DB.cfg.progId=DB.progs[0].id;
 const urlSala=new URLSearchParams(location.search).get('sala');
 if(urlSala){DB.cfg.sala=cleanSala(urlSala);history.replaceState(null,'',location.pathname)}
 function cleanSala(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,40)}
@@ -334,7 +387,7 @@ const OFF={on:false};
 let LIVE={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF};
 let PREV={};
 let cur={kind:null,id:null,idx:-1};   /* o que está passando: song | bible | deck */
-let ui={tab:'musicas',songId:DB.songs[0]?.id||null,nameId:null,textId:null,avisoId:null,deckId:DB.decks[0]?.id||null,q:''};
+let ui={tab:'roteiro',rItem:null,songId:DB.songs[0]?.id||null,nameId:null,textId:null,avisoId:null,deckId:DB.decks[0]?.id||null,q:''};
 let BIB={ver:DB.cfg.bibleVer||null,data:null,book:0,ch:0,mark:null};
 
 /* ---------------- músicas ---------------- */
@@ -372,18 +425,26 @@ function drawLayers(){
   set('tm',LIVE.tm.label||({regressivo:'Regressivo',ate:'Regressivo',cronometro:'Cronômetro',relogio:'Relógio'})[LIVE.tm.mode]||'');
   set('sc',LIVE.sc.a?`${LIVE.sc.a.name} ${LIVE.sc.a.score} × ${LIVE.sc.b.score} ${LIVE.sc.b.name}`:'');
   set('tk',LIVE.tk.text||'');
+  const bx=$('#ltBarBox');const on=!!(ltEnd&&LIVE.lt.on);bx.classList.toggle('on',on);
+  if(on){const rem=Math.max(0,ltEnd-Date.now());$('#ltBarFill').style.width=(100-rem/ltDur*100)+'%';$('#ltBarTxt').textContent='Tarja sai em '+Math.ceil(rem/1000)+'s'}
+  /* barra do timer regressivo no quadrinho */
+  const tmc=$('#lyr-tm');let tb=tmc.querySelector('.pbar');const T=LIVE.tm;
+  if(T.on&&T.mode==='regressivo'&&T.total){if(!tb){tb=document.createElement('div');tb.className='pbar';tb.innerHTML='<i></i>';tmc.insertBefore(tb,tmc.querySelector('button'))}
+    const rem=T.running?Math.max(0,T.endAt-Date.now()):(T.remain||0);tb.firstChild.style.width=(100-rem/T.total*100)+'%'}else if(tb)tb.remove();
 }
+setInterval(()=>{if(LIVE.tm.on&&LIVE.tm.mode==='regressivo')drawLayers()},500);
+$('#ltHold').onclick=()=>{clearTimeout(ltTimer);ltEnd=0;drawLayers();toast('Tarja fica no ar até você tirar')};
 
 /* ---------------- enviar ---------------- */
 let sentMedia=new Set();
 async function pushMedia(id){if(!id||!conn||!conn.open||sentMedia.has(id))return;const src=await loadMedia(id);if(!src)return;try{conn.send({t:'media',id,src});sentMedia.add(id)}catch(e){}}
-let ltTimer=null,ltEnd=0,ltTick=null;
+let ltTimer=null,ltEnd=0,ltTick=null,ltDur=0;
 function armLtAuto(){
   clearTimeout(ltTimer);ltEnd=0;
   const sec=+DB.cfg.ltAuto||0;if(!LIVE.lt.on||!sec)return;
-  const key=LIVE.lt.name+'|'+LIVE.lt.sub;ltEnd=Date.now()+sec*1000;
+  const key=LIVE.lt.name+'|'+LIVE.lt.sub;ltDur=sec*1000;ltEnd=Date.now()+ltDur;
   ltTimer=setTimeout(()=>{ltEnd=0;if(LIVE.lt.on&&LIVE.lt.name+'|'+LIVE.lt.sub===key)off('lt')},sec*1000);
-  clearInterval(ltTick);ltTick=setInterval(()=>{if(!ltEnd){clearInterval(ltTick);drawLayers();return}drawLayers()},500);
+  clearInterval(ltTick);ltTick=setInterval(()=>{if(!ltEnd){clearInterval(ltTick);drawLayers();return}drawLayers()},250);
 }
 function send(patch){
   const ltWas=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';
@@ -408,7 +469,7 @@ async function take(){
   send(p);refresh();
 }
 function clearAll(){cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
-function refresh(){renderList();if(['musicas','biblia','midia','timer','placar'].includes(ui.tab))renderCenter()}
+function refresh(){renderList();if(['musicas','biblia','midia','timer','placar'].includes(V()))renderCenter();else drawCrumb()}
 
 /* ---------- itens sequenciais (música, versículo, slide) ---------- */
 function itemsOf(kind,id){
@@ -435,9 +496,9 @@ function setNext(){
 }
 function step(d){
   if(!cur.kind){
-    if(ui.tab==='musicas'&&curSong()&&d>0)return showItem('song',ui.songId,0);
-    if(ui.tab==='midia'&&ui.deckId&&d>0)return showItem('deck',ui.deckId,0);
-    if(ui.tab==='biblia'&&BIB.data&&d>0)return showItem('bible','b',0);
+    if(V()==='musicas'&&curSong()&&d>0)return showItem('song',ui.songId,0);
+    if(V()==='midia'&&ui.deckId&&d>0)return showItem('deck',ui.deckId,0);
+    if(V()==='biblia'&&BIB.data&&d>0)return showItem('bible','b',0);
     return;
   }
   const it=itemsOf(cur.kind,cur.id);const n=cur.idx+d;
@@ -451,15 +512,131 @@ function jumpGroup(key){
   const nx=idxs.find(i=>i>start);showItem(kind,id,nx!=null?nx:idxs[0]);return true;
 }
 
+/* ================= ROTEIRO / PROGRAMAÇÕES ================= */
+const curProg=()=>DB.progs.find(p=>p.id===DB.cfg.progId)||DB.progs[0];
+const curItem=()=>{const p=curProg();return p&&p.items.find(x=>x.id===ui.rItem)};
+const TYPE_TAB={song:'musicas',name:'nomes',text:'textos',deck:'midia',aviso:'avisos',timer:'timer',placar:'placar',bible:'biblia',sep:'roteiro'};
+const TYPE_IC={song:'♪',name:'👤',text:'¶',deck:'🖼',aviso:'📢',timer:'⏱',placar:'🏆',bible:'📖'};
+const TYPE_NM={song:'Música',name:'Nome / tarja',text:'Texto',deck:'Imagem / PDF',aviso:'Faixa de avisos',timer:'Timer',placar:'Placar',bible:'Bíblia',sep:'Seção'};
+function V(){if(ui.tab!=='roteiro')return ui.tab;const it=curItem();return it?TYPE_TAB[it.type]:'roteiro'}
+function refName(it){
+  if(it.type==='song'){const x=DB.songs.find(s=>s.id===it.ref);return x?x.title:'(música apagada)'}
+  if(it.type==='name'){const x=DB.names.find(s=>s.id===it.ref);return x?[x.name,x.sub].filter(Boolean).join(' · '):'(nome apagado)'}
+  if(it.type==='text'){const x=DB.texts.find(s=>s.id===it.ref);return x?(x.ref||x.text.slice(0,40)):'(texto apagado)'}
+  if(it.type==='deck'){const x=DB.decks.find(s=>s.id===it.ref);return x?x.name:'(mídia apagada)'}
+  if(it.type==='aviso'){const x=DB.avisos.find(s=>s.id===it.ref);return x?x.text.slice(0,40):'(aviso apagado)'}
+  if(it.type==='timer'){const c=it.cfg||{};return c.mode==='ate'?'até '+c.at:c.mode==='regressivo'?c.min+' min':c.mode==='cronometro'?'cronômetro':'relógio'}
+  if(it.type==='bible')return it.ref||'';
+  return'';
+}
+function itemLive(it){
+  if(it.type==='song')return LIVE.ly.on&&cur.kind==='song'&&cur.id===it.ref;
+  if(it.type==='deck')return LIVE.img.on&&cur.kind==='deck'&&cur.id===it.ref;
+  if(it.type==='name'){const x=DB.names.find(s=>s.id===it.ref);return x&&LIVE.lt.on&&LIVE.lt.name===x.name&&LIVE.lt.sub===x.sub}
+  if(it.type==='text'){const x=DB.texts.find(s=>s.id===it.ref);return x&&LIVE.ly.on&&LIVE.ly.text===x.text}
+  if(it.type==='aviso'){const x=DB.avisos.find(s=>s.id===it.ref);return x&&LIVE.tk.on&&LIVE.tk.text===x.text}
+  if(it.type==='timer')return LIVE.tm.on;if(it.type==='placar')return LIVE.sc.on;if(it.type==='bible')return LIVE.ly.on&&cur.kind==='bible';
+  return false}
+function drawProgSel(){$('#progSel').innerHTML=DB.progs.map(p=>`<option value="${p.id}"${p.id===DB.cfg.progId?' selected':''}>${escH(p.name)}</option>`).join('')}
+function applyProg(id,silent){DB.cfg.progId=id;const p=curProg();DB.style={...DEF_STYLE,...p.style,ts:Date.now()};LIVE.style=DB.style;save();if(!silent){send({style:DB.style});toast('Programação: '+p.name+' (layout aplicado)')}ui.rItem=null;drawProgSel();renderAll()}
+$('#progSel').onchange=e=>applyProg(e.target.value);
+function addToRot(type,ref,label,cfg){const p=curProg();p.items.push({id:uid(),type,ref,label:label||'',cfg});save();toast('Adicionado ao roteiro “'+p.name+'”')}
+async function selectItem(id){
+  const p=curProg();const it=p.items.find(x=>x.id===id);if(!it)return;ui.rItem=id;
+  if(it.type==='song')ui.songId=it.ref;
+  if(it.type==='name'){ui.nameId=it.ref;const n=DB.names.find(x=>x.id===it.ref);if(n){PREV={lt:{name:n.name,sub:n.sub}};drawMonitors()}}
+  if(it.type==='text'){ui.textId=it.ref;const n=DB.texts.find(x=>x.id===it.ref);if(n){PREV={ly:{text:n.text,ref:n.ref}};drawMonitors()}}
+  if(it.type==='aviso'){ui.avisoId=it.ref;const n=DB.avisos.find(x=>x.id===it.ref);if(n){PREV={tk:{text:n.text,label:n.label,speed:n.speed}};drawMonitors()}}
+  if(it.type==='deck'){ui.deckId=it.ref;const d=DB.decks.find(x=>x.id===it.ref);if(d&&d.slides[0]){await loadMedia(d.slides[0]);PREV={img:{id:d.slides[0],fit:d.fit||'contain',bg:d.bg||'preto',name:d.name},_next:{kind:'deck',id:d.id,idx:0}};drawMonitors()}}
+  if(it.type==='timer'&&it.cfg){Object.assign(DB.timer,it.cfg);save()}
+  renderList();renderCenter();
+  if(it.type==='bible'&&it.ref){if(BIB.data)bibSearch(it.ref);else toast('Importe uma Bíblia na aba Bíblia')}
+}
+function nextItem(d){const p=curProg();if(!p.items.length)return;let i=p.items.findIndex(x=>x.id===ui.rItem);
+  do{i+=d}while(i>=0&&i<p.items.length&&p.items[i].type==='sep');
+  if(i<0||i>=p.items.length){toast(d>0?'Fim do roteiro':'Início do roteiro');return}
+  if(ui.tab!=='roteiro')$('[data-tab=roteiro]').click();selectItem(p.items[i].id)}
+function drawCrumb(){const c=$('#crumb');const it=ui.tab==='roteiro'&&curItem();
+  if(!it){c.classList.remove('on');c.innerHTML='';return}
+  const p=curProg();const n=p.items.slice(0,p.items.indexOf(it)+1).filter(x=>x.type!=='sep').length;
+  c.classList.add('on');
+  c.innerHTML=`<span>📋 ${escH(p.name)} › <b>${n}. ${escH(it.label||TYPE_NM[it.type])}</b></span><span class="sp"></span>
+    <button class="b-sm" data-cr="prev">◂ Item anterior</button><button class="b-sm b-acc" data-cr="next">Próximo item ▸ <kbd>⇧→</kbd></button>
+    <button class="b-sm" data-cr="ren">✎ Renomear</button><button class="b-sm" data-cr="edit">Editar roteiro</button>`}
+$('#crumb').addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;const k=b.dataset.cr;
+  if(k==='prev')nextItem(-1);if(k==='next')nextItem(1);
+  if(k==='edit'){ui.rItem=null;renderList();renderCenter()}
+  if(k==='ren'){const it=curItem();const n=prompt('Nome deste item no roteiro:',it.label||'');if(n!=null){it.label=n.trim();save();renderList();drawCrumb()}}});
+function renderRoteiro(){
+  const p=curProg();const H=$('#secHead'),B=$('#secBody');
+  H.innerHTML=`<h2>Roteiro</h2><input type="text" id="rgName" value="${escH(p.name)}" style="max-width:260px" title="Renomear a programação">
+    <span class="sp" style="flex:1"></span><button id="rgNew">+ Nova programação</button><button id="rgDup">Duplicar</button><button id="rgDel" class="b-ghost" style="color:var(--live)">Excluir</button>`;
+  const y={...DEF_STYLE,...p.style};
+  const opts=type=>{const src={song:DB.songs.map(x=>[x.id,x.title]),name:DB.names.map(x=>[x.id,x.name+(x.sub?' · '+x.sub:'')]),text:DB.texts.map(x=>[x.id,x.ref||x.text.slice(0,50)]),deck:DB.decks.map(x=>[x.id,x.name]),aviso:DB.avisos.map(x=>[x.id,x.text.slice(0,50)])}[type];return src?src.map(([v,l])=>`<option value="${v}">${escH(l)}</option>`).join(''):''};
+  B.innerHTML=`<div class="card"><div class="row" style="align-items:flex-start">
+      <div style="flex:2"><h3>Layout desta programação</h3><div class="hint">Modelo de tarja <b>${escH(({classico:'Clássico',moderno:'Moderno',faixa:'Faixa',minimal:'Minimal',duplo:'Duas caixas',tag:'Etiqueta'})[y.preset]||y.preset)}</b> · fonte ${escH(y.font)} · letra ${escH(({sombra:'sem fundo',nenhum:'sem fundo e sem sombra',caixa:'em caixa',faixa:'em faixa'})[y.lyrBox]||y.lyrBox)}
+        <span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${y.accent};vertical-align:-2px;margin-left:6px"></span> <span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${y.box};vertical-align:-2px;outline:1px solid #444"></span></div>
+        <div class="hint">Escolher a programação lá em cima aplica este layout em todas as saídas. O que você mudar na aba <b>Estilo</b> fica salvo aqui.</div></div>
+      <div style="flex:0 0 auto"><button class="b-acc" id="rgStyle">Editar layout</button></div></div></div>
+    <div class="card"><h3>Itens do roteiro</h3><div class="hint" style="margin-bottom:8px">Renomeie à vontade (ex.: “Louvor 1”, “Pregação – Pr. João”). Clique em <b>Abrir</b> ou no item da lista à esquerda para usar. Durante o culto, <kbd>⇧</kbd>+<kbd>→</kbd> vai para o próximo item.</div>
+    ${p.items.length?`<table class="rtab">${p.items.map((it,i)=>`<tr data-rid="${it.id}">
+      <td class="mv" style="width:62px;white-space:nowrap"><button data-r="up" ${i?'':'disabled'}>↑</button><button data-r="down" ${i<p.items.length-1?'':'disabled'}>↓</button></td>
+      <td style="width:30px;text-align:center">${it.type==='sep'?'—':TYPE_IC[it.type]}</td>
+      <td><input type="text" data-r="label" value="${escH(it.label)}" placeholder="${escH(TYPE_NM[it.type])}" ${it.type==='sep'?'style="font-weight:800;color:var(--acc);text-transform:uppercase"':''}></td>
+      <td style="color:var(--mu);font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.type==='sep'?'seção':escH(TYPE_NM[it.type]+(refName(it)?' · '+refName(it):''))}</td>
+      <td style="width:150px;white-space:nowrap;text-align:right">${it.type!=='sep'?'<button class="b-sm" data-r="open">Abrir</button> ':''}<button class="b-sm b-ghost" data-r="del" style="color:var(--live)">Remover</button></td></tr>`).join('')}</table>`:'<div class="empty">Roteiro vazio. Adicione os itens abaixo.</div>'}
+    <div class="row" style="margin-top:14px;align-items:flex-end">
+      <div style="flex:0 0 170px"><label class="f">Adicionar</label><select id="raType">${Object.entries(TYPE_NM).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
+      <div id="raRefBox"><label class="f">Qual</label><select id="raRef">${opts('song')}</select></div>
+      <div><label class="f">Nome no roteiro (opcional)</label><input type="text" id="raLabel" placeholder="Ex.: Louvor 1"></div>
+      <div style="flex:0 0 auto"><button class="b-acc" id="raGo">+ Adicionar</button></div>
+    </div><div class="hint">Dica: em cada aba (Músicas, Nomes, Mídia, Timer…) também tem o botão <b>+ Roteiro</b>.</div></div>`;
+  B.dataset.opts='1';B._opts=opts;
+}
+$('#secHead').addEventListener('change',e=>{if(V()!=='roteiro')return;if(e.target.id==='rgName'){const p=curProg();p.name=e.target.value.trim()||p.name;save();drawProgSel();renderList()}});
+$('#secHead').addEventListener('click',e=>{if(V()!=='roteiro')return;const id=e.target.id;const p=curProg();
+  if(id==='rgNew'){const n=prompt('Nome da nova programação (ex.: Culto de Santa Ceia):');if(!n)return;const np={id:uid(),name:n.trim(),style:{...DB.style},items:[]};DB.progs.push(np);applyProg(np.id)}
+  if(id==='rgDup'){const np={id:uid(),name:p.name+' (cópia)',style:{...p.style},items:p.items.map(x=>({...x,id:uid()}))};DB.progs.push(np);applyProg(np.id)}
+  if(id==='rgDel'){if(DB.progs.length<2){toast('Precisa ter pelo menos uma programação');return}if(!confirm('Excluir a programação “'+p.name+'”? (músicas e nomes continuam salvos)'))return;DB.progs=DB.progs.filter(x=>x!==p);applyProg(DB.progs[0].id)}});
+$('#secBody').addEventListener('change',e=>{if(V()!=='roteiro')return;
+  if(e.target.id==='raType'){const t=e.target.value;const box=$('#raRefBox');const o=$('#secBody')._opts(t);
+    box.style.visibility=o?'visible':'hidden';$('#raRef').innerHTML=o;if(t==='bible')box.innerHTML='<label class="f">Referência</label><input type="text" id="raRef" placeholder="Ex.: Jo 3:16">';else if(!$('#raRef')||$('#raRef').tagName!=='SELECT'){box.innerHTML='<label class="f">Qual</label><select id="raRef">'+o+'</select>'}}
+  if(e.target.dataset.r==='label'){const it=curProg().items.find(x=>x.id===e.target.closest('tr').dataset.rid);it.label=e.target.value.trim();save();renderList()}});
+$('#secBody').addEventListener('click',e=>{if(V()!=='roteiro')return;const b=e.target.closest('button');if(!b)return;const p=curProg();
+  if(b.id==='rgStyle'){$('[data-tab=estilo]').click();return}
+  if(b.id==='raGo'){const t=$('#raType').value;let ref=$('#raRef')?$('#raRef').value:null;let cfg;
+    if(['song','name','text','deck','aviso'].includes(t)&&!ref){toast('Não tem nenhum desse tipo salvo ainda');return}
+    if(t==='bible'&&!ref){toast('Digite a referência');return}
+    if(t==='timer')cfg={...DB.timer};if(t==='sep'||t==='timer'||t==='placar')ref=null;
+    p.items.push({id:uid(),type:t,ref,label:$('#raLabel').value.trim()||(t==='sep'?'Nova seção':''),cfg});save();renderRoteiro();renderList();return}
+  const tr=b.closest('tr');if(!tr)return;const i=p.items.findIndex(x=>x.id===tr.dataset.rid);const r=b.dataset.r;
+  if(r==='up'&&i>0){[p.items[i-1],p.items[i]]=[p.items[i],p.items[i-1]]}
+  if(r==='down'&&i<p.items.length-1){[p.items[i+1],p.items[i]]=[p.items[i],p.items[i+1]]}
+  if(r==='del')p.items.splice(i,1);
+  if(r==='open'){selectItem(tr.dataset.rid);return}
+  save();renderRoteiro();renderList()});
+/* botões “+ Roteiro” nas outras abas */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rot]');if(!b)return;const k=V();
+  if(k==='musicas'){const s=curSong();if(s)addToRot('song',s.id,s.title)}
+  if(k==='nomes'||k==='textos'||k==='avisos'){const c=coll(),key=selKey();let it=c.find(x=>x.id===ui[key]);
+    if(!it){const d=formData();if(k==='nomes'?!d.name&&!d.sub:!d.text){toast('Preencha primeiro');return}it={id:uid(),...d};c.unshift(it);ui[key]=it.id;save();renderList()}
+    addToRot({nomes:'name',textos:'text',avisos:'aviso'}[k],it.id,k==='nomes'?it.name:'')}
+  if(k==='midia'){const d=DB.decks.find(x=>x.id===ui.deckId);if(d)addToRot('deck',d.id,d.name)}
+  if(k==='timer')addToRot('timer',null,DB.timer.label||'Timer',{...timerForm(),mode:DB.timer.mode,pos:DB.timer.pos});
+  if(k==='placar')addToRot('placar',null,'Placar');
+  if(k==='biblia'&&BIB.data){const bk=BIB.data[BIB.book];const ref=bk.name+' '+(BIB.ch+1)+(BIB.mark?':'+BIB.mark[0]+(BIB.mark[1]!==BIB.mark[0]?'-'+BIB.mark[1]:''):'');addToRot('bible',ref,ref)}
+});
+
 /* ---------------- abas ---------------- */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.tab=b.dataset.tab;ui.q='';$('#search').value='';
   $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderAll()});
 $('#search').addEventListener('input',e=>{ui.q=e.target.value.toLowerCase();renderList()});
 function renderAll(){renderSide();renderList();renderCenter()}
 function renderSide(){
-  $('#sideTools').style.display=['estilo','timer','placar','biblia'].includes(ui.tab)?'none':'flex';
+  $('#sideTools').style.display=['estilo','timer','placar','biblia','roteiro'].includes(ui.tab)?'none':'flex';
   const f=$('#sideFoot');
   f.innerHTML=({
+    roteiro:`<button class="b-acc" id="rotEdit">✎ Editar roteiro</button>`,
     musicas:`<button class="b-acc" id="newSong">+ Nova</button><button id="impSongs" title=".txt, .json, .pro, .pro6, OpenLyrics .xml">Importar</button>`,
     nomes:`<button class="b-acc" id="newItem">+ Novo nome</button>`,
     textos:`<button class="b-acc" id="newItem">+ Novo texto</button>`,
@@ -471,6 +648,7 @@ function renderSide(){
 }
 $('#sideFoot').addEventListener('click',e=>{
   const id=e.target.id;
+  if(id==='rotEdit'){ui.rItem=null;renderList();renderCenter()}
   if(id==='newSong')openSong(null);
   if(id==='impSongs')$('#fileSongs').click();
   if(id==='addMedia')$('#fileMedia').click();
@@ -491,6 +669,11 @@ function listData(){
   return null;
 }
 function renderList(){
+  if(ui.tab==='roteiro'){const p=curProg();const el=$('#list');let n=0;
+    el.innerHTML=`<div style="padding:4px 4px 8px;color:var(--mu);font-size:12px">📋 <b style="color:var(--tx)">${escH(p.name)}</b> · ${p.items.filter(x=>x.type!=='sep').length} itens</div>`+
+      (p.items.length?p.items.map(it=>{if(it.type==='sep')return`<div class="rsep${it.id===ui.rItem?' sel':''}" data-rid="${it.id}">${escH(it.label||'Seção')}</div>`;n++;
+        return`<div class="ritem${it.id===ui.rItem?' sel':''}" data-rid="${it.id}"><span class="no">${n}</span><span class="ic">${TYPE_IC[it.type]}</span><div class="t"><b>${escH(it.label||refName(it)||TYPE_NM[it.type])}</b><span>${escH(TYPE_NM[it.type])}${it.label&&refName(it)?' · '+escH(refName(it)):''}</span></div>${itemLive(it)?'<span class="liveTag">NO AR</span>':''}</div>`}).join(''):'<div class="empty">Roteiro vazio</div>');
+    return}
   const L=listData(),el=$('#list');
   if(!L){el.innerHTML=({
     estilo:`<div class="empty" style="text-align:left">O estilo vale para todas as saídas conectadas, e muda na hora.<br><br>Salve um <b>backup</b> para levar músicas, nomes e estilo para outro computador da equipe.</div>`,
@@ -500,7 +683,9 @@ function renderList(){
   if(!L.length){el.innerHTML=`<div class="empty">${ui.q?'Nada encontrado':ui.tab==='biblia'?'Nenhuma versão instalada ainda':ui.tab==='midia'?'Arraste uma imagem ou PDF para cá, ou cole com ⌘V':'Nada aqui ainda'}</div>`;return}
   el.innerHTML=L.map(i=>`<div class="item${i.sel?' sel':''}" data-id="${i.id}"><div class="t"><b>${escH(i.t)}</b>${i.s?`<span>${escH(i.s)}</span>`:''}</div>${i.live?'<span class="liveTag">NO AR</span>':''}</div>`).join('');
 }
-$('#list').addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;const id=it.dataset.id;
+$('#list').addEventListener('click',e=>{if(ui.tab==='roteiro'){const r=e.target.closest('[data-rid]');if(!r)return;const p=curProg();const it=p.items.find(x=>x.id===r.dataset.rid);
+    if(it&&it.type==='sep'){ui.rItem=null;renderList();renderCenter();return}selectItem(r.dataset.rid);return}
+  const it=e.target.closest('.item');if(!it)return;const id=it.dataset.id;
   if(ui.tab==='musicas')ui.songId=id;
   if(ui.tab==='nomes'){ui.nameId=id;const n=DB.names.find(x=>x.id===id);PREV={lt:{name:n.name,sub:n.sub}};drawMonitors()}
   if(ui.tab==='textos'){ui.textId=id;const n=DB.texts.find(x=>x.id===id);PREV={ly:{text:n.text,ref:n.ref}};drawMonitors()}
@@ -514,7 +699,8 @@ $('#list').addEventListener('dblclick',e=>{const it=e.target.closest('.item');if
 /* ---------------- centro ---------------- */
 function renderCenter(){
   const H=$('#secHead'),B=$('#secBody');
-  const T=ui.tab;
+  const T=V();drawCrumb();
+  if(T==='roteiro')return renderRoteiro();
   if(T==='musicas'){
     const s=curSong();
     if(!s){H.innerHTML='<h2>Músicas</h2>';B.innerHTML=`<div class="empty">Crie uma música ou importe (.txt, .json, .pro, .pro6, OpenLyrics). Dá para arrastar os arquivos direto para cá.</div>`;return}
@@ -526,7 +712,7 @@ function renderCenter(){
       <span class="sub">Linhas</span>
       <div class="seg" id="linesSeg">${[[0,'Estrofe'],[1,'1'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button data-v="${v}" class="${n===v?'on':''}">${l}</button>`).join('')}</div>
       <button id="titleLive" title="Mostra o título da música como nome/cargo">Título no ar</button>
-      <button id="editSong">Editar</button>`;
+      <button data-rot="1" title="Adicionar ao roteiro da programação">+ Roteiro</button><button id="editSong">Editar</button>`;
     const pv=PREV._next&&PREV._next.kind==='song'&&PREV._next.id===s.id?PREV._next.idx:-1;
     B.innerHTML=`<div class="slides">${sl.map((x,i)=>`<div class="slide${isLive&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${x.lab?`<span class="lab">${escH(x.lab)}</span>`:''}${escH(x.text)}</div>`).join('')}
       <div class="slide blank" data-blank="ly">⬛ Tirar letra do ar</div></div>`;
@@ -569,28 +755,28 @@ function renderCenter(){
   renderStyle();
 }
 function formActs(n){return`<div class="acts"><button class="b-prev big" id="aPrev">Prévia</button><button class="b-live big" id="aLive">▶ NO AR</button></div>
-  <div class="acts"><button id="aSave">${n?'Salvar alterações':'Salvar na lista'}</button>${n?'<button id="aSaveNew">Salvar como novo</button><button class="b-ghost" id="aDel" style="color:var(--live)">Excluir</button>':''}</div>`}
+  <div class="acts"><button id="aSave">${n?'Salvar alterações':'Salvar na lista'}</button><button data-rot="1">+ Roteiro</button>${n?'<button id="aSaveNew">Salvar como novo</button><button class="b-ghost" id="aDel" style="color:var(--live)">Excluir</button>':''}</div>`}
 function formData(){
-  if(ui.tab==='nomes')return{name:$('#fName').value.trim(),sub:$('#fSub').value.trim()};
-  if(ui.tab==='textos')return{text:$('#fText').value.trim(),ref:$('#fRef').value.trim()};
-  if(ui.tab==='avisos')return{text:$('#fText').value.trim().replace(/\s*\n\s*/g,'   •   '),label:$('#fLab').value.trim(),speed:+$('#fSpd').value};
+  if(V()==='nomes')return{name:$('#fName').value.trim(),sub:$('#fSub').value.trim()};
+  if(V()==='textos')return{text:$('#fText').value.trim(),ref:$('#fRef').value.trim()};
+  if(V()==='avisos')return{text:$('#fText').value.trim().replace(/\s*\n\s*/g,'   •   '),label:$('#fLab').value.trim(),speed:+$('#fSpd').value};
 }
-const layerOf=()=>({nomes:'lt',textos:'ly',avisos:'tk'})[ui.tab];
-const coll=()=>({nomes:DB.names,textos:DB.texts,avisos:DB.avisos})[ui.tab];
-const selKey=()=>({nomes:'nameId',textos:'textId',avisos:'avisoId'})[ui.tab];
+const layerOf=()=>({nomes:'lt',textos:'ly',avisos:'tk'})[V()];
+const coll=()=>({nomes:DB.names,textos:DB.texts,avisos:DB.avisos})[V()];
+const selKey=()=>({nomes:'nameId',textos:'textId',avisos:'avisoId'})[V()];
 $('#secBody').addEventListener('click',e=>{
   const sl=e.target.closest('.slide');
   if(sl){if(sl.dataset.blank){off(sl.dataset.blank);return}
     const i=+sl.dataset.i;
-    if(ui.tab==='musicas')showItem('song',ui.songId,i);
-    else if(ui.tab==='midia')showItem('deck',ui.deckId,i);
-    else if(ui.tab==='biblia')showItem('bible','b',i);
+    if(V()==='musicas')showItem('song',ui.songId,i);
+    else if(V()==='midia')showItem('deck',ui.deckId,i);
+    else if(V()==='biblia')showItem('bible','b',i);
     return}
   const t=e.target.closest('button');if(!t)return;const id=t.id;
   if(['aPrev','aLive','aSave','aSaveNew','aDel'].includes(id)){
     const d=formData();const L=layerOf();
     if(id==='aDel'){const c=coll();const i=c.findIndex(x=>x.id===ui[selKey()]);if(i>=0)c.splice(i,1);ui[selKey()]=null;save();renderList();renderCenter();toast('Excluído');return}
-    if(ui.tab==='nomes'?!d.name&&!d.sub:!d.text){toast('Preencha o texto primeiro');return}
+    if(V()==='nomes'?!d.name&&!d.sub:!d.text){toast('Preencha o texto primeiro');return}
     if(id==='aPrev'){PREV={[L]:d};drawMonitors()}
     if(id==='aLive'){if(L==='ly')cur={kind:null,id:null,idx:-1};PREV={[L]:d};goLive(L,L==='lt'?{...d,_re:1}:d);renderList()}
     if(id==='aSave'||id==='aSaveNew'){const c=coll();const c0=id==='aSave'?c.find(x=>x.id===ui[selKey()]):null;
@@ -600,8 +786,8 @@ $('#secBody').addEventListener('click',e=>{
 });
 $('#secBody').addEventListener('click',e=>{const b=e.target.closest('#ltAuto button');if(!b)return;DB.cfg.ltAuto=+b.dataset.v;save();$$('#ltAuto button').forEach(x=>x.classList.toggle('on',x===b));
   if(LIVE.lt.on){if(DB.cfg.ltAuto)armLtAuto();else{clearTimeout(ltTimer);ltEnd=0;drawLayers()}}toast(DB.cfg.ltAuto?'Tarja sai sozinha em '+DB.cfg.ltAuto+' s':'Tarja fica até você tirar')});
-$('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(ui.tab)){e.preventDefault();$('#aLive')&&$('#aLive').click()}});
-$('#secHead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ui.tab!=='musicas')return;const s=curSong();
+$('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(V())){e.preventDefault();$('#aLive')&&$('#aLive').click()}});
+$('#secHead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||V()!=='musicas')return;const s=curSong();
   if(b.dataset.v!==undefined&&s){DB.cfg.lines[s.id]=+b.dataset.v;save();if(cur.kind==='song'&&cur.id===s.id){cur.idx=Math.min(cur.idx,parseSong(s).length-1);setNext()}renderCenter();renderList();drawMonitors()}
   if(b.dataset.g)jumpGroup(b.dataset.g);
   if(b.id==='editSong')openSong(s);
@@ -795,7 +981,7 @@ function renderBible(){
     <select id="bibBook" style="max-width:180px">${BIB.data.map((b,i)=>`<option value="${i}"${i===BIB.book?' selected':''}>${escH(b.name)}</option>`).join('')}</select>
     <select id="bibCh" style="max-width:110px">${bk.chapters.map((c,i)=>`<option value="${i}"${i===BIB.ch?' selected':''}>Cap. ${i+1}</option>`).join('')}</select>
     <button id="bibPrevCh" title="Capítulo anterior">‹</button><button id="bibNextCh" title="Próximo capítulo">›</button>
-    <span class="sp"></span><span class="sub">Dividir versículo longo</span>
+    <button data-rot="1" title="Adiciona esta passagem ao roteiro">+ Roteiro</button><span class="sp"></span><span class="sub">Dividir versículo longo</span>
     <select id="bibWords" style="max-width:120px">${[[0,'Não'],[15,'15 palavras'],[20,'20 palavras'],[25,'25 palavras'],[35,'35 palavras']].map(([v,l])=>`<option value="${v}"${+DB.cfg.verseWords===v?' selected':''}>${l}</option>`).join('')}</select>`;
   const pv=PREV._next&&PREV._next.kind==='bible'?PREV._next.idx:-1;
   const liveOn=cur.kind==='bible'&&LIVE.ly.on;
@@ -804,11 +990,11 @@ function renderBible(){
     <div class="slide blank" data-blank="ly">⬛ Tirar texto do ar</div></div>`;
 }
 $('#secHead').addEventListener('keydown',e=>{if(e.target.id==='bibQ'&&e.key==='Enter'){e.preventDefault();bibSearch(e.target.value)}});
-$('#secHead').addEventListener('change',e=>{if(ui.tab!=='biblia')return;
+$('#secHead').addEventListener('change',e=>{if(V()!=='biblia')return;
   if(e.target.id==='bibBook'){BIB.book=+e.target.value;BIB.ch=0;BIB.mark=null;cur.kind==='bible'&&(cur={kind:null,id:null,idx:-1});renderBible()}
   if(e.target.id==='bibCh'){BIB.ch=+e.target.value;BIB.mark=null;cur.kind==='bible'&&(cur={kind:null,id:null,idx:-1});renderBible()}
   if(e.target.id==='bibWords'){DB.cfg.verseWords=+e.target.value;save();renderBible()}});
-$('#secHead').addEventListener('click',e=>{if(ui.tab!=='biblia'||!BIB.data)return;const id=e.target.id;
+$('#secHead').addEventListener('click',e=>{if(V()!=='biblia'||!BIB.data)return;const id=e.target.id;
   if(id==='bibPrevCh'||id==='bibNextCh'){const d=id==='bibNextCh'?1:-1;let b=BIB.book,c=BIB.ch+d;
     if(c<0){b--;if(b<0)return;c=BIB.data[b].chapters.length-1}if(c>=BIB.data[b].chapters.length){b++;if(b>=BIB.data.length)return;c=0}
     BIB.book=b;BIB.ch=c;BIB.mark=null;if(cur.kind==='bible')cur={kind:null,id:null,idx:-1};renderBible()}});
@@ -853,13 +1039,13 @@ function renderDeck(){
   H.innerHTML=`<div style="min-width:0;flex:1"><h2>${escH(d.name)}</h2><div class="sub">${d.slides.length} slide(s)</div></div>
     <span class="sub">Ajuste</span><div class="seg" id="dkFit"><button data-v="contain" class="${d.fit!=='cover'?'on':''}">Inteira</button><button data-v="cover" class="${d.fit==='cover'?'on':''}">Preencher tela</button></div>
     <span class="sub">Fundo</span><div class="seg" id="dkBg"><button data-v="preto" class="${d.bg!=='transparente'?'on':''}">Preto</button><button data-v="transparente" class="${d.bg==='transparente'?'on':''}">Transparente</button></div>
-    <button id="dkRen">Renomear</button><button id="dkDel" class="b-ghost" style="color:var(--live)">Excluir</button>`;
+    <button data-rot="1">+ Roteiro</button><button id="dkRen">Renomear</button><button id="dkDel" class="b-ghost" style="color:var(--live)">Excluir</button>`;
   const pv=PREV._next&&PREV._next.kind==='deck'&&PREV._next.id===d.id?PREV._next.idx:-1;const liveOn=cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on;
   B.innerHTML=`<div class="slides thumbs">${d.slides.map((m,i)=>`<div class="slide th${liveOn&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${MEDIA[m]?`<img src="${MEDIA[m]}" alt="">`:'<span class="sub">carregando…</span>'}</div>`).join('')}
     <div class="slide blank th" data-blank="img" style="background:var(--p1)">⬛ Tirar imagem do ar</div></div>`;
-  const miss=d.slides.filter(m=>!MEDIA[m]);if(miss.length)Promise.all(miss.map(loadMedia)).then(()=>{if(ui.tab==='midia'&&ui.deckId===d.id)renderDeck()});
+  const miss=d.slides.filter(m=>!MEDIA[m]);if(miss.length)Promise.all(miss.map(loadMedia)).then(()=>{if(V()==='midia'&&ui.deckId===d.id)renderDeck()});
 }
-$('#secHead').addEventListener('click',async e=>{if(ui.tab!=='midia')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;const b=e.target.closest('button');if(!b)return;
+$('#secHead').addEventListener('click',async e=>{if(V()!=='midia')return;const d=DB.decks.find(x=>x.id===ui.deckId);if(!d)return;const b=e.target.closest('button');if(!b)return;
   if(b.closest('#dkFit')){d.fit=b.dataset.v;save();renderDeck();if(cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on)goLive('img',{...LIVE.img,fit:d.fit})}
   if(b.closest('#dkBg')){d.bg=b.dataset.v;save();renderDeck();if(cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on)goLive('img',{...LIVE.img,bg:d.bg})}
   if(b.id==='dkRen'){const n=prompt('Nome:',d.name);if(n){d.name=n.trim();save();renderList();renderDeck()}}
@@ -876,8 +1062,8 @@ addEventListener('paste',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='TEXTA
 /* ================= TIMER ================= */
 function startTimerData(t){
   const o={mode:t.mode,label:t.label||'',pos:t.pos||'dir',endText:t.endText||'00:00',secs:!!t.secs,running:true};
-  if(t.mode==='regressivo'){o.endAt=Date.now()+Math.round((+t.min||0)*60000);o.mode='regressivo'}
-  else if(t.mode==='ate'){const[h,m]=String(t.at||'19:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);o.endAt=d.getTime();o.mode='regressivo'}
+  if(t.mode==='regressivo'){o.total=Math.round((+t.min||0)*60000);o.endAt=Date.now()+o.total;o.mode='regressivo'}
+  else if(t.mode==='ate'){const[h,m]=String(t.at||'19:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);o.endAt=d.getTime();o.total=o.endAt-Date.now();o.mode='regressivo'}
   else if(t.mode==='cronometro'){o.startAt=Date.now();o.acc=0}
   return o}
 function timerForm(){const t=DB.timer;return{mode:t.mode,min:+$('#tMin')?.value||t.min,at:$('#tAt')?.value||t.at,label:$('#tLab').value,pos:t.pos,endText:$('#tEnd')?.value??t.endText,secs:$('#tSecs')?.checked}}
@@ -895,11 +1081,11 @@ function renderTimer(){
     ${t.mode==='regressivo'||t.mode==='ate'?`<label class="f">Ao chegar no zero, mostrar</label><input type="text" id="tEnd" value="${escH(t.endText)}" placeholder="00:00 (ou ex.: É hora!)" style="max-width:320px">`:''}
     ${t.mode==='relogio'?`<label class="chk"><input type="checkbox" id="tSecs" ${t.secs?'checked':''}> Mostrar segundos</label>`:''}
     <label class="f">Posição</label><div class="seg" id="tPos">${[['dir','Canto direito'],['esq','Canto esquerdo'],['centro','Centro grande'],['tela','Tela cheia']].map(([k,l])=>`<button data-v="${k}" class="${t.pos===k?'on':''}">${l}</button>`).join('')}</div>
-    <div class="acts"><button class="b-prev big" id="tPrevB">Prévia</button><button class="b-live big" id="tGo">▶ ${L.on?'Reiniciar no ar':'Iniciar no ar'}</button></div>
+    <div class="acts"><button data-rot="1">+ Roteiro</button><button class="b-prev big" id="tPrevB">Prévia</button><button class="b-live big" id="tGo">▶ ${L.on?'Reiniciar no ar':'Iniciar no ar'}</button></div>
     ${L.on&&L.mode!=='relogio'?`<div class="acts"><button id="tPause">${L.running?'⏸ Pausar':'▶ Continuar'}</button>${L.mode==='regressivo'?'<button id="tM1">− 1 min</button><button id="tP1">+ 1 min</button>':''}<button id="tOff" class="b-ghost" style="color:var(--live)">Tirar do ar</button></div>`:L.on?`<div class="acts"><button id="tOff" class="b-ghost" style="color:var(--live)">Tirar do ar</button></div>`:''}
     <div class="hint">Exemplos: 5 min antes do culto (“O culto começa em”), tempo do pregador no retorno, gincana. O timer roda na saída: se este computador travar, ele continua contando.</div></div>`;
 }
-$('#secBody').addEventListener('click',e=>{if(ui.tab!=='timer')return;const b=e.target.closest('button');if(!b)return;const t=DB.timer;
+$('#secBody').addEventListener('click',e=>{if(V()!=='timer')return;const b=e.target.closest('button');if(!b)return;const t=DB.timer;
   const keep=()=>{const f=timerForm();Object.assign(t,{min:f.min,at:f.at,label:f.label,endText:f.endText,secs:f.secs});save()};
   if(b.dataset.tm){keep();t.mode=b.dataset.tm;save();renderTimer();return}
   if(b.closest('#tPos')){keep();t.pos=b.dataset.v;save();if(LIVE.tm.on)goLive('tm',{...LIVE.tm,pos:t.pos});renderTimer();return}
@@ -910,10 +1096,10 @@ $('#secBody').addEventListener('click',e=>{if(ui.tab!=='timer')return;const b=e.
     if(L.mode==='regressivo'){if(L.running){n.running=false;n.remain=L.endAt-now}else{n.running=true;n.endAt=now+(L.remain||0)}}
     else{if(L.running){n.running=false;n.acc=(L.acc||0)+(now-L.startAt)}else{n.running=true;n.startAt=now}}
     goLive('tm',n);renderTimer()}
-  if(b.id==='tM1'||b.id==='tP1'){const d=b.id==='tP1'?60000:-60000;const n={...L};if(L.running)n.endAt=L.endAt+d;else n.remain=Math.max(0,(L.remain||0)+d);goLive('tm',n)}
+  if(b.id==='tM1'||b.id==='tP1'){const d=b.id==='tP1'?60000:-60000;const n={...L};if(L.running)n.endAt=L.endAt+d;else n.remain=Math.max(0,(L.remain||0)+d);n.total=Math.max(1000,(L.total||0)+d);goLive('tm',n)}
   if(b.id==='tOff')off('tm');
 });
-$('#secBody').addEventListener('change',e=>{if(ui.tab!=='timer')return;const f=timerForm();Object.assign(DB.timer,{min:f.min,at:f.at,label:f.label,endText:f.endText,secs:f.secs});save();
+$('#secBody').addEventListener('change',e=>{if(V()!=='timer')return;const f=timerForm();Object.assign(DB.timer,{min:f.min,at:f.at,label:f.label,endText:f.endText,secs:f.secs});save();
   if(LIVE.tm.on&&(e.target.id==='tLab'||e.target.id==='tSecs'||e.target.id==='tEnd'))goLive('tm',{...LIVE.tm,label:f.label,secs:f.secs,endText:f.endText})});
 
 /* ================= PLACAR ================= */
@@ -926,11 +1112,11 @@ function renderScore(){
   $('#secBody').innerHTML=`<div class="card" style="max-width:820px"><div class="score">${team('a')}${team('b')}</div>
     <div class="grid2"><div><label class="f">Texto do meio (opcional)</label><input type="text" data-sc="info" value="${escH(s.info||'')}" placeholder="Ex.: 1ª rodada"></div>
     <div><label class="f">Posição</label><div class="seg" id="scPos">${[['esq','Topo esq.'],['centro','Topo centro'],['dir','Topo dir.'],['baixo','Embaixo']].map(([k,l])=>`<button data-v="${k}" class="${s.pos===k?'on':''}">${l}</button>`).join('')}</div></div></div>
-    <div class="acts"><button class="b-prev big" id="scPrevB">Prévia</button><button class="b-live big" id="scGo">▶ NO AR</button>${on?'<button id="scOff">Tirar do ar</button>':''}<button id="scZero" class="b-ghost">Zerar</button><button id="scSwap" class="b-ghost">Inverter lados</button></div></div>`;
+    <div class="acts"><button class="b-prev big" id="scPrevB">Prévia</button><button class="b-live big" id="scGo">▶ NO AR</button>${on?'<button id="scOff">Tirar do ar</button>':''}<button data-rot="1">+ Roteiro</button><button id="scZero" class="b-ghost">Zerar</button><button id="scSwap" class="b-ghost">Inverter lados</button></div></div>`;
 }
 function scoreData(){const s=DB.score;return{a:{...s.a},b:{...s.b},info:s.info,pos:s.pos}}
 function scorePush(){save();if(LIVE.sc.on)goLive('sc',scoreData());else if(PREV.sc){PREV={sc:scoreData()};drawMonitors()}}
-$('#secBody').addEventListener('click',e=>{if(ui.tab!=='placar')return;const b=e.target.closest('button');if(!b)return;const s=DB.score;
+$('#secBody').addEventListener('click',e=>{if(V()!=='placar')return;const b=e.target.closest('button');if(!b)return;const s=DB.score;
   if(b.dataset.pt){s[b.dataset.pt].score=Math.max(0,(+s[b.dataset.pt].score||0)+(+b.dataset.d));scorePush();renderScore();return}
   if(b.closest('#scPos')){s.pos=b.dataset.v;scorePush();renderScore();return}
   if(b.id==='scPrevB'){PREV={sc:scoreData()};drawMonitors()}
@@ -939,17 +1125,19 @@ $('#secBody').addEventListener('click',e=>{if(ui.tab!=='placar')return;const b=e
   if(b.id==='scZero'){s.a.score=0;s.b.score=0;scorePush();renderScore()}
   if(b.id==='scSwap'){[s.a,s.b]=[s.b,s.a];scorePush();renderScore()}
 });
-$('#secBody').addEventListener('input',e=>{if(ui.tab!=='placar')return;const k=e.target.dataset.sc;if(!k)return;const s=DB.score;
+$('#secBody').addEventListener('input',e=>{if(V()!=='placar')return;const k=e.target.dataset.sc;if(!k)return;const s=DB.score;
   const [a,b]=k.split('.');if(b)s[a][b]=e.target.value;else s[a]=e.target.value;clearTimeout(s._t);s._t=setTimeout(()=>{delete s._t;scorePush()},250)});
 
 /* ================= backup ================= */
-function exportJson(){const b=new Blob([JSON.stringify({gc:'nibgc',v:2,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer},null,1)],{type:'application/json'});
+function exportJson(){const b=new Blob([JSON.stringify({gc:'nibgc',v:2,songs:DB.songs,names:DB.names,texts:DB.texts,avisos:DB.avisos,style:DB.style,lines:DB.cfg.lines,score:DB.score,timer:DB.timer,progs:DB.progs,templates:DB.templates},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='GC-NIBGC-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('#fileJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.gc!=='nibgc')throw 0;
   const addAll=(dst,src,key)=>{(src||[]).forEach(x=>{if(!dst.some(y=>key(y)===key(x)))dst.push({...x,id:x.id||uid()})})};
   addAll(DB.songs,o.songs,x=>x.title+'|'+x.text);addAll(DB.names,o.names,x=>x.name+'|'+x.sub);addAll(DB.texts,o.texts,x=>x.text);addAll(DB.avisos,o.avisos,x=>x.text);
   if(o.style){DB.style={...DEF_STYLE,...o.style,ts:Date.now()};send({style:DB.style})}
   if(o.score)DB.score=o.score;if(o.timer)DB.timer=o.timer;
+  (o.templates||[]).forEach(t=>{if(!DB.templates.some(x=>x.name===t.name))DB.templates.push({...t,id:t.id||uid()})});
+  (o.progs||[]).forEach(p=>{if(!DB.progs.some(x=>x.name===p.name))DB.progs.push({...p,id:p.id||uid()})});drawProgSel();
   Object.assign(DB.cfg.lines,o.lines||{});save();renderAll();toast('Backup aberto: itens juntados')}catch(err){toast('Arquivo inválido')}e.target.value=''};
 
 /* ================= estilo ================= */
@@ -958,10 +1146,19 @@ const SW=['#f5b82e','#cfdc2b','#2ec27e','#1fb5d6','#4c8dff','#8b5cf6','#e5383b',
 const BOXSW=['#11141a','#0b1f3a','#1b2b1f','#2a1430','#3a0d10','#000000','#ffffff','#f4efe6'];
 function renderStyle(){
   const y=DB.style;
-  $('#secHead').innerHTML=`<h2>Estilo</h2><span class="sub">Vale para todas as saídas, na hora</span><div class="sp" style="flex:1"></div><button id="stReset" class="b-ghost">Voltar ao padrão</button>`;
+  $('#secHead').innerHTML=`<h2>Estilo</h2><span class="sub">Layout da programação <b style="color:var(--acc)">${escH(curProg().name)}</b> · vale para todas as saídas, na hora</span><div class="sp" style="flex:1"></div><button id="stReset" class="b-ghost">Voltar ao padrão</button>`;
   const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
   const pv=(k,l)=>`<button data-preset="${k}" class="${y.preset===k?'on':''}"><div class="mini">${miniPreset(k)}</div>${l}</button>`;
   $('#secBody').innerHTML=`
+  <div class="card"><h3>Templates de layout</h3>
+    <div class="hint" style="margin-top:0">Um template guarda tudo desta tela (tarja, cores, fontes, letra, animação). Crie um e aplique numa programação ou em todas de uma vez.</div>
+    <div class="row" style="margin-top:10px">
+      <select id="tplSel" style="flex:2">${DB.templates.map(t=>`<option value="${t.id}">${escH(t.name)}</option>`).join('')}</select>
+      <button id="tplApply" class="b-acc" style="flex:0 0 auto">Aplicar nesta programação</button>
+      <button id="tplAll" style="flex:0 0 auto">Aplicar em todas</button>
+    </div>
+    <div class="acts"><button id="tplSave">💾 Salvar o layout atual como template</button><button id="tplUpd">Atualizar o selecionado com o atual</button><button id="tplDel" class="b-ghost" style="color:var(--live)">Excluir template</button></div>
+  </div>
   <div class="card"><h3>Tarja de nome / cargo</h3>
     <label class="f">Modelo</label><div class="presets">${pv('classico','Clássico')}${pv('moderno','Moderno')}${pv('faixa','Faixa')}${pv('minimal','Minimal')}${pv('duplo','Duas caixas')}${pv('tag','Etiqueta')}</div>
     <div class="grid3"><div><label class="f">Posição</label><select data-k="ltPos">${opt([['esq','Esquerda'],['centro','Centro'],['dir','Direita']],y.ltPos)}</select></div>
@@ -1008,19 +1205,25 @@ function miniPreset(k){
   return`<i style="position:absolute;left:8px;bottom:12px;width:45%;height:6px;background:#fff;border-radius:2px"></i><i style="position:absolute;left:8px;bottom:6px;width:45%;height:2px;background:var(--acc)"></i>`;
 }
 let stT;
-function setStyle(k,v){DB.style[k]=v;DB.style.ts=Date.now();save();
+function setStyle(k,v){DB.style[k]=v;DB.style.ts=Date.now();const pg=curProg();if(pg)pg.style={...DB.style};save();
   const lab=$('#v'+k);if(lab)lab.textContent=k==='margin'?v+'px':k==='speed'?v+'×':v+'%';
   LIVE.style=DB.style;drawMonitors();clearTimeout(stT);stT=setTimeout(()=>send({style:DB.style}),120)}
-$('#secBody').addEventListener('input',e=>{if(ui.tab!=='estilo')return;const k=e.target.dataset.k;if(!k)return;
+$('#secBody').addEventListener('input',e=>{if(V()!=='estilo')return;const k=e.target.dataset.k;if(!k)return;
   let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.type==='range')v=+v;setStyle(k,v)});
-$('#secBody').addEventListener('click',e=>{if(ui.tab!=='estilo')return;
+$('#secBody').addEventListener('click',e=>{if(V()!=='estilo')return;
   const sw=e.target.closest('[data-sw]');if(sw){setStyle(sw.dataset.sw,sw.dataset.c);renderStyle();return}
   const p=e.target.closest('[data-preset]');if(p){setStyle('preset',p.dataset.preset);renderStyle();PREV={lt:{name:'Pr. Nome Sobrenome',sub:'Pastor Presidente'}};drawMonitors();return}
-  if(e.target.id==='stReset'){DB.style={...DEF_STYLE,ts:Date.now()};save();LIVE.style=DB.style;send({style:DB.style});renderStyle();toast('Estilo padrão')}
+  const tid=$('#tplSel')&&$('#tplSel').value;const tp=DB.templates.find(x=>x.id===tid);
+  if(e.target.id==='tplSave'){const n=prompt('Nome do template:',curProg().name);if(!n)return;DB.templates.push({id:uid(),name:n.trim(),style:{...DB.style}});save();renderStyle();toast('Template salvo')}
+  if(e.target.id==='tplUpd'&&tp){if(!confirm('Substituir “'+tp.name+'” pelo layout atual?'))return;tp.style={...DB.style};save();toast('Template atualizado')}
+  if(e.target.id==='tplDel'&&tp){if(!confirm('Excluir o template “'+tp.name+'”?'))return;DB.templates=DB.templates.filter(x=>x!==tp);save();renderStyle()}
+  if(e.target.id==='tplApply'&&tp){DB.style={...DEF_STYLE,...tp.style,ts:Date.now()};curProg().style={...DB.style};LIVE.style=DB.style;save();send({style:DB.style});renderStyle();toast('“'+tp.name+'” aplicado em '+curProg().name)}
+  if(e.target.id==='tplAll'&&tp){if(!confirm('Aplicar “'+tp.name+'” em TODAS as programações?'))return;DB.progs.forEach(p=>p.style={...DEF_STYLE,...tp.style});DB.style={...DEF_STYLE,...tp.style,ts:Date.now()};LIVE.style=DB.style;save();send({style:DB.style});renderStyle();toast('Aplicado em todas as programações')}
+  if(e.target.id==='stReset'){DB.style={...DEF_STYLE,ts:Date.now()};curProg().style={...DB.style};save();LIVE.style=DB.style;send({style:DB.style});renderStyle();toast('Estilo padrão')}
   if(e.target.id==='stTest'){PREV={lt:{name:'Pr. Nome Sobrenome',sub:'Pastor Presidente'},ly:{text:'Assim fica a letra\nna transmissão',ref:''}};drawMonitors();
     setTimeout(()=>{const k=PREV;PREV={};drawMonitors();setTimeout(()=>{PREV=k;drawMonitors()},900)},1600)}
 });
-$('#secBody').addEventListener('change',e=>{if(ui.tab==='estilo'&&e.target.type==='color')renderStyle()});
+$('#secBody').addEventListener('change',e=>{if(V()==='estilo'&&e.target.type==='color')renderStyle()});
 
 /* ---------------- botões fixos ---------------- */
 $$('[data-off]').forEach(b=>b.onclick=()=>off(b.dataset.off));
@@ -1034,11 +1237,13 @@ addEventListener('keydown',e=>{
   if(e.key==='F1'){e.preventDefault();clearAll();return}
   if(typing){if(e.key==='Escape')e.target.blur();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.shiftKey&&e.key==='ArrowRight'){e.preventDefault();nextItem(1);return}
+  if(e.shiftKey&&e.key==='ArrowLeft'){e.preventDefault();nextItem(-1);return}
   if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}
   else if(e.key==='Enter'){e.preventDefault();take()}
   else if(e.key==='Escape'){e.preventDefault();off(cur.kind==='deck'?'img':'ly')}
-  else if(/^[vcpbtfi]$/i.test(e.key)&&(ui.tab==='musicas'||cur.kind==='song')){if(jumpGroup(e.key.toUpperCase()))e.preventDefault()}
+  else if(/^[vcpbtfi]$/i.test(e.key)&&(V()==='musicas'||cur.kind==='song')){if(jumpGroup(e.key.toUpperCase()))e.preventDefault()}
 });
 
 /* ---------------- link / sala ---------------- */
@@ -1095,7 +1300,7 @@ function adopt(st){
     const p={};L.forEach(k=>{if(LIVE[k].on)p[k]=LIVE[k]});if(mine>theirs)p.style=DB.style;
     firstState=false;if(p.img)pushMedia(p.img.id).then(()=>send(p));else send(p);return}
   if(firstState&&mine>theirs){LIVE={...base,...st,style:DB.style};conn.send({t:'set',patch:{style:DB.style}})}
-  else{LIVE={...base,...st};if(st.style){DB.style={...DEF_STYLE,...st.style};save();if(ui.tab==='estilo'&&!document.activeElement.closest?.('#secBody'))renderStyle()}}
+  else{LIVE={...base,...st};if(st.style){DB.style={...DEF_STYLE,...st.style};save();if(V()==='estilo'&&!document.activeElement.closest?.('#secBody'))renderStyle()}}
   firstState=false;
   /* acompanha o que outro operador fez */
   if(cur.kind==='deck'&&!LIVE.img.on)cur={kind:null,id:null,idx:-1};
@@ -1103,14 +1308,15 @@ function adopt(st){
   else if(cur.kind==='song'&&LIVE.ly.on){const s=DB.songs.find(x=>x.id===cur.id);const i=s?parseSong(s).findIndex(x=>x.text===LIVE.ly.text):-1;if(i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
   else if(cur.kind==='deck'&&LIVE.img.on){const d=DB.decks.find(x=>x.id===cur.id);const i=d?d.slides.indexOf(LIVE.img.id):-1;if(i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
   if(LIVE.img.on&&LIVE.img.id&&!MEDIA[LIVE.img.id])loadMedia(LIVE.img.id).then(drawMonitors);
-  drawMonitors();renderList();if(['musicas','midia','biblia'].includes(ui.tab))renderCenter();
-  if(ui.tab==='placar'&&LIVE.sc.on&&LIVE.sc.a&&!document.activeElement.closest?.('#secBody')){DB.score={...DB.score,a:{...LIVE.sc.a},b:{...LIVE.sc.b},info:LIVE.sc.info,pos:LIVE.sc.pos};renderScore()}
+  drawMonitors();renderList();if(['musicas','midia','biblia'].includes(V()))renderCenter();
+  if(V()==='placar'&&LIVE.sc.on&&LIVE.sc.a&&!document.activeElement.closest?.('#secBody')){DB.score={...DB.score,a:{...LIVE.sc.a},b:{...LIVE.sc.b},info:LIVE.sc.info,pos:LIVE.sc.pos};renderScore()}
 }
 
 /* início */
 $('#salaName').textContent=DB.cfg.sala;
+drawProgSel();
 renderAll();drawMonitors();connect();
-if(BIB.ver)idbGet('bible',BIB.ver).then(d=>{if(d){BIB.data=d;if(ui.tab==='biblia')renderCenter()}});
+if(BIB.ver)idbGet('bible',BIB.ver).then(d=>{if(d){BIB.data=d;if(V()==='biblia')renderCenter()}});
 </script>
 </body>
 </html>

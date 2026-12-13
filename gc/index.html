@@ -552,7 +552,7 @@ function send(patch){
   for(const k in patch)LIVE[k]=k==='style'?{...LIVE.style,...patch.style}:{...patch[k]};
   if(patch.lt){const now=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';if(!now){clearTimeout(ltTimer);ltEnd=0}else if(now!==ltWas||patch.lt._re)armLtAuto()}
   drawMonitors();
-  if(conn&&conn.open){const p={...patch};for(const k of ['img','lg'])if(p[k]&&p[k].src){p[k]={...p[k]};delete p[k].src}try{conn.send({t:'set',patch:p})}catch(e){}}
+  if(conn&&conn.open){const p={...patch};for(const k of ['img','lg'])if(p[k]&&p[k].src&&!isAsset(p[k].src)){p[k]={...p[k]};delete p[k].src}try{conn.send({t:'set',patch:p})}catch(e){}}
 }
 function goLive(layer,data){if(layer==='lt'&&data.cm&&data.cm.logo){pushMedia(data.cm.logo).then(()=>send({[layer]:{...data,on:true}}));return}send({[layer]:{...data,on:true}})}
 function off(layer){

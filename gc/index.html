@@ -176,6 +176,9 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 .rtab tr.rsel td{background:rgba(46,194,126,.08)}
 .rtab tr.rlive td{background:rgba(229,56,59,.1)}
 .rtab tr[data-rid]{cursor:pointer}
+.slide.startCard{border-style:solid!important;border-color:var(--acc)!important;color:var(--acc)}
+.slide.startCard.live{background:rgba(245,184,46,.12)}
+.evtx{margin-top:12px;border:1px solid var(--ln);border-radius:8px;padding:8px 12px}.evtx summary{cursor:pointer;font-weight:700;font-size:13px;padding:4px 0}
 .lggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));max-width:1100px;gap:14px;align-items:start}
 .lgthumb{width:150px;height:96px;border-radius:8px;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:#444 repeating-conic-gradient(#555 0 25%,#3a3a3a 0 50%) 0 0/16px 16px}
 .lgthumb img{max-width:136px;max-height:84px}
@@ -597,16 +600,19 @@ function setNext(){
   else{PREV={};if(cur.kind==='song'){const pl=plist();const pi=pl.indexOf(cur.id);if(pi>=0&&pi<pl.length-1){const ns=DB.songs.find(x=>x.id===pl[pi+1]);const f=ns&&parseSong(ns).find(x=>!x.blank);if(f)PREV={ly:{text:f.text,ref:''}}}}}
   drawMonitors();
 }
+/* Início da música: só nome da música + artista no alto; a seta → entra na 1ª estrofe */
+function songStart(id){const sg=DB.songs.find(x=>x.id===id);if(!sg)return;if(LIVE.ly.on)send({ly:{...LIVE.ly,on:false}});showMusic(sg);cur={kind:'song',id,idx:-1};ui.songId=id;setNext();refresh();renderList();if(V()==='musicas')renderCenter()}
 function step(d){
   if(!cur.kind){
-    if(V()==='musicas'&&curSong()&&d>0)return showItem('song',ui.songId,0);
+    if(V()==='musicas'&&curSong()&&d>0)return songStart(ui.songId);
     if(V()==='midia'&&ui.deckId&&d>0)return showItem('deck',ui.deckId,0);
     if(V()==='biblia'&&BIB.data&&d>0)return showItem('bible','b',0);
     return;
   }
   const it=itemsOf(cur.kind,cur.id);const n=cur.inter&&d<0?cur.idx:cur.idx+d;cur.inter=false;
+  if(cur.kind==='song'&&n===-1){songStart(cur.id);return}
   if(n<0){if(cur.kind==='song'){const pl=plist();const pi=pl.indexOf(cur.id);if(pi>0){const prevS=DB.songs.find(x=>x.id===pl[pi-1]);ui.songId=prevS.id;showItem('song',prevS.id,itemsOf('song',prevS.id).length-1);renderList();return}}return}
-  if(n>=it.length){if(cur.kind==='song'){const pl=plist();const pi=pl.indexOf(cur.id);if(pi>=0&&pi<pl.length-1){const nx=pl[pi+1];ui.songId=nx;showItem('song',nx,0);renderList();toast('Próxima da playlist: '+DB.songs.find(x=>x.id===nx).title);return}}toast('Fim');return}
+  if(n>=it.length){if(cur.kind==='song'){const pl=plist();const pi=pl.indexOf(cur.id);if(pi>=0&&pi<pl.length-1){const nx=pl[pi+1];songStart(nx);toast('Próxima da playlist: '+DB.songs.find(x=>x.id===nx).title);return}}toast('Fim');return}
   showItem(cur.kind,cur.id,n);
 }
 function interlude(){if(cur.kind!=='song'){off('ly');return}send({ly:{text:'',ref:'',on:true}});cur.inter=true;setNext();refresh();toast('Interlúdio: a seta → continua de onde parou')}
@@ -909,7 +915,7 @@ function renderCenter(){
       <label class="chk" style="margin:0;flex:0 0 auto"><input type="checkbox" id="muArt" ${mc.artist!==false?'checked':''}> artista</label>
       <span class="sp" style="flex:1"></span><button id="lyrLook" class="${ui.lyrLook?'b-acc':''}" style="flex:0 0 auto">🎨 Aparência da letra</button><button id="interBtn" class="b-acc" style="flex:0 0 auto" title="Tira a letra e a seta continua de onde parou (tecla .)">⏸ Interlúdio <kbd>.</kbd></button></div>
       ${ui.lyrLook?lyrQuick():''}
-      <div class="slides">${sl.map((x,i)=>x.blank?`<div class="slide blank${isLive&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}" style="border-style:dashed"><span class="n">${i+1}</span>⏸ ${escH(x.lab)} (sem letra)</div>`:`<div class="slide${isLive&&cur.idx===i&&!cur.inter?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${x.lab?`<span class="lab">${escH(x.lab)}</span>`:''}${escH(x.text)}</div>`).join('')}
+      <div class="slides"><div class="slide blank startCard${cur.kind==='song'&&cur.id===s.id&&cur.idx===-1?' live':''}" id="startCard" title="Mostra só o nome da música e o artista lá em cima. A seta → entra na letra."><span class="n">▶</span>🎵 <b>Início</b><br><span style="font-weight:500;font-size:12px">nome da música + artista no alto</span></div>${sl.map((x,i)=>x.blank?`<div class="slide blank${isLive&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}" style="border-style:dashed"><span class="n">${i+1}</span>⏸ ${escH(x.lab)} (sem letra)</div>`:`<div class="slide${isLive&&cur.idx===i&&!cur.inter?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${x.lab?`<span class="lab">${escH(x.lab)}</span>`:''}${escH(x.text)}</div>`).join('')}
       <div class="slide blank" id="interCard" style="border-style:dashed">⏸ Interlúdio<br><span style="font-weight:500;font-size:12px">tira a letra e continua daqui</span></div>
       <div class="slide blank" data-blank="ly">⬛ Tirar letra do ar</div></div>`;
     return;
@@ -997,7 +1003,7 @@ const coll=()=>({nomes:DB.names,textos:DB.texts,avisos:DB.avisos})[V()];
 const selKey=()=>({nomes:'nameId',textos:'textId',avisos:'avisoId'})[V()];
 $('#secBody').addEventListener('click',e=>{
   const sl=e.target.closest('.slide');
-  if(sl){if(sl.id==='interCard'){interlude();return}if(sl.dataset.blank){off(sl.dataset.blank);return}
+  if(sl){if(sl.id==='interCard'){interlude();return}if(sl.id==='startCard'){songStart(ui.songId);return}if(sl.dataset.blank){off(sl.dataset.blank);return}
     const i=+sl.dataset.i;
     if(V()==='musicas')showItem('song',ui.songId,i);
     else if(V()==='midia')showItem('deck',ui.deckId,i);
@@ -1346,10 +1352,10 @@ $('#secBody').addEventListener('click',async e=>{const b=e.target.closest('butto
   if(b.dataset.rotqr)addToRot('qr',null,(DB.qrc.l1+' '+DB.qrc.l2).trim()||'QR Code');
 });
 $('#secBody').addEventListener('input',e=>{if(V()!=='logos')return;const k=e.target.dataset.ev;if(!k)return;const ev=curEvent();let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
-  if(k==='hours')v=v==='1';if(k==='size'||k==='opacity')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on&&LIVE.cd.name===ev.name)evLive();if(k==='name'){const o=$('#evSel option:checked');if(o)o.textContent=v}});
+  if(k==='hours')v=v==='1';if(['size','opacity','tsize','isize'].includes(k))v=+v;if(k==='bold')v=v==='true'?true:v==='false'?false:v;ev[k]=v;if(k==='tpos')ev.lado=(v==='dir'||v==='esq');save();evPrev();if(LIVE.cd.on&&LIVE.cd.name===ev.name)evLive();if(k==='name'){const o=$('#evSel option:checked');if(o)o.textContent=v}});
 $('#secBody').addEventListener('change',e=>{if(V()!=='logos')return;
   if(e.target.id==='evSel'){evSel=e.target.value;renderLogos();evPrev()}
-  if(e.target.dataset.ev&&e.target.tagName==='SELECT'){const ev=curEvent();let v=e.target.value;const k=e.target.dataset.ev;if(k==='hours')v=v==='1';if(k==='size'||k==='opacity')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on)evLive()}
+  if(e.target.dataset.ev&&e.target.tagName==='SELECT'){const ev=curEvent();let v=e.target.value;const k=e.target.dataset.ev;if(k==='hours')v=v==='1';if(['size','opacity','tsize','isize'].includes(k))v=+v;if(k==='bold')v=v==='true'?true:v==='false'?false:v;ev[k]=v;if(k==='tpos')ev.lado=(v==='dir'||v==='esq');save();evPrev();if(LIVE.cd.on)evLive()}
   if(e.target.id==='evLogoFile'){const f=e.target.files[0];if(!f)return;imageFileToData(f).then(async d=>{const id='m'+uid();MEDIA[id]=d;await idbPut('media',id,d);curEvent().logo=id;save();renderLogos();evPrev()})}});
 $('#secBody').addEventListener('click',async e=>{if(V()!=='logos')return;const b=e.target.closest('button');if(!b)return;const id=b.id;
   if(id==='evNew'){const ev={id:'e'+uid(),v2:true,opacity:1,anim:'fade',count:true,name:'Novo evento',date:new Date(Date.now()+7*864e5).toISOString().slice(0,10),time:'19:00',logo:null,above:'FALTAM',endText:'É HOJE!',todayText:'É HOJE!',hours:true,pos:'se',size:1,lado:false,color:'#ffffff'};DB.events.push(ev);evSel=ev.id;save();renderLogos();evPrev()}
@@ -1369,7 +1375,7 @@ function startTimerData(t){
   return o}
 let evSel=null;
 function curEvent(){return DB.events.find(x=>x.id===evSel)||DB.events[0]}
-function evData(ev){if(!ev)return null;const at=new Date((ev.date||'2026-12-25')+'T'+(ev.time||'00:00')).getTime();return{name:ev.name,at,logo:isAsset(ev.logo)?null:ev.logo,src:isAsset(ev.logo)?ev.logo:undefined,opacity:ev.opacity??1,anim:ev.anim||'fade',count:ev.count!==false,above:ev.above,endText:ev.endText,todayText:ev.todayText,hours:ev.hours,pos:ev.pos,size:ev.size,lado:ev.lado,color:ev.color}}
+function evData(ev){if(!ev)return null;const at=new Date((ev.date||'2026-12-25')+'T'+(ev.time||'00:00')).getTime();return{name:ev.name,at,logo:isAsset(ev.logo)?null:ev.logo,src:isAsset(ev.logo)?ev.logo:undefined,opacity:ev.opacity??1,anim:ev.anim||'fade',count:ev.count!==false,tpos:ev.tpos||(ev.lado?'dir':'baixo'),align:ev.align||'center',font:ev.font||'',bold:ev.bold??true,tsize:ev.tsize||1,isize:ev.isize||1,lcolor:ev.lcolor||'#ffffff',upper:ev.upper!==false,shadow:ev.shadow!==false,stroke:!!ev.stroke,above:ev.above,endText:ev.endText,todayText:ev.todayText,hours:ev.hours,pos:ev.pos,size:ev.size,lado:ev.lado,color:ev.color}}
 const ANIM_OPT=[['fade','Aparecer suave'],['slide','Descer de cima'],['lado','Deslizar do lado'],['zoom','Zoom'],['nenhuma','Sem animação']];
 const optH=(a,v)=>a.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
 const thumbH=src=>`<div class="lgthumb">${src?`<img src="${src}" alt="">`:'<span class="sub">sem imagem</span>'}</div>`;
@@ -1391,7 +1397,17 @@ function eventCard(){const ev=curEvent();if(!ev)return'';const cnt=ev.count!==fa
     <div><label class="f">Animação</label><select data-ev="anim">${optH(ANIM_OPT,ev.anim||'fade')}</select></div>
     <div><label class="f">Tamanho <span id="evSzV">${Math.round((ev.size||1)*100)}%</span></label><input type="range" data-ev="size" min="0.4" max="2.2" step="0.05" value="${ev.size||1}"></div>
     <div><label class="f">Transparência <span id="evOpV">${Math.round((ev.opacity??1)*100)}%</span></label><input type="range" data-ev="opacity" min="0.1" max="1" step="0.05" value="${ev.opacity??1}"></div>
-    <div><label class="chk" style="margin-top:30px"><input type="checkbox" data-ev="lado" ${ev.lado?'checked':''}> Texto ao lado do logo</label></div></div>
+    <div><label class="f">Tamanho da imagem <span id="evIsV">${Math.round((ev.isize||1)*100)}%</span></label><input type="range" data-ev="isize" min="0.3" max="2.5" step="0.05" value="${ev.isize||1}"></div></div>
+  <details class="evtx" open><summary>🔤 Texto da contagem — fonte, negrito, tamanho, posição</summary>
+  <div class="grid3"><div><label class="f">Fonte</label><select data-ev="font">${optH([['','Mesma do layout'],...FONTS.map(f=>[f,f])],ev.font||'')}</select></div>
+    <div><label class="f">Peso</label><select data-ev="bold">${optH([['true','Negrito'],['black','Extra negrito'],['false','Normal']],String(ev.bold??true))}</select></div>
+    <div><label class="f">Tamanho do texto <span id="evTsV">${Math.round((ev.tsize||1)*100)}%</span></label><input type="range" data-ev="tsize" min="0.4" max="3" step="0.05" value="${ev.tsize||1}"></div>
+    <div><label class="f">Texto em relação à imagem</label><select data-ev="tpos">${optH([['baixo','Embaixo da imagem'],['cima','Em cima da imagem'],['dir','À direita'],['esq','À esquerda']],ev.tpos||(ev.lado?'dir':'baixo'))}</select></div>
+    <div><label class="f">Alinhamento</label><div class="seg" id="evAl">${[['left','⬅'],['center','↔'],['right','➡']].map(([k,l])=>`<button data-v="${k}" class="${(ev.align||'center')===k?'on':''}">${l}</button>`).join('')}</div></div>
+    <div><label class="f">Cor do “FALTAM”</label><input type="color" data-ev="lcolor" value="${ev.lcolor||'#ffffff'}"></div>
+    <div><label class="chk"><input type="checkbox" data-ev="upper" ${ev.upper!==false?'checked':''}> MAIÚSCULAS</label></div>
+    <div><label class="chk"><input type="checkbox" data-ev="shadow" ${ev.shadow!==false?'checked':''}> Sombra</label></div>
+    <div><label class="chk"><input type="checkbox" data-ev="stroke" ${ev.stroke?'checked':''}> Contorno</label></div></div></details>
   <div class="acts"><button class="b-prev big" id="evPrev">Prévia</button><button class="b-live big" id="evGo">▶ No ar</button>${LIVE.cd.on?'<button id="evOff">Tirar</button>':''}<button data-openpos="cd">✥ Mover na tela</button><button data-rotev="1">+ Roteiro</button>${DB.events.length>1?'<button id="evDel" class="b-ghost" style="color:var(--live)">Excluir evento</button>':''}</div>
   <input type="file" id="evLogoFile" accept="image/*" hidden></div>`}
 /* ---- logo da igreja ---- */
@@ -1422,10 +1438,10 @@ $('#secHead').addEventListener('click',async e=>{if(V()!=='logos')return;const b
 function chUpd(){save();if(LIVE.lg.on&&LIVE.lg.name==='Logo da igreja')churchLive();else churchPrev()}
 $('#secBody').addEventListener('input',e=>{if(V()!=='logos')return;const k=e.target.dataset.ch;if(!k)return;const c=DB.cfg.logo;
   c[k]=e.target.type==='range'?+e.target.value:e.target.value;if(k==='size')$('#chSzV').textContent=c.size+'px';if(k==='opacity')$('#chOpV').textContent=Math.round(c.opacity*100)+'%';chUpd()});
-$('#secBody').addEventListener('input',e=>{if(V()!=='logos')return;const k=e.target.dataset.ev;if(k==='size')$('#evSzV').textContent=Math.round(e.target.value*100)+'%';if(k==='opacity')$('#evOpV').textContent=Math.round(e.target.value*100)+'%'});
+$('#secBody').addEventListener('input',e=>{if(V()!=='logos')return;const k=e.target.dataset.ev;if(k==='size')$('#evSzV').textContent=Math.round(e.target.value*100)+'%';if(k==='opacity')$('#evOpV').textContent=Math.round(e.target.value*100)+'%';if(k==='tsize')$('#evTsV').textContent=Math.round(e.target.value*100)+'%';if(k==='isize')$('#evIsV').textContent=Math.round(e.target.value*100)+'%'});
 $('#secBody').addEventListener('change',async e=>{if(V()!=='logos')return;
   if(e.target.dataset.ch==='anim'){DB.cfg.logo.anim=e.target.value;chUpd()}
-  if(e.target.dataset.ev==='count'||e.target.dataset.ev==='lado'){renderLogos()}
+  if(e.target.dataset.ev==='count'){renderLogos()}
   if(e.target.id==='chLogoFile'){const f=e.target.files[0];if(!f)return;const d=await imageFileToData(f);const id='m'+uid();MEDIA[id]=d;await idbPut('media',id,d);DB.cfg.logo.custom=id;save();renderLogos();chUpd()}});
 $('#secBody').addEventListener('click',async e=>{if(V()!=='logos')return;const b=e.target.closest('button');if(!b)return;const id=b.id;const c=DB.cfg.logo;
   if(b.closest('#chPos')){c.pos=b.dataset.v;renderLogos();chUpd()}
@@ -1436,6 +1452,7 @@ $('#secBody').addEventListener('click',async e=>{if(V()!=='logos')return;const b
   if(id==='chOff'){off('lg');renderLogos()}
   if(id==='chBg'){const nid=await cutBg(churchSrcId());if(nid){c.custom=nid;save();renderLogos();chUpd()}}
   if(id==='evBg'){const ev=curEvent();const nid=await cutBg(ev.logo);if(nid){ev.logo=nid;save();renderLogos();evPrev();if(LIVE.cd.on)evLive()}}
+  if(b.closest('#evAl')){const ev=curEvent();ev.align=b.dataset.v;ev._open=true;save();renderLogos();evPrev();if(LIVE.cd.on)evLive();return}
   if(id==='evStd'){curEvent().logo='assets/sonho-de-natal.png';save();renderLogos();evPrev()}});
 /* ---- tirar fundo (fundo liso: branco, preto ou uma cor) ---- */
 async function cutBg(srcId){const src=srcId&&(isAsset(srcId)?srcId:await loadMedia(srcId));if(!src){toast('Escolha uma imagem primeiro');return null}busy('Tirando o fundo…');

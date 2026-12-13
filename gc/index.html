@@ -229,6 +229,21 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 .pchip.sub{border-style:dashed;font-size:12px;padding:6px 10px}
 .slide.th{position:relative}.slide.th .thx{position:absolute;top:6px;right:6px;padding:2px 7px;font-size:12px;min-height:0;border-radius:12px;background:rgba(0,0,0,.6);border-color:transparent;display:none}
 .slide.th:hover .thx{display:block}.slide.th .thx:hover{background:var(--live)}
+.ltgal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.ltg{display:flex;flex-direction:column;gap:5px;padding:6px;border-radius:10px;border:1.5px solid var(--ln);background:transparent;width:118px;min-height:0;align-items:stretch}
+.ltg.on{border-color:var(--acc);background:rgba(245,184,46,.1)}.ltg .nm{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk{height:46px;border-radius:6px;background:#2a3140 repeating-conic-gradient(#323a4a 0 25%,#2a3140 0 50%) 0 0/10px 10px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:6px;overflow:hidden}
+.mk i{display:none}.mk b{font-size:9px;line-height:1.1;align-self:flex-start;padding:2px 5px}.mk em{font-style:normal;font-size:7px;align-self:flex-start;padding:1px 5px}
+.mk-pad b,.mk-cla b{background:#11141a;color:#fff;border-left:3px solid var(--acc)}.mk-pad em,.mk-cla em{background:#11141a;color:#ccc;border-left:3px solid var(--acc)}
+.mk-nib b{background:#fff;color:#222}.mk-nib em{background:linear-gradient(90deg,#2038f0,#0b1a8f);color:#fff}
+.mk-mod b,.mk-mod em{background:#11141a;color:#fff;border-radius:6px}.mk-mod em{color:var(--acc);margin-top:-1px}
+.mk-fai{padding:6px 0}.mk-fai b,.mk-fai em{background:linear-gradient(90deg,#11141a,transparent);color:#fff;width:100%}.mk-fai b{border-top:2px solid var(--acc)}
+.mk-min b,.mk-min em{background:none;color:#fff;text-shadow:0 1px 2px #000}.mk-min em{border-bottom:2px solid var(--acc)}
+.mk-dup b{background:var(--acc);color:#111}.mk-dup em{background:#11141a;color:#fff}
+.mk-lin{justify-content:center}.mk-lin b{background:#fff;color:#222;border-left:4px solid #2038f0;width:90%;padding:5px}.mk-lin em{display:none}
+.mk-tag{justify-content:center}.mk-tag b{background:var(--acc);color:#111;border-radius:10px;padding:3px 8px}.mk-tag em{display:none}
+.mk-cus b{background:#6b4de6;color:#fff}.mk-cus em{background:#11141a;color:#fff}
+.mk-new{align-items:center;justify-content:center;font-size:22px;color:var(--acc)}
 .dkset{margin-bottom:14px;max-width:1000px}
 .slide.th video{max-width:100%;max-height:100%;display:block}
 .lggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));max-width:1100px;gap:14px;align-items:start}
@@ -1119,7 +1134,9 @@ function renderCenter(){setTimeout(drawAir,0);
       <label class="f">Linhas da tarja</label><div class="seg" id="fLines"><button data-v="2" class="${n?.lines===1?'':'on'}">2 linhas (nome + cargo)</button><button data-v="1" class="${n?.lines===1?'on':''}">1 linha só</button></div>
       <div id="fSubBox" style="${n?.lines===1?'display:none':''}"><label class="f">Cargo / descrição</label><input type="text" id="fSub" value="${escH(n?.sub||'')}" placeholder="Ex.: Pastor Presidente"></div>
       <div class="hint" style="margin:6px 0 0">A tarja cresce e diminui sozinha conforme o tamanho do texto — e a prévia mostra enquanto você digita. Depois clique em <b>Salvar na lista</b> para usar de novo.</div>
-      <div class="grid2"><div><label class="f">Modelo desta tarja</label><select id="fPreset">${[['','Padrão da programação'],['nibcredito','Crédito NIB (nome branco + cargo azul)'],['niblinha','Tarja 1 linha NIB (TEMA, PONTO)'],['classico','Clássico'],['moderno','Moderno'],['faixa','Faixa'],['minimal','Minimal'],['duplo','Duas caixas'],['tag','Etiqueta'],...DB.models.map(m=>['custom:'+m.id,'★ '+m.name])].map(([v,l])=>`<option value="${v}"${(n?.preset||'')===v?' selected':''}>${escH(l)}</option>`).join('')}</select></div>
+      <label class="f">Modelo desta tarja <span style="text-transform:none;font-weight:500">— clique para escolher; a prévia mostra na hora</span></label>
+      ${ltGallery(n)}
+      <div class="grid2"><div style="display:none"><select id="fPreset">${[['','Padrão da programação'],['nibcredito','Crédito NIB (nome branco + cargo azul)'],['niblinha','Tarja 1 linha NIB (TEMA, PONTO)'],['classico','Clássico'],['moderno','Moderno'],['faixa','Faixa'],['minimal','Minimal'],['duplo','Duas caixas'],['tag','Etiqueta'],...DB.models.map(m=>['custom:'+m.id,'★ '+m.name])].map(([v,l])=>`<option value="${v}"${(n?.preset||'')===v?' selected':''}>${escH(l)}</option>`).join('')}</select></div>
       <div><label class="f">Animação desta tarja</label><select id="fAnim">${[['','Padrão do layout'],['dir','Entra da direita'],['esq','Entra da esquerda'],['baixo','Sobe de baixo'],['zoom','Zoom'],['fade','Aparecer suave'],['none','Sem animação']].map(([v,l])=>`<option value="${v}"${(n?.anim||'')===v?' selected':''}>${l}</option>`).join('')}</select></div>
       <div><label class="f">Tempo desta tarja</label><select id="fDur">${[['','Padrão (abaixo)'],['0','Fica até eu tirar'],['5','5 s'],['7','7 s'],['10','10 s'],['15','15 s'],['30','30 s'],['60','1 min']].map(([v,l])=>`<option value="${v}"${String(n?.dur??'')===v?' selected':''}>${l}</option>`).join('')}</select></div></div>
       <label class="f">Padrão: a tarja sai sozinha depois de</label>
@@ -1189,6 +1206,13 @@ function qrCard(){const q=DB.qrc;return`<div class="card" style="max-width:820px
   <div class="row" style="margin-top:10px"><div style="flex:0 0 auto"><label class="f">Canto</label><div class="seg" id="qrPos"><button data-v="esq" class="${q.pos!=='dir'?'on':''}">↙ Esquerdo</button><button data-v="dir" class="${q.pos==='dir'?'on':''}">↘ Direito</button></div></div>
   <div style="flex:0 0 auto"><label class="f">Cor</label><input type="color" id="qrColor" value="${q.color}"></div></div>
   <div class="acts"><button class="b-prev big" id="qrPrevB">Prévia</button><button class="b-live big" id="qrGo">▶ QR Code no ar</button>${LIVE.qr.on?'<button id="qrOff">Tirar</button>':''}<button data-rotqr="1">+ Roteiro</button></div></div>`}
+const LT_GAL=[['','Padrão da programação','pad','cr'],['nibcredito','Crédito NIB','nib','cr'],['classico','Clássico','cla','cr'],['moderno','Moderno','mod','cr'],['faixa','Faixa','fai','cr'],['minimal','Minimal','min','cr'],['duplo','Duas caixas','dup','cr'],['niblinha','Tarja 1 linha NIB','lin','tj'],['tag','Etiqueta','tag','tj']];
+function ltGallery(n){const cur=n?.preset||'';const all=[...LT_GAL,...DB.models.map(m=>['custom:'+m.id,'★ '+m.name,'cus','cr'])];
+  const card=([v,l,k])=>`<button class="ltg${cur===v?' on':''}" data-ltp="${v}" title="${escH(l)}"><span class="mk mk-${k}"><i></i><b>NOME</b><em>cargo</em></span><span class="nm">${escH(l)}</span></button>`;
+  return`<div class="ltgal"><div class="sub" style="width:100%;font-weight:700">👤 Créditos (nome + cargo)</div>${all.filter(x=>x[3]==='cr').map(card).join('')}<div class="sub" style="width:100%;font-weight:700;margin-top:6px">🏷 Tarjas de 1 linha (tema, ponto, aviso)</div>${all.filter(x=>x[3]==='tj').map(card).join('')}<button class="ltg" data-ltnew="1" title="Criar uma tarja do zero"><span class="mk mk-new">＋</span><span class="nm">Criar modelo</span></button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ltp]');if(b&&V()==='nomes'){$('#fPreset').value=b.dataset.ltp;$$('.ltg').forEach(x=>x.classList.toggle('on',x===b));
+  const one=['niblinha','tag'].includes(b.dataset.ltp);const lb=$('#fLines [data-v="'+(one?1:2)+'"]');if(lb&&!lb.classList.contains('on'))lb.click();livePreview();return}
+  if(e.target.closest('[data-ltnew]')){$('#tabs [data-tab=estilo]').click();setTimeout(()=>{const x=$('#cmNew')||[...document.querySelectorAll('#secBody button')].find(y=>/criar|nova tarja|do zero/i.test(y.textContent));x&&x.click()},120)}});
 function formActs(n){return`<div class="acts"><button class="b-prev big" id="aPrev">Prévia</button><button class="b-live big" id="aLive">▶ NO AR</button></div>
   <div class="acts"><button id="aSave">${n?'Salvar alterações':'Salvar na lista'}</button><button data-rot="1">+ Roteiro</button>${n?'<button id="aSaveNew">Salvar como novo</button><button class="b-ghost" id="aDel" style="color:var(--live)">Excluir</button>':''}</div>`}
 function formData(){

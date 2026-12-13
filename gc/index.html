@@ -1075,6 +1075,10 @@ function showInfo(i){setConn('ok',i.saidas>1?`${i.saidas} saídas conectadas`:'S
 function adopt(st){
   const mine=DB.style.ts||0,theirs=(st.style&&st.style.ts)||0;
   const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF};
+  const L=['lt','ly','tk','img','tm','sc'];
+  if(firstState&&!L.some(k=>st[k]&&st[k].on)&&L.some(k=>LIVE[k].on)){ /* saída vazia e este painel já tinha algo no ar: envia */
+    const p={};L.forEach(k=>{if(LIVE[k].on)p[k]=LIVE[k]});if(mine>theirs)p.style=DB.style;
+    firstState=false;if(p.img)pushMedia(p.img.id).then(()=>send(p));else send(p);return}
   if(firstState&&mine>theirs){LIVE={...base,...st,style:DB.style};conn.send({t:'set',patch:{style:DB.style}})}
   else{LIVE={...base,...st};if(st.style){DB.style={...DEF_STYLE,...st.style};save();if(ui.tab==='estilo'&&!document.activeElement.closest?.('#secBody'))renderStyle()}}
   firstState=false;

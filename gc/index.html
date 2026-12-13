@@ -209,6 +209,18 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 #progSel{background:var(--bg);border:1px solid var(--ln);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;width:auto;max-width:220px}
 .pbar{height:5px;border-radius:3px;background:#2a2f3a;overflow:hidden;margin-top:2px}
 .pbar i{display:block;height:100%;background:var(--acc);transition:width .45s linear}
+.lchip{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 6px 5px 11px;font-size:12px;font-weight:700;border:1.5px solid #3a404c;color:var(--mu);background:transparent;white-space:nowrap}
+.lchip .d{width:8px;height:8px;border-radius:50%;background:#555}
+.lchip.on{border-color:var(--live);color:#fff;background:rgba(232,58,58,.16)}.lchip.on .d{background:var(--live);box-shadow:0 0 0 3px rgba(232,58,58,.3);animation:pulse 1.4s infinite}
+.lchip button{padding:3px 9px;font-size:11px;border-radius:14px;min-height:0}
+.lchip.on button{background:var(--live);color:#fff;border-color:var(--live)}
+@keyframes pulse{50%{opacity:.45}}
+#airStrip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:30px;align-items:center}
+#airStrip .none{font-size:12px;color:var(--mu)}
+#airStrip .lbl{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--live);margin-right:2px}
+#tabLive{display:none;gap:8px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--ln);background:rgba(255,255,255,.02);align-items:center}
+#tabLive.on{display:flex}
+#tabLive .t{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mu);text-transform:uppercase;margin-right:4px}
 #muBarBox{display:none;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:700;color:#7fb2ff}
 #muBarBox.on{display:flex}#muBarBox .pbar{flex:1;height:8px}#muBarBox .pbar i{background:#4d8dff}
 #ltBarBox{display:none;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:700;color:var(--acc)}
@@ -273,11 +285,13 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
   <section>
     <div id="crumb"></div>
     <div class="sec-head" id="secHead"></div>
+    <div id="tabLive"></div>
     <div class="sec-body" id="secBody"></div>
   </section>
 
   <div class="right">
     <div class="mon">
+      <div id="airStrip"></div>
       <div class="mon-h"><span class="tag live">No ar</span><span style="color:var(--mu);font-weight:600;letter-spacing:0;text-transform:none" id="outInfo"></span></div>
       <div class="screen live"><iframe id="monLive" src="saida.html?monitor=1" title="No ar"></iframe></div>
       <div id="muBarBox"><span id="muBarTxt">Nome da música</span><div class="pbar"><i id="muBarFill"></i></div><button class="b-sm" id="muHoldB" title="Deixa no ar até você tirar">Segurar</button><button class="b-sm b-acc" id="muAgain">🎵 Mostrar de novo</button></div>
@@ -516,7 +530,19 @@ function post(frame,state){try{frame.contentWindow.postMessage({gc:'state',state
 function prevState(){const o={style:DB.style};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])o[k]=PREV[k]?{...PREV[k],on:true}:OFF;return o}
 function drawMonitors(){post($('#monLive'),LIVE);post($('#monPrev'),prevState());drawLayers()}
 $('#monLive').addEventListener('load',drawMonitors);$('#monPrev').addEventListener('load',drawMonitors);
-function drawLayers(){
+const LNM={lt:'Tarja',ly:'Letra/Texto',img:'Imagem/Vídeo',tm:'Timer',sc:'Placar',lg:'Logo da igreja',cd:'Logo do evento',mu:'Nome da música',cr:'Créditos',qr:'QR Code',tk:'Avisos'};
+const TAB_LAYERS={musicas:['ly','mu'],biblia:['ly'],nomes:['lt'],textos:['ly','cr'],midia:['img','qr'],logos:['lg','cd'],timer:['tm','cd'],placar:['sc'],avisos:['tk']};
+function canGo(k){return({lg:1,cd:1,mu:!!(cur.kind==='song'||curSong()),sc:1,tm:1,tk:!!DB.avisos.length})[k]}
+async function layerGo(k){if(k==='lg')await churchLive();else if(k==='cd')await evLive();else if(k==='mu'){const sg=cur.kind==='song'?DB.songs.find(x=>x.id===cur.id):curSong();if(sg)showMusic(sg)}
+  else if(k==='sc')goLive('sc',scoreData());else if(k==='tm')goLive('tm',startTimerData(DB.timer));else if(k==='tk'){const a=DB.avisos.find(x=>x.id===ui.avisoId)||DB.avisos[0];if(a)goLive('tk',{text:a.text,label:a.label,speed:a.speed})}
+  refresh();if(['logos','timer','placar','musicas','avisos'].includes(V()))renderCenter()}
+function chipH(k){const on=!!LIVE[k].on;const go=canGo(k);return`<span class="lchip${on?' on':''}"><span class="d"></span>${LNM[k]} ${on?'· NO AR':'· fora'}${on?`<button data-loff="${k}">Tirar</button>`:go?`<button data-lgo="${k}">▶ Pôr</button>`:''}</span>`}
+function drawAir(){const on=Object.keys(LNM).filter(k=>LIVE[k].on);
+  $('#airStrip').innerHTML=on.length?`<span class="lbl">NO AR:</span>`+on.map(k=>`<span class="lchip on"><span class="d"></span>${LNM[k]}<button data-loff="${k}">✕</button></span>`).join(''):'<span class="none">Nada no ar agora</span>';
+  const L=TAB_LAYERS[V()];const t=$('#tabLive');t.classList.toggle('on',!!L);if(L)t.innerHTML='<span class="t">Nesta aba</span>'+L.map(chipH).join('')}
+document.addEventListener('click',async e=>{const off1=e.target.closest('[data-loff]');if(off1){const k=off1.dataset.loff;if(k==='mu'){clearTimeout(muTimer);muEnd=0}off(k);refresh();if(['logos','timer','placar','musicas','midia','avisos'].includes(V()))renderCenter();return}
+  const g=e.target.closest('[data-lgo]');if(g)layerGo(g.dataset.lgo)});
+function drawLayers(){drawAir();
   const set=(k,txt)=>{const e=$('#lyr-'+k);const on=!!LIVE[k].on;e.classList.toggle('on',on);e.querySelector('.lt').textContent=on?txt:'—'};
   set('lt',(ltEnd&&LIVE.lt.on?'⏱ '+Math.max(0,Math.ceil((ltEnd-Date.now())/1000))+'s · ':'')+[LIVE.lt.name,LIVE.lt.sub].filter(Boolean).join(' · '));
   set('ly',(LIVE.ly.text||LIVE.ly.ref||'').replace(/\n/g,' / '));
@@ -904,7 +930,7 @@ $('#list').addEventListener('dblclick',e=>{const it=e.target.closest('.item');if
   if(['nomes','textos','avisos','midia'].includes(ui.tab))take()});
 
 /* ---------------- centro ---------------- */
-function renderCenter(){
+function renderCenter(){setTimeout(drawAir,0);
   const H=$('#secHead'),B=$('#secBody');
   const T=V();drawCrumb();
   if(T==='roteiro')return renderRoteiro();

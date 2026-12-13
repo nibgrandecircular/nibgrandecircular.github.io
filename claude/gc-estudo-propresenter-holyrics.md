@@ -237,3 +237,26 @@ Impacto pensado para **voluntário que não entende de tecnologia**.
 - **Roda no navegador e sai em link** para OBS/vMix, sem instalar nada e sem licença.
 - **Agendamento** de entrada/saída por item e **placar**.
 - **Logos com contagem regressiva** e QR Code na tela.
+
+---
+
+## Anexo: versões da Bíblia no Holyrics (verificado em 13/12/2026, só olhando)
+
+**1. Versões que aparecem no Holyrics** (Versão → Padrão, `hr-15` a `hr-17`; ✔ = já instalada e usável)
+- **Português:** Almeida Corrigida Fiel (ACF, padrão) ✔ · **Almeida Revista e Atualizada (requer cadastro)** · **Almeida Revista e Corrigida (requer cadastro)** · Almeida Século 21 ✔ · BKJ Bíblia King James Fiel 1611 ✔ · King James Atualizada ✔ · **Nova Almeida Atualizada (requer cadastro)** · Nova Bíblia Viva ✔ · **Nova Tradução na Linguagem de Hoje (requer cadastro)** · Nova Versão Internacional ✔ · Nova Versão Transformadora ✔
+- **English:** American King James Version, King James Version, New International Version
+- **Español:** La Biblia de las Américas, Nueva Biblia de las Américas, Nueva Traducción Viviente, Nueva Versión Internacional, Reina Valera 1909
+- **Outra:** (Ukrainian) Ukranian Bible, BJU 1996
+- Abas abertas hoje na tela da Bíblia: ACF + NVI + A21.
+
+**Disponíveis para baixar** (Versão → Baixar, `hr-19`, `hr-20`): é uma lista enorme de domínio público/abertas, em centenas de idiomas. Em português só aparecem **Bíblia Livre Para Todos**, **a BÍBLIA para todos (Portugal)** e **Almeida Revista e Corrigida (Portugal)**. Já baixadas (✔): American King James Version, King James Version, Reina Valera 1909.
+
+**2. NAA (Nova Almeida Atualizada)**
+- Aparece na lista principal do Holyrics, mas com a marca **"(Requer cadastro)"**. A mesma marca está na ARA, ARC e NTLH, as quatro da Sociedade Bíblica do Brasil.
+- **Não está na lista de download** (filtrar "Almeida" mostra só a ARC de Portugal; "Nova" não mostra nada).
+- Não cliquei para ativar, então não vi o que o cadastro pede (se é só login na conta Holyrics ou se exige plano pago). A tela não fala de assinatura nem de preço. Para saber, é preciso selecionar a NAA uma vez e ver o que ele pede (isso não muda nada no telão, mas é uma ação no programa).
+
+**3. Exportar versão da Bíblia**
+- **Não encontrei exportação de Bíblia.** O menu Versão só tem **Importar → "Zefania XML"** (`hr-18`). A lista da aba da versão (`hr-21`) tem Atalhos, Pesquisar, versões e Baixar, mas não tem Exportar.
+- O único "exportar" geral é **Ferramentas → Backup → Arquivo (.hbac)** ou Google Drive (`hr-22`): é o backup do programa inteiro, não da Bíblia.
+- **Para o GC:** vale aceitar **Zefania XML** na importação de versões (é o formato que o Holyrics importa e é comum para Bíblias abertas). Isso não resolve a NAA: as versões da SBB são licenciadas e só ficam dentro do Holyrics depois do cadastro.

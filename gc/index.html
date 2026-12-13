@@ -43,7 +43,7 @@ header{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--
 main{display:grid;grid-template-columns:280px 1fr 500px;min-height:0}
 aside,section,.right{min-height:0;display:flex;flex-direction:column}
 aside{background:var(--p1);border-right:1px solid var(--ln)}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px;border-bottom:1px solid var(--ln)}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:8px;border-bottom:1px solid var(--ln)}
 .tabs button{border:0;background:transparent;border-radius:8px;padding:7px 2px;font-size:11px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px}
 .tabs button svg{width:18px;height:18px}
 .tabs button.on{background:var(--p3);color:var(--tx)}
@@ -176,6 +176,10 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 .rtab tr.rsel td{background:rgba(46,194,126,.08)}
 .rtab tr.rlive td{background:rgba(229,56,59,.1)}
 .rtab tr[data-rid]{cursor:pointer}
+.lggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));max-width:1100px;gap:14px;align-items:start}
+.lgthumb{width:150px;height:96px;border-radius:8px;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:#444 repeating-conic-gradient(#555 0 25%,#3a3a3a 0 50%) 0 0/16px 16px}
+.lgthumb img{max-width:136px;max-height:84px}
+.chk.big1{font-weight:700;font-size:14px;margin:10px 0 2px}
 .psteps{display:flex;gap:8px;margin-bottom:10px}.psteps div{flex:1;background:var(--p2,#1b1f27);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
 .psteps b{background:var(--acc);color:#14171c;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -246,6 +250,7 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
       <button data-tab="biblia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M12 7v6M9 10h6"/></svg>Bíblia</button>
       <button data-tab="nomes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Nomes</button>
       <button data-tab="textos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Textos</button>
+      <button data-tab="logos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.7 6.5 20 8 13.4 3 9l6.4-.7z"/></svg>Logos</button>
       <button data-tab="midia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Mídia</button>
       <button data-tab="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Timer</button>
       <button data-tab="placar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 6v12M7 10v4M16 10h2v4h-2"/></svg>Placar</button>
@@ -268,6 +273,13 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
       <div class="mon-h"><span class="tag live">No ar</span><span style="color:var(--mu);font-weight:600;letter-spacing:0;text-transform:none" id="outInfo"></span></div>
       <div class="screen live"><iframe id="monLive" src="saida.html?monitor=1" title="No ar"></iframe></div>
       <div id="ltBarBox"><span id="ltBarTxt">Tarja</span><div class="pbar"><i id="ltBarFill"></i></div><button class="b-sm" id="ltHold" title="Deixa a tarja no ar até você tirar">Segurar</button></div>
+    </div>
+    <div class="mon">
+      <div class="mon-h"><span class="tag prev">Prévia</span><span class="sp"></span></div>
+      <div class="screen prev"><iframe id="monPrev" src="saida.html?monitor=1" title="Prévia"></iframe></div>
+      <div class="acts" style="margin-top:8px"><button class="b-live big" id="takeBtn">▶ Mandar prévia ao ar <kbd>Enter</kbd></button></div>
+    </div>
+    <div class="mon"><div class="mon-h"><span class="tag" style="background:#2a2f3a">O que está no ar</span></div>
       <div class="layers">
         <div class="layer" id="lyr-lt"><div class="lh"><span class="dot"></span>Nome</div><div class="lt">—</div><button data-off="lt">Tirar</button></div>
         <div class="layer" id="lyr-ly"><div class="lh"><span class="dot"></span>Letra/Texto</div><div class="lt">—</div><button data-off="ly">Tirar <kbd>Esc</kbd></button></div>
@@ -281,11 +293,6 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
         <div class="layer" id="lyr-cd"><div class="lh"><span class="dot"></span>Contagem evento</div><div class="lt">—</div><button data-off="cd">Tirar</button></div>
         <div class="layer" id="lyr-tk"><div class="lh"><span class="dot"></span>Avisos</div><div class="lt">—</div><button data-off="tk">Tirar</button></div>
       </div>
-    </div>
-    <div class="mon">
-      <div class="mon-h"><span class="tag prev">Prévia</span><span class="sp"></span></div>
-      <div class="screen prev"><iframe id="monPrev" src="saida.html?monitor=1" title="Prévia"></iframe></div>
-      <div class="acts" style="margin-top:8px"><button class="b-live big" id="takeBtn">▶ Mandar prévia ao ar <kbd>Enter</kbd></button></div>
     </div>
     <div class="mon" style="padding-bottom:16px">
       <div class="hint">Clique num slide (música, versículo ou imagem) para ele entrar <b>direto no ar</b>. Setas <kbd>←</kbd> <kbd>→</kbd> passam. Em música: <kbd>V</kbd> verso, <kbd>C</kbd> refrão, <kbd>P</kbd> pré-refrão, <kbd>B</kbd> ponte. Arraste ou cole (<kbd>⌘V</kbd>) uma imagem em qualquer lugar.</div>
@@ -396,7 +403,9 @@ async function idbGet(store,k){const d=await idb;return new Promise(r=>{const q=
 async function idbPut(store,k,v){const d=await idb;return new Promise((r,j)=>{const t=d.transaction(store,'readwrite');t.objectStore(store).put(v,k);t.oncomplete=()=>r();t.onerror=()=>j(t.error)})}
 async function idbDel(store,k){const d=await idb;return new Promise(r=>{const t=d.transaction(store,'readwrite');t.objectStore(store).delete(k);t.oncomplete=()=>r();t.onerror=()=>r()})}
 const MEDIA={};
-async function loadMedia(id){if(MEDIA[id])return MEDIA[id];const v=await idbGet('media',id);if(v)MEDIA[id]=v;return v}
+const isAsset=id=>typeof id==='string'&&id.startsWith('assets/');
+const srcOf=id=>!id?'':isAsset(id)?id:(MEDIA[id]||'');
+async function loadMedia(id){if(isAsset(id))return id;if(MEDIA[id])return MEDIA[id];const v=await idbGet('media',id);if(v)MEDIA[id]=v;return v}
 
 /* ---------------- dados ---------------- */
 const DEF_STYLE={ts:0,preset:'classico',accent:'#f5b82e',box:'#11141a',txt:'#ffffff',sub:'#d7dbe2',font:'Montserrat',lyfont:'Montserrat',
@@ -420,11 +429,13 @@ DB.timer=DB.timer||{mode:'regressivo',min:5,at:'19:00',label:'O culto começa em
 DB.bibles=DB.bibles||[];
 if(DB.cfg.verseWords==null)DB.cfg.verseWords=0;
 if(DB.cfg.ltAuto==null)DB.cfg.ltAuto=0;
+(DB.events||[]).forEach(ev=>{if(ev.v2)return;ev.v2=true;if(!ev.logo&&/sonho/i.test(ev.name||''))ev.logo='assets/sonho-de-natal.png';if(ev.opacity==null)ev.opacity=1;if(!ev.anim)ev.anim='fade';if(ev.count==null)ev.count=true});
 DB.cfg.logo=DB.cfg.logo||{pos:'sd',size:120};
+if(!DB.cfg.logo.v2)Object.assign(DB.cfg.logo,{v2:true,src:'assets/logo-igreja.png',custom:null,pos:'sd',size:76,opacity:1,anim:'fade'});
 DB.credits=DB.credits||{title:'Equipe de Mídia',text:'Direção: Nome\nCâmeras: Nome, Nome\nTransmissão: Nome\nGC: Nome\n\nNIB Grande Circular',speed:70,bg:true,loop:false};
 DB.qrc=DB.qrc||{url:'https://www.instagram.com/nibgrandecircular',l1:'Fiz uma',l2:'Decisão',pos:'esq',color:'#141d6b'};
 DB.cfg.mu=DB.cfg.mu||{pos:'sd',auto:true,dur:15,size:1,artist:true};
-DB.events=DB.events||[{id:'e'+uid(),name:'Sonho de Natal',date:'2026-12-18',time:'20:00',logo:null,above:'FALTAM',endText:'É HOJE!',todayText:'É HOJE!',hours:true,pos:'se',size:1,lado:false,color:'#ffffff'}];
+DB.events=DB.events||[{id:'e'+uid(),name:'Sonho de Natal',date:'2026-12-18',time:'20:00',logo:'assets/sonho-de-natal.png',above:'FALTAM',endText:'É HOJE!',todayText:'É HOJE!',hours:true,pos:'se',size:1,lado:false,color:'#ffffff'}];
 const DEF_CM={layout:'empilhado',align:'esq',x:110,y:90,nameBg:'#ffffff',nameColor:'#2b2b2b',nameFont:'Roboto',nameSize:46,nameWeight:800,nameUpper:true,subBg:'#2038f0',subColor:'#ffffff',subFont:'Roboto',subSize:32,subWeight:800,subUpper:true,barOn:true,barColor:'#2038f0',barW:10,radius:0,padX:28,padY:12,gap:0,shadow:false,gradient:true,logo:null,logoSize:90};
 DB.models=DB.models||[{id:'m'+uid(),name:'Minha tarja (exemplo)',cfg:{...DEF_CM}}];
 DB.templates=DB.templates||[
@@ -520,7 +531,7 @@ $('#ltHold').onclick=()=>{clearTimeout(ltTimer);ltEnd=0;drawLayers();toast('Tarj
 
 /* ---------------- enviar ---------------- */
 let sentMedia=new Set();
-async function pushMedia(id){if(!id||!conn||!conn.open||sentMedia.has(id))return;const src=await loadMedia(id);if(!src)return;try{conn.send({t:'media',id,src});sentMedia.add(id)}catch(e){}}
+async function pushMedia(id){if(!id||isAsset(id)||!conn||!conn.open||sentMedia.has(id))return;const src=await loadMedia(id);if(!src)return;try{conn.send({t:'media',id,src});sentMedia.add(id)}catch(e){}}
 function modelCfg(pr){if(!pr||!String(pr).startsWith('custom:'))return null;const m=DB.models.find(x=>x.id===pr.slice(7));return m?m.cfg:null}
 function ltData(n){const d={name:n.name,sub:n.sub};const pr=n.preset||(String(DB.style.preset).startsWith('custom:')?DB.style.preset:'');
   if(pr){const cm=modelCfg(pr);if(cm){d.preset='custom';d.cm={...cm}}else if(!pr.startsWith('custom:'))d.preset=pr}
@@ -609,7 +620,7 @@ function jumpGroup(key){
 /* ================= ROTEIRO / PROGRAMAÇÕES ================= */
 const curProg=()=>DB.progs.find(p=>p.id===DB.cfg.progId)||DB.progs[0];
 const curItem=()=>{const p=curProg();return p&&p.items.find(x=>x.id===ui.rItem)};
-const TYPE_TAB={playlist:'musicas',event:'timer',credits:'textos',qr:'midia',song:'musicas',name:'nomes',text:'textos',deck:'midia',aviso:'avisos',timer:'timer',placar:'placar',bible:'biblia',sep:'roteiro'};
+const TYPE_TAB={playlist:'musicas',event:'logos',credits:'textos',qr:'midia',song:'musicas',name:'nomes',text:'textos',deck:'midia',aviso:'avisos',timer:'timer',placar:'placar',bible:'biblia',sep:'roteiro'};
 const TYPE_IC={playlist:'🎵',event:'📅',credits:'🎬',qr:'▦',song:'♪',name:'👤',text:'¶',deck:'🖼',aviso:'📢',timer:'⏱',placar:'🏆',bible:'📖'};
 const TYPE_NM={playlist:'Playlist de louvor',event:'Contagem de evento',credits:'Créditos rolando',qr:'QR Code',song:'Música',name:'Nome / tarja',text:'Texto',deck:'Imagem / PDF',aviso:'Faixa de avisos',timer:'Timer',placar:'Placar',bible:'Bíblia',sep:'Seção'};
 function V(){if(ui.tab!=='roteiro')return ui.tab;const it=curItem();return it?TYPE_TAB[it.type]:'roteiro'}
@@ -891,7 +902,7 @@ function renderCenter(){
       <input type="text" id="muTitle" value="${escH(s.showTitle||s.title)}" placeholder="Nome que aparece" style="flex:0 1 200px;padding:6px 9px" title="Como o nome da música aparece no canto">
       <input type="text" id="muArtist" value="${escH(s.showArtist!=null&&s.showArtist!==''?s.showArtist:(s.artist||''))}" placeholder="Artista / ministério" style="flex:0 1 180px;padding:6px 9px" title="Artista que aparece embaixo do nome">
       <label class="chk" style="margin:0;flex:0 0 auto"><input type="checkbox" id="muAuto" ${mc.auto?'checked':''}> mostrar sozinho ao começar</label>
-      <span class="sub" style="flex:0 0 auto">por</span><select id="muDur" style="width:auto;flex:0 0 auto;padding:5px 8px">${[[0,'fica'],[8,'8 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']].map(([v,l])=>`<option value="${v}"${+mc.dur===v?' selected':''}>${l}</option>`).join('')}</select>
+      <span class="sub" style="flex:0 0 auto">por</span><input type="number" id="muDur" min="0" max="600" step="1" value="${+mc.dur||0}" style="width:64px;flex:0 0 auto;padding:5px 8px" title="Segundos (0 = fica até tirar)"><span class="sub" style="flex:0 0 auto">s <span style="opacity:.7">(0 = fica)</span></span>
       <div class="seg" id="muPos" style="flex:0 0 auto">${[['se','↖'],['sd','↗'],['ie','↙'],['id','↘']].map(([k,l])=>`<button data-v="${k}" class="${mc.pos===k?'on':''}">${l}</button>`).join('')}</div>
       <div class="seg" id="muSize" style="flex:0 0 auto">${[[.8,'P'],[1,'M'],[1.3,'G']].map(([k,l])=>`<button data-v="${k}" class="${+mc.size===k?'on':''}">${l}</button>`).join('')}</div>
       <button class="b-sm" data-openpos="mu" style="flex:0 0 auto">✥ Mover na tela</button>
@@ -905,6 +916,7 @@ function renderCenter(){
   }
   if(T==='biblia')return renderBible();
   if(T==='midia')return renderDeck();
+  if(T==='logos')return renderLogos();
   if(T==='timer')return renderTimer();
   if(T==='placar')return renderScore();
   if(T==='nomes'){
@@ -912,7 +924,9 @@ function renderCenter(){
     H.innerHTML=`<h2>Nome / cargo</h2><span class="sub">Quem está pregando, ministrando, dando aviso</span>`;
     B.innerHTML=`<div class="card" style="max-width:680px">
       <label class="f" style="margin-top:0">Nome</label><input type="text" id="fName" value="${escH(n?.name||'')}" placeholder="Ex.: Pr. João Silva">
-      <label class="f">Cargo / descrição <span style="text-transform:none;font-weight:500">(deixe vazio para tarja de 1 linha, ex.: TEMA)</span></label><input type="text" id="fSub" value="${escH(n?.sub||'')}" placeholder="Ex.: Pastor Presidente">
+      <label class="f">Linhas da tarja</label><div class="seg" id="fLines"><button data-v="2" class="${n?.lines===1?'':'on'}">2 linhas (nome + cargo)</button><button data-v="1" class="${n?.lines===1?'on':''}">1 linha só</button></div>
+      <div id="fSubBox" style="${n?.lines===1?'display:none':''}"><label class="f">Cargo / descrição</label><input type="text" id="fSub" value="${escH(n?.sub||'')}" placeholder="Ex.: Pastor Presidente"></div>
+      <div class="hint" style="margin:6px 0 0">A tarja cresce e diminui sozinha conforme o tamanho do texto — e a prévia mostra enquanto você digita. Depois clique em <b>Salvar na lista</b> para usar de novo.</div>
       <div class="grid2"><div><label class="f">Modelo desta tarja</label><select id="fPreset">${[['','Padrão da programação'],['nibcredito','Crédito NIB (nome branco + cargo azul)'],['niblinha','Tarja 1 linha NIB (TEMA, PONTO)'],['classico','Clássico'],['moderno','Moderno'],['faixa','Faixa'],['minimal','Minimal'],['duplo','Duas caixas'],['tag','Etiqueta'],...DB.models.map(m=>['custom:'+m.id,'★ '+m.name])].map(([v,l])=>`<option value="${v}"${(n?.preset||'')===v?' selected':''}>${escH(l)}</option>`).join('')}</select></div>
       <div><label class="f">Tempo desta tarja</label><select id="fDur">${[['','Padrão (abaixo)'],['0','Fica até eu tirar'],['5','5 s'],['7','7 s'],['10','10 s'],['15','15 s'],['30','30 s'],['60','1 min']].map(([v,l])=>`<option value="${v}"${String(n?.dur??'')===v?' selected':''}>${l}</option>`).join('')}</select></div></div>
       <label class="f">Padrão: a tarja sai sozinha depois de</label>
@@ -974,7 +988,7 @@ function qrCard(){const q=DB.qrc;return`<div class="card" style="max-width:820px
 function formActs(n){return`<div class="acts"><button class="b-prev big" id="aPrev">Prévia</button><button class="b-live big" id="aLive">▶ NO AR</button></div>
   <div class="acts"><button id="aSave">${n?'Salvar alterações':'Salvar na lista'}</button><button data-rot="1">+ Roteiro</button>${n?'<button id="aSaveNew">Salvar como novo</button><button class="b-ghost" id="aDel" style="color:var(--live)">Excluir</button>':''}</div>`}
 function formData(){
-  if(V()==='nomes')return{name:$('#fName').value.trim(),sub:$('#fSub').value.trim(),preset:$('#fPreset').value,dur:$('#fDur').value};
+  if(V()==='nomes'){const one=$('#fLines .on')?.dataset.v==='1';return{name:$('#fName').value.trim(),sub:one?'':$('#fSub').value.trim(),lines:one?1:2,preset:$('#fPreset').value,dur:$('#fDur').value}}
   if(V()==='textos')return{text:$('#fText').value.trim(),ref:$('#fRef').value.trim()};
   if(V()==='avisos')return{text:$('#fText').value.trim().replace(/\s*\n\s*/g,'   •   '),label:$('#fLab').value.trim(),speed:+$('#fSpd').value};
 }
@@ -1008,6 +1022,7 @@ let livePrevT;
 function livePreview(){const k=V();if(!['nomes','textos','avisos'].includes(k))return;clearTimeout(livePrevT);livePrevT=setTimeout(()=>{const d=formData();if(!d)return;const L=layerOf();
   if(k==='nomes'?!d.name&&!d.sub:!d.text)return;PREV={[L]:L==='lt'?ltData(d):d};drawMonitors()},90)}
 $('#secBody').addEventListener('input',e=>{if(e.target.closest('input,textarea'))livePreview()});
+$('#secBody').addEventListener('click',e=>{const b=e.target.closest('#fLines button');if(!b)return;$$('#fLines button').forEach(x=>x.classList.toggle('on',x===b));$('#fSubBox').style.display=b.dataset.v==='1'?'none':'';livePreview()});
 $('#secBody').addEventListener('change',e=>{if(e.target.closest('select,input[type=range]'))livePreview()});
 $('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(V())){e.preventDefault();$('#aLive')&&$('#aLive').click()}});
 $('#secBody').addEventListener('click',e=>{if(V()!=='musicas')return;const b=e.target.closest('button');if(!b)return;const c=DB.cfg.mu;const s=curSong();
@@ -1025,7 +1040,7 @@ $('#secBody').addEventListener('change',e=>{if(V()!=='musicas'||!e.target.closes
 $('#secBody').addEventListener('click',e=>{if(V()!=='musicas')return;const sw=e.target.closest('#lyrQuick [data-sw]');if(!sw)return;setStyle(sw.dataset.sw,sw.dataset.c);renderCenter();lyrPrevShow()});
 function lyrPrevShow(){if(PREV.ly)return drawMonitors();const s=curSong();const sl=s?parseSong(s).filter(x=>!x.blank):[];PREV={ly:{text:sl[0]?sl[0].text:'Assim fica a letra\nna transmissão',ref:''}};drawMonitors()}
 $('#secBody').addEventListener('change',e=>{if(V()!=='musicas')return;const c=DB.cfg.mu;
-  if(e.target.id==='muAuto'){c.auto=e.target.checked;save()}if(e.target.id==='muDur'){c.dur=+e.target.value;save()}
+  if(e.target.id==='muAuto'){c.auto=e.target.checked;save()}if(e.target.id==='muDur'){c.dur=Math.max(0,+e.target.value||0);save()}
   if(e.target.id==='muArt'){c.artist=e.target.checked;save();const s=curSong();if(LIVE.mu.on)goLive('mu',{...LIVE.mu,artist:c.artist});else if(s){PREV={mu:muData(s)};drawMonitors()}}});
 $('#secHead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||V()!=='musicas')return;const s=curSong();
   if(b.dataset.v!==undefined&&s){DB.cfg.lines[s.id]=+b.dataset.v;save();if(cur.kind==='song'&&cur.id===s.id){cur.idx=Math.min(cur.idx,parseSong(s).length-1);setNext()}renderCenter();renderList();drawMonitors()}
@@ -1285,7 +1300,7 @@ function renderDeck(){
     <span class="sub">Ajuste</span><div class="seg" id="dkFit"><button data-v="contain" class="${d.fit!=='cover'?'on':''}">Inteira</button><button data-v="cover" class="${d.fit==='cover'?'on':''}">Preencher tela</button></div>
     <span class="sub">Fundo</span><div class="seg" id="dkBg"><button data-v="preto" class="${d.bg!=='transparente'?'on':''}">Preto</button><button data-v="transparente" class="${d.bg==='transparente'?'on':''}">Transparente</button></div>
     <span class="sub">Transparência</span><input type="range" id="dkOp" min="10" max="100" step="5" value="${Math.round((d.opacity??1)*100)}" style="width:110px" title="Opacidade da imagem"><span class="sub" id="dkOpV">${Math.round((d.opacity??1)*100)}%</span>
-    <button data-rot="1">+ Roteiro</button><button id="dkRen">Renomear</button><div style="flex-basis:100%;height:0"></div>
+    <button id="dkCut" title="Tira o fundo branco/liso da imagem selecionada">✂ Tirar fundo</button><button data-rot="1">+ Roteiro</button><button id="dkRen">Renomear</button><div style="flex-basis:100%;height:0"></div>
     <span class="sub">Usar como <b>logo / selo no canto</b>:</span>
     <div class="seg" id="lgPos">${[['se','↖'],['sd','↗'],['ie','↙'],['id','↘']].map(([k,l])=>`<button data-v="${k}" class="${DB.cfg.logo.pos===k?'on':''}" title="canto">${l}</button>`).join('')}</div>
     <div class="seg" id="lgSize">${[[80,'P'],[120,'M'],[180,'G'],[260,'GG']].map(([k,l])=>`<button data-v="${k}" class="${DB.cfg.logo.size===k?'on':''}">${l}</button>`).join('')}</div>
@@ -1302,8 +1317,9 @@ $('#secHead').addEventListener('click',async e=>{if(V()!=='midia')return;const d
   if(b.closest('#dkBg')){d.bg=b.dataset.v;save();renderDeck();if(cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on)goLive('img',{...LIVE.img,bg:d.bg})}
   if(b.closest('#lgPos')){DB.cfg.logo.pos=b.dataset.v;save();if(LIVE.lg.on)goLive('lg',{...LIVE.lg,pos:DB.cfg.logo.pos});renderDeck();return}
   if(b.closest('#lgSize')){DB.cfg.logo.size=+b.dataset.v;save();if(LIVE.lg.on)goLive('lg',{...LIVE.lg,size:DB.cfg.logo.size});renderDeck();return}
-  if(b.id==='lgGo'){const m=d.slides[cur.kind==='deck'&&cur.id===d.id?cur.idx:0];await loadMedia(m);await pushMedia(m);goLive('lg',{id:m,pos:DB.cfg.logo.pos,size:DB.cfg.logo.size,name:d.name});renderDeck();return}
+  if(b.id==='lgGo'){const m=d.slides[cur.kind==='deck'&&cur.id===d.id?cur.idx:0];await loadMedia(m);await pushMedia(m);goLive('lg',{id:m,pos:DB.cfg.logo.pos,size:DB.cfg.logo.size,opacity:DB.cfg.logo.opacity??1,anim:DB.cfg.logo.anim,name:d.name});renderDeck();return}
   if(b.id==='lgOff'){off('lg');renderDeck();return}
+  if(b.id==='dkCut'){const i=cur.kind==='deck'&&cur.id===d.id?cur.idx:0;const m=d.slides[i];const nid=await cutBg(m);if(nid){d.slides[i]=nid;d.bg='transparente';save();renderDeck();if(cur.kind==='deck'&&cur.id===d.id&&LIVE.img.on)showItem('deck',d.id,i)}return}
   if(b.id==='dkRen'){const n=prompt('Nome:',d.name);if(n){d.name=n.trim();save();renderList();renderDeck()}}
   if(b.id==='dkDel'){if(!confirm('Excluir "'+d.name+'"?'))return;DB.decks=DB.decks.filter(x=>x!==d);d.slides.forEach(m=>{idbDel('media',m);delete MEDIA[m]});ui.deckId=DB.decks[0]?.id||null;save();renderList();renderDeck()}
 });
@@ -1329,20 +1345,20 @@ $('#secBody').addEventListener('click',async e=>{const b=e.target.closest('butto
   if(id==='qrOff'){off('qr')}
   if(b.dataset.rotqr)addToRot('qr',null,(DB.qrc.l1+' '+DB.qrc.l2).trim()||'QR Code');
 });
-$('#secBody').addEventListener('input',e=>{if(V()!=='timer')return;const k=e.target.dataset.ev;if(!k)return;const ev=curEvent();let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
-  if(k==='hours')v=v==='1';if(k==='size')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on&&LIVE.cd.name===ev.name)evLive();if(k==='name'){const o=$('#evSel option:checked');if(o)o.textContent=v}});
-$('#secBody').addEventListener('change',e=>{if(V()!=='timer')return;
-  if(e.target.id==='evSel'){evSel=e.target.value;renderTimer();evPrev()}
-  if(e.target.dataset.ev&&e.target.tagName==='SELECT'){const ev=curEvent();let v=e.target.value;const k=e.target.dataset.ev;if(k==='hours')v=v==='1';if(k==='size')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on)evLive()}
-  if(e.target.id==='evLogoFile'){const f=e.target.files[0];if(!f)return;imageFileToData(f).then(async d=>{const id='m'+uid();MEDIA[id]=d;await idbPut('media',id,d);curEvent().logo=id;save();renderTimer();evPrev()})}});
-$('#secBody').addEventListener('click',async e=>{if(V()!=='timer')return;const b=e.target.closest('button');if(!b)return;const id=b.id;
-  if(id==='evNew'){const ev={id:'e'+uid(),name:'Novo evento',date:new Date(Date.now()+7*864e5).toISOString().slice(0,10),time:'19:00',logo:null,above:'FALTAM',endText:'É HOJE!',todayText:'É HOJE!',hours:true,pos:'se',size:1,lado:false,color:'#ffffff'};DB.events.push(ev);evSel=ev.id;save();renderTimer();evPrev()}
+$('#secBody').addEventListener('input',e=>{if(V()!=='logos')return;const k=e.target.dataset.ev;if(!k)return;const ev=curEvent();let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(k==='hours')v=v==='1';if(k==='size'||k==='opacity')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on&&LIVE.cd.name===ev.name)evLive();if(k==='name'){const o=$('#evSel option:checked');if(o)o.textContent=v}});
+$('#secBody').addEventListener('change',e=>{if(V()!=='logos')return;
+  if(e.target.id==='evSel'){evSel=e.target.value;renderLogos();evPrev()}
+  if(e.target.dataset.ev&&e.target.tagName==='SELECT'){const ev=curEvent();let v=e.target.value;const k=e.target.dataset.ev;if(k==='hours')v=v==='1';if(k==='size'||k==='opacity')v=+v;ev[k]=v;save();evPrev();if(LIVE.cd.on)evLive()}
+  if(e.target.id==='evLogoFile'){const f=e.target.files[0];if(!f)return;imageFileToData(f).then(async d=>{const id='m'+uid();MEDIA[id]=d;await idbPut('media',id,d);curEvent().logo=id;save();renderLogos();evPrev()})}});
+$('#secBody').addEventListener('click',async e=>{if(V()!=='logos')return;const b=e.target.closest('button');if(!b)return;const id=b.id;
+  if(id==='evNew'){const ev={id:'e'+uid(),v2:true,opacity:1,anim:'fade',count:true,name:'Novo evento',date:new Date(Date.now()+7*864e5).toISOString().slice(0,10),time:'19:00',logo:null,above:'FALTAM',endText:'É HOJE!',todayText:'É HOJE!',hours:true,pos:'se',size:1,lado:false,color:'#ffffff'};DB.events.push(ev);evSel=ev.id;save();renderLogos();evPrev()}
   if(id==='evPrev')evPrev();
-  if(id==='evGo'){await evLive();renderTimer()}
-  if(id==='evOff'){off('cd');renderTimer()}
+  if(id==='evGo'){await evLive();renderLogos()}
+  if(id==='evOff'){off('cd');renderLogos()}
   if(id==='evLogo')$('#evLogoFile').click();
-  if(id==='evLogoX'){curEvent().logo=null;save();renderTimer();evPrev()}
-  if(id==='evDel'){const ev=curEvent();if(!confirm('Excluir “'+ev.name+'”?'))return;DB.events=DB.events.filter(x=>x!==ev);evSel=null;save();renderTimer()}
+  if(id==='evLogoX'){curEvent().logo=null;save();renderLogos();evPrev()}
+  if(id==='evDel'){const ev=curEvent();if(!confirm('Excluir “'+ev.name+'”?'))return;DB.events=DB.events.filter(x=>x!==ev);evSel=null;save();renderLogos()}
   if(b.dataset.rotev){const ev=curEvent();addToRot('event',ev.id,ev.name)}});
 /* ================= TIMER ================= */
 function startTimerData(t){
@@ -1353,25 +1369,87 @@ function startTimerData(t){
   return o}
 let evSel=null;
 function curEvent(){return DB.events.find(x=>x.id===evSel)||DB.events[0]}
-function evData(ev){if(!ev)return null;const at=new Date((ev.date||'2026-12-25')+'T'+(ev.time||'00:00')).getTime();return{name:ev.name,at,logo:ev.logo,above:ev.above,endText:ev.endText,todayText:ev.todayText,hours:ev.hours,pos:ev.pos,size:ev.size,lado:ev.lado,color:ev.color}}
-function eventCard(){const ev=curEvent();if(!ev)return'';const opt=(a,v)=>a.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
-  return`<div class="card" style="max-width:760px;margin-top:14px"><div class="row"><h3 style="flex:1">Contagem para evento (“Faltam X dias”)</h3>
-    <select id="evSel" style="flex:0 0 200px">${DB.events.map(e=>`<option value="${e.id}"${e.id===ev.id?' selected':''}>${escH(e.name)}</option>`).join('')}</select><button id="evNew" style="flex:0 0 auto">+ Novo</button></div>
-  <div class="hint" style="margin-top:2px">Coloque a data e a hora: a conta é automática todo dia. No próprio dia mostra as horas que faltam (ou “É HOJE!”).</div>
-  <div class="grid3"><div><label class="f">Nome do evento</label><input type="text" data-ev="name" value="${escH(ev.name)}"></div>
-    <div><label class="f">Data</label><input type="date" data-ev="date" value="${ev.date}" style="background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px;width:100%;color:inherit"></div>
-    <div><label class="f">Hora</label><input type="time" data-ev="time" value="${ev.time}"></div>
+function evData(ev){if(!ev)return null;const at=new Date((ev.date||'2026-12-25')+'T'+(ev.time||'00:00')).getTime();return{name:ev.name,at,logo:isAsset(ev.logo)?null:ev.logo,src:isAsset(ev.logo)?ev.logo:undefined,opacity:ev.opacity??1,anim:ev.anim||'fade',count:ev.count!==false,above:ev.above,endText:ev.endText,todayText:ev.todayText,hours:ev.hours,pos:ev.pos,size:ev.size,lado:ev.lado,color:ev.color}}
+const ANIM_OPT=[['fade','Aparecer suave'],['slide','Descer de cima'],['lado','Deslizar do lado'],['zoom','Zoom'],['nenhuma','Sem animação']];
+const optH=(a,v)=>a.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${l}</option>`).join('');
+const thumbH=src=>`<div class="lgthumb">${src?`<img src="${src}" alt="">`:'<span class="sub">sem imagem</span>'}</div>`;
+function eventCard(){const ev=curEvent();if(!ev)return'';const cnt=ev.count!==false;
+  return`<div class="card lgcard"><div class="row"><h3 style="flex:1">🎄 Logo do evento + contagem</h3>
+    <select id="evSel" style="flex:0 0 170px">${DB.events.map(e=>`<option value="${e.id}"${e.id===ev.id?' selected':''}>${escH(e.name)}</option>`).join('')}</select><button id="evNew" style="flex:0 0 auto" title="Outro evento">+ Novo</button></div>
+  <div class="row" style="align-items:center;gap:12px;margin:8px 0">${thumbH(srcOf(ev.logo))}<div style="display:flex;flex-direction:column;gap:6px;flex:1">
+    <button id="evLogo">${ev.logo?'Trocar imagem':'Escolher imagem'}</button>
+    <div class="row" style="gap:6px">${ev.logo?'<button id="evBg" class="b-sm" title="Para imagem com fundo branco/colorido">✂ Tirar fundo</button><button id="evLogoX" class="b-sm b-ghost" style="color:var(--live)">Tirar imagem</button>':''}${/sonho/i.test(ev.name)&&ev.logo!=='assets/sonho-de-natal.png'?'<button id="evStd" class="b-sm">Logo oficial Sonho de Natal</button>':''}</div></div></div>
+  <label class="chk big1"><input type="checkbox" data-ev="count" ${cnt?'checked':''}> Mostrar contagem regressiva (“FALTAM X DIAS”)</label>
+  <div class="grid3" style="${cnt?'':'opacity:.45'}"><div><label class="f">Data do evento</label><input type="date" data-ev="date" value="${ev.date}" style="background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px;width:100%;color:inherit"></div>
+    <div><label class="f">Horário</label><input type="time" data-ev="time" value="${ev.time}"></div>
     <div><label class="f">Texto em cima</label><input type="text" data-ev="above" value="${escH(ev.above)}"></div>
-    <div><label class="f">No dia, mostrar</label><select data-ev="hours">${opt([['1','Horas que faltam'],['0','Texto (ex.: É HOJE!)']],ev.hours?1:0)}</select></div>
+    <div><label class="f">No dia, mostrar</label><select data-ev="hours">${optH([['1','Horas que faltam'],['0','Texto (ex.: É HOJE!)']],ev.hours?1:0)}</select></div>
     <div><label class="f">Quando chegar</label><input type="text" data-ev="endText" value="${escH(ev.endText)}"></div>
-    <div><label class="f">Logo do evento</label><div class="row"><button id="evLogo">${ev.logo?'Trocar logo':'Escolher imagem'}</button>${ev.logo?'<button id="evLogoX" class="b-ghost" style="color:var(--live)">Tirar</button>':''}</div></div>
-    <div><label class="f">Posição</label><select data-ev="pos">${opt([['se','Canto sup. esquerdo'],['sd','Canto sup. direito'],['ie','Canto inf. esquerdo'],['id','Canto inf. direito'],['centro','Centro (grande)']],ev.pos)}</select></div>
-    <div><label class="f">Tamanho</label><select data-ev="size">${opt([[.7,'Pequeno'],[1,'Médio'],[1.4,'Grande'],[1.8,'Muito grande']],ev.size)}</select></div>
-    <div><label class="f">Cor do número</label><input type="color" data-ev="color" value="${ev.color||'#ffffff'}"></div>
+    <div><label class="f">Cor do número</label><input type="color" data-ev="color" value="${ev.color||'#ffffff'}"></div></div>
+  <div class="grid3"><div><label class="f">Nome do evento</label><input type="text" data-ev="name" value="${escH(ev.name)}"></div>
+    <div><label class="f">Canto</label><select data-ev="pos">${optH([['se','↖ Sup. esquerdo'],['sd','↗ Sup. direito'],['ie','↙ Inf. esquerdo'],['id','↘ Inf. direito'],['centro','Centro (grande)']],ev.pos)}</select></div>
+    <div><label class="f">Animação</label><select data-ev="anim">${optH(ANIM_OPT,ev.anim||'fade')}</select></div>
+    <div><label class="f">Tamanho <span id="evSzV">${Math.round((ev.size||1)*100)}%</span></label><input type="range" data-ev="size" min="0.4" max="2.2" step="0.05" value="${ev.size||1}"></div>
+    <div><label class="f">Transparência <span id="evOpV">${Math.round((ev.opacity??1)*100)}%</span></label><input type="range" data-ev="opacity" min="0.1" max="1" step="0.05" value="${ev.opacity??1}"></div>
     <div><label class="chk" style="margin-top:30px"><input type="checkbox" data-ev="lado" ${ev.lado?'checked':''}> Texto ao lado do logo</label></div></div>
-  <div class="acts"><button data-openpos="cd">✥ Mover na tela</button><button class="b-prev big" id="evPrev">Prévia</button><button class="b-live big" id="evGo">▶ Contagem no ar</button>${LIVE.cd.on?'<button id="evOff">Tirar</button>':''}<button data-rotev="1">+ Roteiro</button>${DB.events.length>1?'<button id="evDel" class="b-ghost" style="color:var(--live)">Excluir evento</button>':''}</div>
+  <div class="acts"><button class="b-prev big" id="evPrev">Prévia</button><button class="b-live big" id="evGo">▶ No ar</button>${LIVE.cd.on?'<button id="evOff">Tirar</button>':''}<button data-openpos="cd">✥ Mover na tela</button><button data-rotev="1">+ Roteiro</button>${DB.events.length>1?'<button id="evDel" class="b-ghost" style="color:var(--live)">Excluir evento</button>':''}</div>
   <input type="file" id="evLogoFile" accept="image/*" hidden></div>`}
-function evPrev(){const d=evData(curEvent());if(!d)return;if(d.logo&&!MEDIA[d.logo])loadMedia(d.logo).then(()=>{PREV={cd:{...evData(curEvent()),src:MEDIA[d.logo]}};drawMonitors()});PREV={cd:{...d,src:d.logo?MEDIA[d.logo]:''}};drawMonitors()}
+/* ---- logo da igreja ---- */
+function churchSrcId(){const c=DB.cfg.logo;return c.custom||c.src||'assets/logo-igreja.png'}
+function churchData(){const c=DB.cfg.logo;const id=churchSrcId();return{...(isAsset(id)?{src:id}:{id}),pos:c.pos,size:c.size,opacity:c.opacity??1,anim:c.anim||'fade',name:'Logo da igreja'}}
+async function churchPrev(){const d=churchData();if(d.id){await loadMedia(d.id);d.src=MEDIA[d.id]}PREV={lg:d};drawMonitors()}
+async function churchLive(){const d=churchData();if(d.id){await loadMedia(d.id);await pushMedia(d.id)}goLive('lg',d)}
+function churchCard(){const c=DB.cfg.logo;const L=LIVE.lg.on&&LIVE.lg.name==='Logo da igreja';
+  return`<div class="card lgcard"><h3>⛪ Logo da igreja</h3>
+  <div class="row" style="align-items:center;gap:12px;margin:8px 0">${thumbH(srcOf(churchSrcId()))}<div style="display:flex;flex-direction:column;gap:6px;flex:1">
+    <button id="chLogo">Trocar imagem</button><div class="row" style="gap:6px"><button id="chBg" class="b-sm" title="Para imagem com fundo branco/colorido">✂ Tirar fundo</button>${c.custom?'<button id="chStd" class="b-sm">Voltar para a oficial</button>':''}</div></div></div>
+  <div class="grid2"><div><label class="f">Canto</label><div class="seg" id="chPos">${[['se','↖'],['sd','↗'],['ie','↙'],['id','↘']].map(([k,l])=>`<button data-v="${k}" class="${c.pos===k?'on':''}">${l}</button>`).join('')}</div></div>
+    <div><label class="f">Animação</label><select data-ch="anim">${optH(ANIM_OPT,c.anim||'fade')}</select></div>
+    <div><label class="f">Tamanho <span id="chSzV">${c.size}px</span></label><input type="range" data-ch="size" min="30" max="320" step="2" value="${c.size}"></div>
+    <div><label class="f">Transparência <span id="chOpV">${Math.round((c.opacity??1)*100)}%</span></label><input type="range" data-ch="opacity" min="0.1" max="1" step="0.05" value="${c.opacity??1}"></div></div>
+  <div class="acts"><button class="b-prev big" id="chPrev">Prévia</button><button class="b-live big" id="chGo">▶ No ar</button>${L?'<button id="chOff">Tirar</button>':''}<button data-openpos="lg">✥ Mover na tela</button></div>
+  <input type="file" id="chLogoFile" accept="image/*" hidden></div>`}
+function renderLogos(){const both=LIVE.lg.on&&LIVE.cd.on;
+  $('#secHead').innerHTML=`<h2>Logos</h2><span class="sub">Logo da igreja e logo do evento com contagem regressiva</span><div class="sp" style="flex:1"></div>
+    <button class="b-live" id="bothGo">▶ Os dois no ar</button>${LIVE.lg.on||LIVE.cd.on?'<button id="bothOff">Tirar os dois</button>':''}`;
+  $('#secBody').innerHTML=`<div class="lggrid">${churchCard()}${eventCard()}</div>
+  <div class="hint" style="margin-top:12px">Dica: use PNG sem fundo. Se a imagem tiver fundo branco ou de uma cor só, clique em <b>✂ Tirar fundo</b>. Quando o logo da igreja está no ar, o nome da música desvia dele sozinho.</div>`;
+  setTimeout(()=>{if(V()==='logos'&&!PREV.lg&&!PREV.cd){const d=churchData();const e=evData(curEvent());PREV={lg:{...d,src:d.src||srcOf(d.id)},cd:e?{...e,src:e.src||srcOf(e.logo)}:OFF};drawMonitors()}},0)}
+function bothPrev(){const d=churchData();const e=evData(curEvent());PREV={lg:{...d,src:d.src||srcOf(d.id)},cd:e?{...e,src:e.src||srcOf(e.logo)}:OFF};drawMonitors()}
+$('#secHead').addEventListener('click',async e=>{if(V()!=='logos')return;const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bothGo'){await churchLive();await evLive();renderLogos()}
+  if(b.id==='bothOff'){off('lg');off('cd');renderLogos()}});
+function chUpd(){save();if(LIVE.lg.on&&LIVE.lg.name==='Logo da igreja')churchLive();else churchPrev()}
+$('#secBody').addEventListener('input',e=>{if(V()!=='logos')return;const k=e.target.dataset.ch;if(!k)return;const c=DB.cfg.logo;
+  c[k]=e.target.type==='range'?+e.target.value:e.target.value;if(k==='size')$('#chSzV').textContent=c.size+'px';if(k==='opacity')$('#chOpV').textContent=Math.round(c.opacity*100)+'%';chUpd()});
+$('#secBody').addEventListener('input',e=>{if(V()!=='logos')return;const k=e.target.dataset.ev;if(k==='size')$('#evSzV').textContent=Math.round(e.target.value*100)+'%';if(k==='opacity')$('#evOpV').textContent=Math.round(e.target.value*100)+'%'});
+$('#secBody').addEventListener('change',async e=>{if(V()!=='logos')return;
+  if(e.target.dataset.ch==='anim'){DB.cfg.logo.anim=e.target.value;chUpd()}
+  if(e.target.dataset.ev==='count'||e.target.dataset.ev==='lado'){renderLogos()}
+  if(e.target.id==='chLogoFile'){const f=e.target.files[0];if(!f)return;const d=await imageFileToData(f);const id='m'+uid();MEDIA[id]=d;await idbPut('media',id,d);DB.cfg.logo.custom=id;save();renderLogos();chUpd()}});
+$('#secBody').addEventListener('click',async e=>{if(V()!=='logos')return;const b=e.target.closest('button');if(!b)return;const id=b.id;const c=DB.cfg.logo;
+  if(b.closest('#chPos')){c.pos=b.dataset.v;renderLogos();chUpd()}
+  if(id==='chLogo')$('#chLogoFile').click();
+  if(id==='chStd'){c.custom=null;save();renderLogos();chUpd()}
+  if(id==='chPrev')churchPrev();
+  if(id==='chGo'){await churchLive();renderLogos()}
+  if(id==='chOff'){off('lg');renderLogos()}
+  if(id==='chBg'){const nid=await cutBg(churchSrcId());if(nid){c.custom=nid;save();renderLogos();chUpd()}}
+  if(id==='evBg'){const ev=curEvent();const nid=await cutBg(ev.logo);if(nid){ev.logo=nid;save();renderLogos();evPrev();if(LIVE.cd.on)evLive()}}
+  if(id==='evStd'){curEvent().logo='assets/sonho-de-natal.png';save();renderLogos();evPrev()}});
+/* ---- tirar fundo (fundo liso: branco, preto ou uma cor) ---- */
+async function cutBg(srcId){const src=srcId&&(isAsset(srcId)?srcId:await loadMedia(srcId));if(!src){toast('Escolha uma imagem primeiro');return null}busy('Tirando o fundo…');
+  try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
+    const W=img.naturalWidth,H=img.naturalHeight;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(img,0,0);const D=x.getImageData(0,0,W,H),p=D.data;
+    let tr=0;for(let i=3;i<p.length;i+=4*7)if(p[i]<200)tr++;if(tr>p.length/4/7*0.04){busy();toast('Essa imagem já está sem fundo 👍');return null}
+    const cs=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]].map(([a,b])=>{const k=(b*W+a)*4;return[p[k],p[k+1],p[k+2]]});const bg=[0,1,2].map(c=>Math.round(cs.reduce((s,v)=>s+v[c],0)/4));
+    const T=48,T2=90;const dist=k=>Math.max(Math.abs(p[k]-bg[0]),Math.abs(p[k+1]-bg[1]),Math.abs(p[k+2]-bg[2]));
+    const seen=new Uint8Array(W*H);const st=[];for(let a=0;a<W;a++){st.push(a,(H-1)*W+a)}for(let b=0;b<H;b++){st.push(b*W,b*W+W-1)}
+    while(st.length){const q=st.pop();if(seen[q])continue;const k=q*4;const d=dist(k);if(d>T2)continue;seen[q]=1;
+      p[k+3]=d<=T?0:Math.round(255*(d-T)/(T2-T));if(d>T)continue;const a=q%W,b=(q/W)|0;if(a>0)st.push(q-1);if(a<W-1)st.push(q+1);if(b>0)st.push(q-W);if(b<H-1)st.push(q+W)}
+    x.putImageData(D,0,0);const out=cv.toDataURL('image/png');const nid='m'+uid();MEDIA[nid]=out;await idbPut('media',nid,out);busy();toast('✂ Fundo tirado');return nid}
+  catch(err){busy();toast('Não consegui tirar o fundo dessa imagem');return null}}
+function evPrev(){const d=evData(curEvent());if(!d)return;if(d.logo&&!MEDIA[d.logo])loadMedia(d.logo).then(()=>{PREV={cd:{...evData(curEvent()),src:MEDIA[d.logo]}};drawMonitors()});PREV={cd:{...d,src:d.src||srcOf(d.logo)}};drawMonitors()}
 async function evLive(){const d=evData(curEvent());if(d.logo){await loadMedia(d.logo);await pushMedia(d.logo)}goLive('cd',d)}
 function stoppedTimer(f){const o=startTimerData(f);o.running=false;if(o.mode==='regressivo'){o.remain=o.total||Math.max(0,o.endAt-Date.now())}else if(o.mode==='cronometro'){o.acc=0}return o}
 function timerForm(){const t=DB.timer;return{mode:t.mode,min:+$('#tMin')?.value||t.min,at:$('#tAt')?.value||t.at,label:$('#tLab').value,pos:t.pos,endText:$('#tEnd')?.value??t.endText,secs:$('#tSecs')?.checked}}
@@ -1393,7 +1471,7 @@ function renderTimer(){
     <div class="acts"><button class="b-prev big" id="tPrevB">Prévia</button>${t.mode!=='relogio'?`<button class="big" id="tStill" title="Entra no ar com o tempo cheio, sem começar a contar">⏸ No ar parado</button>`:''}<button class="b-live big" id="tGo">▶ ${t.mode==='relogio'?'Relógio no ar':L.on?'Reiniciar e contar':'No ar contando'}</button></div>
     ${L.on&&L.mode!=='relogio'?`<div class="acts"><button class="big ${L.running?'':'b-acc'}" id="tPause">${L.running?'⏸ Pausar':'▶ Play'}</button><button id="tReset" title="Volta ao tempo inicial, parado">⟲ Voltar ao início</button>${L.mode==='regressivo'?'<button id="tM1">− 1 min</button><button id="tP1">+ 1 min</button>':''}<button id="tOff" class="b-ghost" style="color:var(--live)">Tirar do ar</button></div>`:L.on?`<div class="acts"><button id="tOff" class="b-ghost" style="color:var(--live)">Tirar do ar</button></div>`:''}
     <div class="acts"><button data-rot="1">+ Roteiro</button><span class="hint" style="align-self:center;margin:0">Mexeu nas opções? A prévia mostra na hora.</span></div></div>
-    ${eventCard()}<div>
+    <div class="card" style="max-width:760px;margin-top:14px"><div class="row"><b style="flex:1">📅 Contagem para evento (“Faltam X dias”)</b><button data-tab-go="logos" class="b-acc" style="flex:0 0 auto">Abrir na aba Logos</button></div></div><div>
     <div class="hint">Exemplos: 5 min antes do culto (“O culto começa em”), tempo do pregador no retorno, gincana. O timer roda na saída: se este computador travar, ele continua contando.</div></div>`;
 }
 $('#secBody').addEventListener('click',e=>{if(V()!=='timer')return;const b=e.target.closest('button');if(!b)return;const t=DB.timer;
@@ -1673,7 +1751,7 @@ $('#posResetOne').onclick=()=>{if(posSel)setPos(posSel,null)};
 $('#posResetAll').onclick=()=>{if(!confirm('Voltar todos os elementos para a posição padrão?'))return;setStyle('pos',{});posBar();posDraw()};
 addEventListener('keydown',e=>{if(!$('#posModal').classList.contains('on')||!posSel)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m)return;
   e.preventDefault();e.stopImmediatePropagation();const st=e.shiftKey?10:1;const p=(DB.style.pos||{})[posSel]||{x:0,y:0};setPos(posSel,{x:p.x+m[0]*st,y:p.y+m[1]*st})},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-openpos]');if(b)openPos(b.dataset.openpos||null)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-openpos]');if(b)openPos(b.dataset.openpos||null);const g=e.target.closest('[data-tab-go]');if(g){const t=$('#tabs [data-tab="'+g.dataset.tabGo+'"]');if(t)t.click()}});
 
 /* ---------------- botões fixos ---------------- */
 $$('[data-off]').forEach(b=>b.onclick=()=>off(b.dataset.off));
@@ -1738,6 +1816,7 @@ function dial(){
     if(d.info)showInfo(d.info);
     if(d.t==='media'&&d.id&&d.src){MEDIA[d.id]=d.src;sentMedia.add(d.id)}
     if(d.t==='state')adopt(d.state);
+    if(d.t==='need'&&d.id){sentMedia.delete(d.id);pushMedia(d.id)}
   });
   c.on('close',()=>{if(c!==conn)return;setConn('off','Saída desconectada');$('#outInfo').textContent='tentando de novo…';sched(dial,2000)});
   setTimeout(()=>{if(!opened&&c===conn){try{c.close()}catch(e){}sched(dial,500)}},8000);

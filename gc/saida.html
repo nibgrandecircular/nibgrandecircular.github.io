@@ -199,6 +199,15 @@ body.monitor{background:#1b1e24 repeating-conic-gradient(#23272e 0 25%,#1b1e24 0
 .ly-text{display:inline-block;color:var(--txt);font-size:calc(60px * var(--lys));font-weight:700;line-height:1.24;padding:18px 46px 20px;border-radius:16px;white-space:pre-line}
 .ly-ref{color:var(--acc);font-size:calc(32px * var(--lys));font-weight:800;margin-top:12px;letter-spacing:.03em;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .ly-ref:empty{display:none}
+.ly.bib .ly-ref{color:var(--refc,var(--acc));font-size:calc(32px * var(--lys) * var(--refs,1));font-family:var(--lyfont),sans-serif}
+.ly.bib.ref-acima .ly-in{display:flex;flex-direction:column-reverse;align-items:center}.ly.bib.ref-acima .ly-ref{margin:0 0 10px}
+.ly.bib.ref-oculta .ly-ref{display:none}
+.ly.bib.lay-dir,.ly.bib.lay-esq{width:880px;left:auto;right:70px;bottom:auto;top:50%;transform:translateY(-50%)}
+.ly.bib.lay-esq{right:auto;left:70px}
+.ly.bib.lay-dir .ly-in,.ly.bib.lay-esq .ly-in{background:var(--boxa);padding:40px 44px;border-radius:18px}
+.ly.bib.lay-terco{width:1920px;left:0;transform:none;bottom:var(--tick)}
+.ly.bib.lay-terco .ly-in{background:linear-gradient(90deg,var(--box),var(--boxa));padding:38px 140px 40px;border-top:6px solid var(--refc,var(--acc))}
+.ly.bib.lay-terco .ly-text{padding:0}
 .ly.b-caixa .ly-text{background:var(--boxa)}
 .ly.b-sombra .ly-text{text-shadow:0 0 4px #000,0 0 10px rgba(0,0,0,.9),0 4px 18px rgba(0,0,0,.9)}
 .ly.b-faixa{width:1920px;left:0;transform:none;bottom:var(--tick)}
@@ -464,8 +473,13 @@ function render(st){
   }else{$('#ltLogo').setAttribute('src','')}
   swapLayer(lt,ltOn,(L.name||'')+'|'+(L.sub||''),()=>{$('#ltName').textContent=T(L.name);$('#ltSub').textContent=T(L.sub)});
 
-  const ly=$('#ly');const pos=POSLETRA||y.lyrPos;
-  ly.className='ly b-'+y.lyrBox+' pc-'+pos+' la-'+(y.lyrAnim||'fade')+' al-'+(y.lyrAlign||'center')+(y.lyrUpper?' up':'')+(y.lyrStroke?' stroke':'')+(ly.classList.contains('on')?' on':'')+(ly.classList.contains('swap')?' swap':'');
+  const ly=$('#ly');const Yb=S.ly||{};const BB=(Yb.bib&&y.bib&&y.bib.own!==false)?y.bib:null;
+  const yl=BB?{...y,lyrBox:BB.box||'sombra',lyrPos:BB.pos||'inferior',lyrAlign:BB.align||'center',lyrUpper:!!BB.upper,lyrStroke:!!BB.stroke,lyrAnim:BB.anim||y.lyrAnim}:y;
+  const pos=POSLETRA||yl.lyrPos;
+  ly.className='ly b-'+yl.lyrBox+' pc-'+pos+' la-'+(yl.lyrAnim||'fade')+' al-'+(yl.lyrAlign||'center')+(yl.lyrUpper?' up':'')+(yl.lyrStroke?' stroke':'')+(BB?' bib ref-'+(BB.refPos||'abaixo')+(BB.layout&&BB.layout!=='normal'?' lay-'+BB.layout:''):'')+(ly.classList.contains('on')?' on':'')+(ly.classList.contains('swap')?' swap':'');
+  const ls=ly.style;['--lyfont','--lys','--lycol','--lyw','--lyw2','--lyb','--lylh','--refc','--refs','--refw'].forEach(p=>ls.removeProperty(p));
+  if(BB){if(BB.font)ls.setProperty('--lyfont',"'"+BB.font+"'");ls.setProperty('--lys',((BB.size||100)/100)*ESCALA);ls.setProperty('--lycol',BB.color||'#ffffff');ls.setProperty('--lyw',BB.bold===false?500:800);
+    if(BB.width)ls.setProperty('--lyw2',Math.round(1920*BB.width/100)+'px');ls.setProperty('--lyb',(BB.y??60)+'px');ls.setProperty('--lylh',BB.line||1.24);ls.setProperty('--refc',BB.refColor||y.accent);ls.setProperty('--refs',(BB.refSize||100)/100)}
   const Y=S.ly||{};const lyOn=!!(Y.on&&CAM.includes('letra')&&(Y.text||Y.ref));
   swapLayer(ly,lyOn,(Y.text||'')+'|'+(Y.ref||''),()=>{$('#lyText').textContent=T(Y.text);$('#lyText').style.display=Y.text?'':'none';$('#lyRef').textContent=T(Y.ref)},true);
   requestAnimationFrame(()=>{const box=$('#ly .ly-in');const lyIn=lyOn&&pos==='inferior';

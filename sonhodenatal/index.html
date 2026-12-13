@@ -88,7 +88,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #minbox{margin:0 0 10px}
 .ask{position:absolute;inset:0;background:#031a0bde;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:20px;text-align:center;z-index:3}
 .ask[hidden]{display:none}
-.ask p{margin:0 0 4px;font-size:16px;line-height:1.4}.ask p b{font-size:20px;color:#fff}
+.ask p{margin:0 0 4px;font-size:16px;line-height:1.4}.ask p b{font-size:19px;color:#fff}
 .ask button{width:min(320px,100%);font-size:17px}
 .ask .yes{background:var(--lime);color:#13310f;min-height:58px}.ask .no{background:#ffffff1f}
 .brush{position:absolute;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px #0008;display:none;transform:translate(-50%,-50%)}
@@ -127,7 +127,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:34px}
   <div class="face" id="face"><span>seu rosto aqui</span></div>
   <div class="brush" id="brush"></div>
   <div class="ask" id="ask" hidden>
-    <p><b>Quer colocar você dentro da floresta encantada?</b><br>A gente tira o fundo da sua foto automaticamente.</p>
+    <p><b>Quer remover o fundo da sua foto para colocar você dentro da floresta encantada?</b><br>É automático, e depois você pode retocar.</p>
     <button type="button" class="yes" id="askYes">Sim, remover o fundo</button>
     <button type="button" class="no" id="askNo">Não, manter minha foto</button>
   </div>
@@ -139,7 +139,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:34px}
     <button type="button" data-m="erase" aria-pressed="false">Apagar</button>
     <button type="button" data-m="restore" aria-pressed="false">Devolver</button>
   </div>
-  <p class="leg" id="leg">Toque em <b>Apagar</b> e passe o dedo no que deve sair. O que fica <b style="color:#ff5a5a">vermelho</b> sai da foto. <b>Devolver</b> traz de volta.</p>
+  <p class="leg" id="leg">Toque em <b>Apagar</b> e passe o dedo no que deve sair. O que fica <b style="color:#ff5a5a">vermelho</b> sai da foto. Com <b>Devolver</b>, o que volta fica <b style="color:#3ddc6e">verde</b>. Em <b>Ver resultado</b>, tudo aparece na cor normal.</p>
   <label class="bs">Tamanho do pincel <input type="range" id="bsz" min="15" max="120" value="45"></label>
   <div class="row">
     <button class="ghost" id="undo" type="button" disabled>Desfazer</button>
@@ -354,6 +354,13 @@ function editView(c) {
   r.globalCompositeOperation = 'copy'; r.fillStyle = 'rgba(255,40,40,.62)'; r.fillRect(0, 0, red.width, red.height);
   r.globalCompositeOperation = 'destination-out'; r.drawImage(mask, 0, 0); r.globalCompositeOperation = 'source-over';
   c.drawImage(red, x, y, w, h);
+  if (grn) { const g = grnTint(); c.drawImage(g, x, y, w, h); }
+}
+let grn = null, grnT = null;
+function grnTint() {
+  if (!grnT || grnT.width !== grn.width) { grnT = document.createElement('canvas'); grnT.width = grn.width; grnT.height = grn.height; }
+  const t = grnT.getContext('2d'); t.globalCompositeOperation = 'copy'; t.fillStyle = 'rgba(40,210,90,.55)'; t.fillRect(0, 0, t.canvas.width, t.canvas.height);
+  t.globalCompositeOperation = 'destination-in'; t.drawImage(grn, 0, 0); t.globalCompositeOperation = 'source-over'; return grnT;
 }
 function render(c, m, scale = 1) {
   c.save(); c.setTransform(scale, 0, 0, scale, 0, 0); c.clearRect(0, 0, S, S);
@@ -501,6 +508,7 @@ $('rmv').addEventListener('click', async () => {
     mask = document.createElement('canvas'); mask.width = src.width; mask.height = src.height;
     const mc = mask.getContext('2d'); mc.filter = 'blur(2px)'; mc.drawImage(m, 0, 0, src.width, src.height); mc.filter = 'none';
     cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
+    grn = document.createElement('canvas'); grn.width = src.width; grn.height = src.height;
     rebuildCut(); useCut = true; undoStack.length = 0; $('undo').disabled = true;
     setTools(true); prog.style.display = 'none'; draw(); stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
@@ -518,22 +526,25 @@ function setMode(m) {
 $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 $('orig').addEventListener('click', () => { useCut = false; setTools(false); draw(); });
 const undoStack = [];
-function pushUndo() { const c = document.createElement('canvas'); c.width = mask.width; c.height = mask.height; c.getContext('2d').drawImage(mask, 0, 0); undoStack.push(c); if (undoStack.length > 15) undoStack.shift(); $('undo').disabled = false; }
+function snap(src0) { const c = document.createElement('canvas'); c.width = src0.width; c.height = src0.height; c.getContext('2d').drawImage(src0, 0, 0); return c; }
+function pushUndo() { const c = [snap(mask), snap(grn)]; undoStack.push(c); if (undoStack.length > 15) undoStack.shift(); $('undo').disabled = false; }
 $('undo').addEventListener('click', () => {
   const c = undoStack.pop(); if (!c) return;
-  const mc = mask.getContext('2d'); mc.globalCompositeOperation = 'copy'; mc.drawImage(c, 0, 0); mc.globalCompositeOperation = 'source-over';
+  for (const [dst, sv] of [[mask, c[0]], [grn, c[1]]]) { const mc = dst.getContext('2d'); mc.globalCompositeOperation = 'copy'; mc.drawImage(sv, 0, 0); mc.globalCompositeOperation = 'source-over'; }
   rebuildCut(); draw(); $('undo').disabled = !undoStack.length;
 });
 function paint(p) {
   const k = base * z, w = src.width * k, h = src.height * k;
   const ix = (p.x - (C - w / 2 + ox)) / k, iy = (p.y - (C - h / 2 + oy)) / k, r = +$('bsz').value / k;
   const mc = mask.getContext('2d');
-  mc.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
-  mc.strokeStyle = mc.fillStyle = '#fff'; mc.lineWidth = r * 2; mc.lineCap = 'round';
-  mc.beginPath();
-  if (lastPaint) { mc.moveTo(lastPaint.x, lastPaint.y); mc.lineTo(ix, iy); mc.stroke(); }
-  else { mc.arc(ix, iy, r, 0, 7); mc.fill(); }
-  mc.globalCompositeOperation = 'source-over';
+  for (const g of [mask.getContext('2d'), grn.getContext('2d')]) {
+    g.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
+    g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = r * 2; g.lineCap = 'round';
+    g.beginPath();
+    if (lastPaint) { g.moveTo(lastPaint.x, lastPaint.y); g.lineTo(ix, iy); g.stroke(); }
+    else { g.arc(ix, iy, r, 0, 7); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+  }
   lastPaint = { x: ix, y: iy };
   rebuildCut(); render(ctx, model);
 }
@@ -544,6 +555,7 @@ let fmt = 'perfil';
 const sq = document.createElement('canvas'); sq.width = sq.height = S;
 function compose(c, f) {
   if (f === 'perfil') { render(c, model); return; }
+  if (f === 'feed') { feedPoster(c); return; }
   const [W, H] = FORMATS[f], st = f === 'stories';
   render(sq.getContext('2d'), model);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
@@ -570,6 +582,57 @@ function compose(c, f) {
   stroked(c, 'ENTRADA E ESTACIONAMENTO GRÁTIS', C, y + 3, F(900, st ? 44 : 36), '#fff', 9); y += st ? 92 : 64;
   shadowText(c, 'Av. Autaz Mirim, 7761', C, y, F(700, st ? 38 : 28), '#fff'); y += st ? 100 : 58;
   church(c, y, st ? 84 : 52, st ? 58 : 36);
+  c.restore();
+}
+const pcan = document.createElement('canvas'); pcan.width = pcan.height = S;
+function feedPoster(c) {
+  const W = 1080, H = 1350, GOLD = '#f2c230';
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+  const k = H / 1080; c.drawImage(bg, (W - 1080 * k) / 2, 0, 1080 * k, H);
+  c.fillStyle = 'rgba(3,30,12,.25)'; c.fillRect(0, 0, W, H);
+  // cabeçalho
+  c.font = F(900, 34); const t1 = 'NOVA IGREJA BATISTA GRANDE CIRCULAR', tw = c.measureText(t1).width;
+  shadowText(c, t1, C, 52, F(900, 34), '#fff'); shadowText(c, 'APRESENTA:', C, 90, F(900, 30), '#fff');
+  c.strokeStyle = GOLD; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 50); c.lineTo(C - tw / 2 - 24, 50); c.moveTo(C + tw / 2 + 24, 50); c.lineTo(W, 50); c.stroke();
+  // logo
+  drawLogo(c, 590, 112);
+  // foto da pessoa (sem a moldura do perfil)
+  const pc = pcan.getContext('2d'); pc.clearRect(0, 0, S, S); photo(pc, 2);
+  const D = 440, cx = 272, cy = 772;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 36; c.beginPath(); c.arc(cx, cy, D / 2, 0, 7); c.fillStyle = '#000'; c.fill(); c.restore();
+  c.save(); c.beginPath(); c.arc(cx, cy, D / 2, 0, 7); c.clip(); c.drawImage(pcan, 140, 20, 800, 800, cx - D / 2, cy - D / 2, D, D); c.restore();
+  c.lineWidth = 12; c.strokeStyle = LIME; c.beginPath(); c.arc(cx, cy, D / 2, 0, 7); c.stroke();
+  // datas
+  const rx = 780;
+  c.save(); c.font = R9(150); c.textBaseline = 'middle'; c.textAlign = 'left';
+  const dp = [['18', LIME, 900], [' a ', '#fff', 500], ['27', LIME, 900]];
+  let dw = 0; for (const [t, , w] of dp) { c.font = R9(150, w); dw += c.measureText(t).width; }
+  let dx = rx - dw / 2;
+  for (const [t, col, w] of dp) { c.font = R9(150, w); c.fillStyle = 'rgba(0,0,0,.75)'; c.fillText(t, dx + 7, 667); c.fillStyle = col; c.fillText(t, dx, 660); dx += c.measureText(t).width; }
+  c.restore();
+  shadowText(c, 'DEZEMBRO', rx, 772, R9(84), '#fff');
+  shadowText(c, '(EXCETO DIA 24)', rx, 834, F(900, 34), '#fff');
+  // frase do modelo
+  if (model === 1) { plank(c, rx, 922, 420, 80, -0.02); stroked(c, 'TE ESPERO LÁ!', rx, 925, R9(50), '#fff', 9); }
+  if (model === 2) {
+    const two = !!ministry; plank(c, rx, 926, 440, two ? 100 : 80, -0.02);
+    stroked(c, 'EU FAÇO PARTE', rx, two ? 910 : 929, R9(two ? 42 : 48), '#fff', 8);
+    if (two) { let sz = 30; c.font = F(900, sz); while (c.measureText(ministry).width > 390 && sz > 18) c.font = F(900, --sz); stroked(c, ministry, rx, 950, F(900, sz), LIME, 6); }
+  }
+  // horários
+  shadowText(c, 'HORÁRIOS:', 200, 1028, F(900, 30), LIME);
+  shadowText(c, 'SÁB/DOM', 200, 1074, F(900, 54), '#fff'); shadowText(c, '17 e 20h', 200, 1138, F(900, 66), LIME);
+  shadowText(c, 'SEG/SEX', 540, 1074, F(900, 54), '#fff'); shadowText(c, '20h', 540, 1138, F(900, 66), LIME);
+  shadowText(c, 'ENTRADA E', 880, 1040, F(900, 28), LIME); shadowText(c, 'ESTACIONAMENTO', 880, 1072, F(900, 28), LIME);
+  shadowText(c, 'GRÁTIS', 880, 1128, F(900, 62), '#fff');
+  // rodapé azul
+  const g = c.createLinearGradient(0, 1200, W, 1350); g.addColorStop(0, '#0a2a7a'); g.addColorStop(1, '#1a45c0');
+  c.fillStyle = g; c.beginPath(); c.moveTo(0, 1212); c.lineTo(W, 1196); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  c.fillStyle = GOLD; c.fillRect(0, 1206, W, 0); 
+  shadowText(c, 'INFORMAÇÕES:', 360, 1242, F(900, 26), '#fff');
+  shadowText(c, '(92) 99372-2772', 360, 1282, F(900, 40), '#fff');
+  shadowText(c, 'Av. Autaz Mirim, 7761 · @nibgrandecircular', 360, 1322, F(700, 25), '#fff');
+  const nh = 104, nw = nh / NA; c.drawImage(nova, 870 - nw / 2, 1278 - nh / 2, nw, nh);
   c.restore();
 }
 const fcv = $('fcv');

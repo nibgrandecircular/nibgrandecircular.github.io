@@ -324,6 +324,7 @@ DB.score=DB.score||{a:{name:'Time A',score:0,color:'#e5383b'},b:{name:'Time B',s
 DB.timer=DB.timer||{mode:'regressivo',min:5,at:'19:00',label:'O culto começa em',pos:'dir',endText:'00:00',secs:false};
 DB.bibles=DB.bibles||[];
 if(DB.cfg.verseWords==null)DB.cfg.verseWords=0;
+if(DB.cfg.ltAuto==null)DB.cfg.ltAuto=0;
 const urlSala=new URLSearchParams(location.search).get('sala');
 if(urlSala){DB.cfg.sala=cleanSala(urlSala);history.replaceState(null,'',location.pathname)}
 function cleanSala(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,40)}
@@ -365,7 +366,7 @@ function drawMonitors(){post($('#monLive'),LIVE);post($('#monPrev'),prevState())
 $('#monLive').addEventListener('load',drawMonitors);$('#monPrev').addEventListener('load',drawMonitors);
 function drawLayers(){
   const set=(k,txt)=>{const e=$('#lyr-'+k);const on=!!LIVE[k].on;e.classList.toggle('on',on);e.querySelector('.lt').textContent=on?txt:'—'};
-  set('lt',[LIVE.lt.name,LIVE.lt.sub].filter(Boolean).join(' · '));
+  set('lt',(ltEnd&&LIVE.lt.on?'⏱ '+Math.max(0,Math.ceil((ltEnd-Date.now())/1000))+'s · ':'')+[LIVE.lt.name,LIVE.lt.sub].filter(Boolean).join(' · '));
   set('ly',(LIVE.ly.text||LIVE.ly.ref||'').replace(/\n/g,' / '));
   set('img',LIVE.img.name||'imagem');
   set('tm',LIVE.tm.label||({regressivo:'Regressivo',ate:'Regressivo',cronometro:'Cronômetro',relogio:'Relógio'})[LIVE.tm.mode]||'');
@@ -376,8 +377,18 @@ function drawLayers(){
 /* ---------------- enviar ---------------- */
 let sentMedia=new Set();
 async function pushMedia(id){if(!id||!conn||!conn.open||sentMedia.has(id))return;const src=await loadMedia(id);if(!src)return;try{conn.send({t:'media',id,src});sentMedia.add(id)}catch(e){}}
+let ltTimer=null,ltEnd=0,ltTick=null;
+function armLtAuto(){
+  clearTimeout(ltTimer);ltEnd=0;
+  const sec=+DB.cfg.ltAuto||0;if(!LIVE.lt.on||!sec)return;
+  const key=LIVE.lt.name+'|'+LIVE.lt.sub;ltEnd=Date.now()+sec*1000;
+  ltTimer=setTimeout(()=>{ltEnd=0;if(LIVE.lt.on&&LIVE.lt.name+'|'+LIVE.lt.sub===key)off('lt')},sec*1000);
+  clearInterval(ltTick);ltTick=setInterval(()=>{if(!ltEnd){clearInterval(ltTick);drawLayers();return}drawLayers()},500);
+}
 function send(patch){
+  const ltWas=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';
   for(const k in patch)LIVE[k]=k==='style'?{...LIVE.style,...patch.style}:{...patch[k]};
+  if(patch.lt){const now=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';if(!now){clearTimeout(ltTimer);ltEnd=0}else if(now!==ltWas||patch.lt._re)armLtAuto()}
   drawMonitors();
   if(conn&&conn.open){const p={...patch};if(p.img&&p.img.src){p.img={...p.img};delete p.img.src}try{conn.send({t:'set',patch:p})}catch(e){}}
 }
@@ -531,7 +542,9 @@ function renderCenter(){
     B.innerHTML=`<div class="card" style="max-width:680px">
       <label class="f" style="margin-top:0">Nome</label><input type="text" id="fName" value="${escH(n?.name||'')}" placeholder="Ex.: Pr. João Silva">
       <label class="f">Cargo / descrição</label><input type="text" id="fSub" value="${escH(n?.sub||'')}" placeholder="Ex.: Pastor Presidente">
-      ${formActs(n)}<div class="hint">Na lista à esquerda: um clique põe na prévia, dois cliques mandam direto ao ar.</div></div>`;
+      <label class="f">A tarja sai sozinha depois de</label>
+      <div class="seg" id="ltAuto">${[[0,'Não sai (eu tiro)'],[5,'5 s'],[8,'8 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']].map(([v,l])=>`<button data-v="${v}" class="${(+DB.cfg.ltAuto||0)===v?'on':''}">${l}</button>`).join('')}</div>
+      ${formActs(n)}<div class="hint">Na lista à esquerda: um clique põe na prévia, dois cliques mandam direto ao ar. O tempo de saída vale para todas as tarjas (também para “Título no ar”).</div></div>`;
     return;
   }
   if(T==='textos'){
@@ -579,12 +592,14 @@ $('#secBody').addEventListener('click',e=>{
     if(id==='aDel'){const c=coll();const i=c.findIndex(x=>x.id===ui[selKey()]);if(i>=0)c.splice(i,1);ui[selKey()]=null;save();renderList();renderCenter();toast('Excluído');return}
     if(ui.tab==='nomes'?!d.name&&!d.sub:!d.text){toast('Preencha o texto primeiro');return}
     if(id==='aPrev'){PREV={[L]:d};drawMonitors()}
-    if(id==='aLive'){if(L==='ly')cur={kind:null,id:null,idx:-1};PREV={[L]:d};goLive(L,d);renderList()}
+    if(id==='aLive'){if(L==='ly')cur={kind:null,id:null,idx:-1};PREV={[L]:d};goLive(L,L==='lt'?{...d,_re:1}:d);renderList()}
     if(id==='aSave'||id==='aSaveNew'){const c=coll();const c0=id==='aSave'?c.find(x=>x.id===ui[selKey()]):null;
       if(c0)Object.assign(c0,d);else{const n={id:uid(),...d};c.unshift(n);ui[selKey()]=n.id}
       save();renderList();renderCenter();toast('Salvo')}
   }
 });
+$('#secBody').addEventListener('click',e=>{const b=e.target.closest('#ltAuto button');if(!b)return;DB.cfg.ltAuto=+b.dataset.v;save();$$('#ltAuto button').forEach(x=>x.classList.toggle('on',x===b));
+  if(LIVE.lt.on){if(DB.cfg.ltAuto)armLtAuto();else{clearTimeout(ltTimer);ltEnd=0;drawLayers()}}toast(DB.cfg.ltAuto?'Tarja sai sozinha em '+DB.cfg.ltAuto+' s':'Tarja fica até você tirar')});
 $('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(ui.tab)){e.preventDefault();$('#aLive')&&$('#aLive').click()}});
 $('#secHead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ui.tab!=='musicas')return;const s=curSong();
   if(b.dataset.v!==undefined&&s){DB.cfg.lines[s.id]=+b.dataset.v;save();if(cur.kind==='song'&&cur.id===s.id){cur.idx=Math.min(cur.idx,parseSong(s).length-1);setNext()}renderCenter();renderList();drawMonitors()}

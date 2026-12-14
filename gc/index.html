@@ -354,7 +354,7 @@ body.lay-a.mode-culto .tabs [data-tab=estilo],body.lay-a.mode-culto .right .mon:
 /* ===== Layout B ===== */
 body.lay-b main{grid-template-columns:330px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 body.lay-b aside{grid-row:1/3;display:grid;grid-template-columns:78px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:#13121c}
-body.lay-b aside .tabs{grid-row:1/4;grid-column:1;display:flex;flex-direction:column;gap:4px;padding:10px 7px;border-bottom:0;border-right:1px solid var(--ln);background:var(--p1);overflow-y:auto}
+body.lay-b aside .tabs{grid-row:1/5;grid-column:1;display:flex;flex-direction:column;gap:4px;padding:10px 7px;border-bottom:0;border-right:1px solid var(--ln);background:var(--p1);overflow-y:auto}
 body.lay-b aside .tabs button{padding:9px 2px;border-radius:12px}
 body.lay-b aside .tabs button.on{background:var(--acc);color:#fff}
 body.lay-b aside .side-tools{grid-column:2}
@@ -383,6 +383,38 @@ body.lay-b section{grid-column:2;grid-row:2}
 .bibside{flex:0 0 260px;display:flex;flex-direction:column;gap:10px}.bibside .vpl{margin:0;flex:none;position:static}
 .camsel{margin:12px 0 4px}.camsel summary{cursor:pointer;color:var(--mu);font-weight:600;font-size:13px}.camgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;padding:6px 2px}
 .tag.live.wait{background:#b7791f!important}.tag.live.late{background:#7a1f22!important;outline:2px solid var(--live)}
+
+/* ===== etapa 2: casca ===== */
+@media(max-width:1500px){main{grid-template-columns:250px minmax(0,1fr) 430px}}
+.sec-head>div:first-child{min-width:240px!important}
+#tabbar{display:none}
+body.lay-a #app{grid-template-rows:56px 46px 1fr 58px}
+body.lay-a #tabbar{display:flex;align-items:center;padding:0 10px;background:var(--p1);border-bottom:1px solid var(--ln);overflow-x:auto;min-width:0}
+body.lay-a #tabbar .tabs{display:flex;gap:2px;padding:0;border:0;grid-template-columns:none}
+body.lay-a #tabbar .tabs button{flex-direction:row;gap:7px;padding:7px 12px;font-size:13px;white-space:nowrap;color:var(--mu)}
+body.lay-a #tabbar .tabs button svg{width:16px;height:16px}
+body.lay-a #tabbar .tabs button.on{background:#272347;color:#fff}
+body.lay-a.mode-culto #tabbar [data-tab=estilo]{display:none}
+body.lay-a .right{display:flex;flex-direction:column}
+body.lay-a .right .mon:nth-child(2){order:-1}
+body.lay-a .right .mon:nth-child(1){padding-top:4px}
+#takeBtn{background:var(--live);border-color:var(--live)}
+.slide.hasg .n{padding-left:9px}
+.slide.hasg .n::before{content:'';position:absolute;left:0;top:2px;width:3px;height:11px;border-radius:2px;background:var(--gc)}
+.slide .lab{color:var(--gc,var(--acc))}
+.slide .lab .gk{font-size:9px;padding:0 4px;margin-left:3px;color:var(--mu)}
+.songbar{margin:-4px 0 10px;gap:8px;align-items:center}
+.optbox{margin:0 0 12px;background:var(--p1);border-radius:10px;padding:8px 12px}
+.optbox summary{cursor:pointer;color:var(--mu);font-weight:600;font-size:13px;padding:2px 0}
+.optbox[open] summary{margin-bottom:10px}
+.rpfix{padding:8px 10px 10px;border-top:1px solid var(--ln)}
+.rpfix button{width:100%;position:relative;background:var(--p2)}
+#rpOnDot{position:absolute;right:12px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:transparent}
+#rpOnDot.on{background:var(--live);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
+body.lay-a aside .rpfix{border-top-color:#2a2547}
+body.lay-b aside{grid-template-rows:auto minmax(0,1fr) auto auto}
+body.lay-b aside .rpfix{grid-column:2}
+@media(max-width:1400px){body.lay-a #tabbar .tabs button{padding:7px 9px;font-size:12.5px}}
 /* ===== visual mais calmo ===== */
 .krow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.krow span:first-child{flex:1}.kbtn{min-width:150px;font-family:ui-monospace,monospace;background:var(--bg);border:1px solid var(--ln)}.kbtn.cap{border-color:var(--acc);color:var(--acc)}
 .icw{display:inline-flex;vertical-align:-3px;margin-right:6px;flex:none}.icw.end{margin-right:0}.icw svg{display:block}
@@ -426,6 +458,7 @@ label.f{letter-spacing:.04em;font-weight:600}
   <button id="linkBtn" class="b-acc">🔗 Link OBS/vMix</button>
   <button id="clearAll" class="b-live" title="Tira tudo do ar (F1)">LIMPAR TUDO</button>
 </header>
+<nav id="tabbar"></nav>
 
 <main>
   <aside>
@@ -445,6 +478,7 @@ label.f{letter-spacing:.04em;font-weight:600}
     <div class="side-tools" id="sideTools"><input type="text" id="search" placeholder="Buscar…"></div>
     <div class="list" id="list"></div>
     <div class="side-foot" id="sideFoot"></div>
+    <div class="rpfix"><button id="rpQuick" title="Mensagem que só o palco vê (saída Retorno)">💬 Recado ao palco<span id="rpOnDot"></span></button></div>
   </aside>
 
   <section>
@@ -511,6 +545,15 @@ label.f{letter-spacing:.04em;font-weight:600}
 <div id="drop">Solte para adicionar (imagem, PDF ou música)</div>
 <div id="busy"></div>
 
+<div class="modal" id="rpModal"><div class="dlg" style="width:min(520px,100%)">
+  <div class="dlg-h"><h3>Recado ao palco</h3><button class="b-ghost" data-close>✕</button></div>
+  <div class="dlg-b">
+    <div class="hint" style="margin-top:0">Aparece só na saída <b>Retorno (palco)</b>. A transmissão e o telão não mostram.</div>
+    <input type="text" id="rpText2" placeholder="Ex.: mais uma vez o refrão" style="margin-top:10px">
+    <div class="qmchips"></div>
+  </div>
+  <div class="dlg-f"><button class="b-ghost" id="rpOff2" style="margin-right:auto">Tirar recado</button><button data-close>Fechar</button><button class="b-live" id="rpGo2">Mostrar no palco</button></div>
+</div></div>
 <div class="modal" id="keyModal"><div class="dlg" style="width:min(560px,100%)">
   <div class="dlg-h"><h3>Atalhos do teclado</h3><button class="b-ghost" data-close>✕</button></div>
   <div class="dlg-b">
@@ -765,6 +808,7 @@ function parseSong(song,nOverride){
   }
   return out;
 }
+const GCOL={V:'#8b7cff',C:'#4d8dff',P:'#22c3c3',B:'#f59e0b',T:'#ec4899',F:'#a3e635',I:'#94a3b8'};
 function grpKey(lab){const s=norm(lab);if(!s)return'';
   if(/^pre/.test(s))return'P';if(/^(refr|coro|chorus)/.test(s))return'C';if(/^(verso|verse)/.test(s))return'V';if(/^(ponte|bridge)/.test(s))return'B';
   if(/^tag/.test(s))return'T';if(/^final|^encerr/.test(s))return'F';if(/^intro/.test(s))return'I';return''}
@@ -816,7 +860,7 @@ function schTick(){const now=Date.now();const due=DB.sched.filter(t=>t.at<=now);
   $('#schBox').innerHTML=soon.map(t=>`<div class="schpop${t.at-now<=10000?' urg':''}"><span class="big">${fmtS(t.at-now)}</span><span class="tx">${SCH_TXT(t)}<span>agendado</span></span><button class="b-sm" data-schnow="${t.id}">Agora</button><button class="b-sm b-ghost" data-schx="${t.id}">✕</button></div>`).join('');
   $$('[data-cd]').forEach(el=>{const t=DB.sched.find(y=>y.id===el.dataset.cd);if(t)el.textContent=fmtS(t.at-now)})}
 setInterval(schTick,500);
-function drawLayers(){drawAir();try{drawTir()}catch(e){}try{drawMix()}catch(e){}
+function drawLayers(){drawAir();try{drawTir();drawRpDot()}catch(e){}try{drawMix()}catch(e){}
   const set=(k,txt)=>{const e=$('#lyr-'+k);const on=!!LIVE[k].on;e.classList.toggle('on',on);e.querySelector('.lt').textContent=on?txt:'—'};
   set('lt',(ltEnd&&LIVE.lt.on?'⏱ '+Math.max(0,Math.ceil((ltEnd-Date.now())/1000))+'s · ':'')+[LIVE.lt.name,LIVE.lt.sub].filter(Boolean).join(' · '));
   set('ly',(LIVE.ly.text||LIVE.ly.ref||'').replace(/\n/g,' / '));
@@ -1245,8 +1289,9 @@ function renderCenter(){setTimeout(drawAir,0);
       <button id="plToggle" class="${plist().includes(s.id)?'b-acc':''}" title="Playlist de louvor desta programação">${plist().includes(s.id)?'✓ Na playlist':'+ Playlist'}</button><button data-rot="1" title="Adicionar ao roteiro da programação">+ Roteiro</button><button id="editSong">Editar</button>`;
     const pv=PREV._next&&PREV._next.kind==='song'&&PREV._next.id===s.id?PREV._next.idx:-1;
     const mc=DB.cfg.mu;
-    B.innerHTML=`<div class="row" style="margin:-4px 0 12px;gap:8px;flex-wrap:wrap;align-items:center">
-      <button id="muShow" class="${LIVE.mu.on&&LIVE.mu.title===muData(s).title?'b-live':''}" style="flex:0 0 auto">♪ Nome da música no canto</button>
+    const optOpen=ui.songOpts??!document.body.classList.contains('mode-culto');
+    B.innerHTML=`<div class="row songbar"><button id="muShow" class="${LIVE.mu.on&&LIVE.mu.title===muData(s).title?'b-live':''}" style="flex:0 0 auto">♪ Nome da música no canto</button><button id="interBtn" class="b-acc" style="flex:0 0 auto" title="Tira a letra e a seta continua de onde parou (tecla .)">⏸ Interlúdio <kbd>.</kbd></button><span class="sp" style="flex:1"></span><button id="lyrLook" class="${ui.lyrLook?'b-acc':''}" style="flex:0 0 auto">🎨 Aparência da letra</button></div>
+      <details class="optbox" id="songOpts"${optOpen?' open':''}><summary>⚙ Opções do nome da música</summary><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
       <input type="text" id="muTitle" value="${escH(s.showTitle||s.title)}" placeholder="Nome que aparece" style="flex:0 1 200px;padding:6px 9px" title="Como o nome da música aparece no canto">
       <input type="text" id="muArtist" value="${escH(s.showArtist!=null&&s.showArtist!==''?s.showArtist:(s.artist||''))}" placeholder="Artista / ministério" style="flex:0 1 180px;padding:6px 9px" title="Artista que aparece embaixo do nome">
       <label class="chk" style="margin:0;flex:0 0 auto" title="Primeiro quadro “Início”: só nome + artista, a seta entra na letra"><input type="checkbox" id="muStart" ${mc.start!==false?'checked':''}> começar pelo Início</label>
@@ -1259,9 +1304,9 @@ function renderCenter(){setTimeout(drawAir,0);
       <select id="muAnim" style="flex:0 0 auto;width:auto;padding:5px 8px" title="Animação do nome da música">${[['lado','Desliza do lado'],['cima','Desce de cima'],['baixo','Sobe de baixo'],['zoom','Zoom'],['fade','Aparecer suave'],['none','Sem animação']].map(([v,l])=>`<option value="${v}"${(mc.anim||'lado')===v?' selected':''}>${l}</option>`).join('')}</select>
       <select id="muFont" style="flex:0 0 auto;width:auto;padding:5px 8px" title="Fonte do nome da música">${[['','Montserrat'],...FONTS.filter(f=>f!=='Montserrat').map(f=>[f,f])].map(([v,l])=>`<option value="${v}"${(mc.font||'')===v?' selected':''}>${l}</option>`).join('')}</select>
       <input type="color" id="muColor" value="${mc.color||'#ffffff'}" title="Cor do nome da música">
-      <span class="sp" style="flex:1"></span><button id="lyrLook" class="${ui.lyrLook?'b-acc':''}" style="flex:0 0 auto">🎨 Aparência da letra</button><button id="interBtn" class="b-acc" style="flex:0 0 auto" title="Tira a letra e a seta continua de onde parou (tecla .)">⏸ Interlúdio <kbd>.</kbd></button></div>
+      </div></details>
       ${ui.lyrLook?lyrQuick():''}
-      <div class="slides">${(DB.cfg.mu.start!==false)?'':'<!--'}<div class="slide blank startCard${cur.kind==='song'&&cur.id===s.id&&cur.idx===-1?' live':''}" id="startCard" title="Mostra só o nome da música e o artista lá em cima. A seta → entra na letra."><span class="n">▶</span>🎵 <b>Início</b><br><span style="font-weight:500;font-size:12px">nome da música + artista no alto</span></div>${(DB.cfg.mu.start!==false)?'':'-->'}${sl.map((x,i)=>x.blank?`<div class="slide blank${isLive&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}" style="border-style:dashed"><span class="n">${i+1}</span>⏸ ${escH(x.lab)} (sem letra)</div>`:`<div class="slide${isLive&&cur.idx===i&&!cur.inter?' live':''}${pv===i?' prev':''}" data-i="${i}"><span class="n">${i+1}</span>${x.lab?`<span class="lab">${escH(x.lab)}</span>`:''}${escH(x.text)}</div>`).join('')}
+      <div class="slides">${(DB.cfg.mu.start!==false)?'':'<!--'}<div class="slide blank startCard${cur.kind==='song'&&cur.id===s.id&&cur.idx===-1?' live':''}" id="startCard" title="Mostra só o nome da música e o artista lá em cima. A seta → entra na letra."><span class="n">▶</span>🎵 <b>Início</b><br><span style="font-weight:500;font-size:12px">nome da música + artista no alto</span></div>${(DB.cfg.mu.start!==false)?'':'-->'}${sl.map((x,i)=>x.blank?`<div class="slide blank${isLive&&cur.idx===i?' live':''}${pv===i?' prev':''}" data-i="${i}" style="border-style:dashed"><span class="n">${i+1}</span>⏸ ${escH(x.lab)} (sem letra)</div>`:`<div class="slide${x.lab?' hasg':''}${isLive&&cur.idx===i&&!cur.inter?' live':''}${pv===i?' prev':''}" data-i="${i}" style="--gc:${GCOL[grpKey(x.lab)]||'#8b7cff'}"><span class="n">${i+1}</span>${x.lab?`<span class="lab">${escH(x.lab)}${grpKey(x.lab)?` <kbd class="gk">${grpKey(x.lab)}</kbd>`:''}</span>`:''}${escH(x.text)}</div>`).join('')}
       <div class="slide blank" id="interCard" style="border-style:dashed">⏸ Interlúdio<br><span style="font-weight:500;font-size:12px">tira a letra e continua daqui</span></div>
       <div class="slide blank" data-blank="ly">⬛ Tirar letra do ar</div></div>`;
     return;
@@ -2479,8 +2524,9 @@ const ICP={
  books:'<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15-3.5 1z"/>',
  ok:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7"/>',
  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/>',
- ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'};
-const EMO={'🎵':'music','♪':'music','🎨':'palette','💾':'save','👤':'user','📋':'clip','📖':'book','🖼':'image','🎬':'film','🎄':'cal','📅':'cal','⛪':'church','❓':'help','🔗':'link','🔴':'rec','🟢':'rec','💧':'pipette','🔤':'type','⚽':'score','👁':'eye','🧽':'eraser','🖌':'brush','🪄':'wand','⭐':'star','★':'star','⏳':'timer','📢':'mega','🔊':'vol','🎧':'phones','⏰':'clock','⏱':'timer','✥':'move','✂':'cut','✎':'pencil','✏':'pencil','⚙':'gear','🗑':'trash','▦':'grid','⌨':'keyb','📂':'folder','📁':'folder','⬛':'stop','🏆':'trophy','🏷':'tag','🔇':'mute','📚':'books','👍':'ok','🎤':'mic','🚫':'ban'};
+ ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+ msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'};
+const EMO={'🎵':'music','♪':'music','🎨':'palette','💾':'save','👤':'user','📋':'clip','📖':'book','🖼':'image','🎬':'film','🎄':'cal','📅':'cal','⛪':'church','❓':'help','🔗':'link','🔴':'rec','🟢':'rec','💧':'pipette','🔤':'type','⚽':'score','👁':'eye','🧽':'eraser','🖌':'brush','🪄':'wand','⭐':'star','★':'star','⏳':'timer','📢':'mega','🔊':'vol','🎧':'phones','⏰':'clock','⏱':'timer','✥':'move','✂':'cut','✎':'pencil','✏':'pencil','⚙':'gear','🗑':'trash','▦':'grid','⌨':'keyb','📂':'folder','📁':'folder','⬛':'stop','🏆':'trophy','🏷':'tag','🔇':'mute','📚':'books','👍':'ok','🎤':'mic','🚫':'ban','💬':'msg'};
 const EMO_RE=new RegExp('('+Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?\\s?','gu');
 const icSvg=n=>`<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 function iconize(root){if(!root||root.nodeType!==1&&root.nodeType!==9)return;
@@ -2551,6 +2597,7 @@ function applyLayout(){let L='a',M='culto';try{L=localStorage.getItem(LAYK)||'a'
   document.body.classList.toggle('mode-culto',L==='a'&&M==='culto');
   $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===M));
   $$('.layopt').forEach(b=>b.classList.toggle('on',b.dataset.lay===L));
+  const tb=$('#tabs');if(L==='a'){if(tb.parentNode!==$('#tabbar'))$('#tabbar').appendChild(tb)}else if(tb.parentNode!==$('aside'))$('aside').insertBefore(tb,$('aside').firstChild);
   if(L==='a'&&M==='culto'&&V()==='estilo')$('[data-tab=roteiro]').click()}
 $('#layBtn').onclick=()=>{applyLayout();$('#layModal').classList.add('on')};
 $$('.layopt').forEach(b=>b.onclick=()=>{try{localStorage.setItem(LAYK,b.dataset.lay)}catch(e){}applyLayout();$('#layModal').classList.remove('on');toast(b.dataset.lay==='a'?'Layout A':'Layout B')});
@@ -2568,6 +2615,18 @@ document.addEventListener('change',e=>{if(e.target.id==='tOnEnd'){DB.timer.onEnd
 let tmDone='';setInterval(()=>{const M=LIVE.tm;if(!M||!M.on||M.mode!=='regressivo'||!M.running||!M.endAt||!M.onEnd||M.onEnd==='fica')return;if(Date.now()<M.endAt)return;const key=String(M.endAt);if(tmDone===key)return;tmDone=key;
   if(M.onEnd==='tira')setTimeout(()=>{if(LIVE.tm.on&&String(LIVE.tm.endAt)===key){off('tm');toast('Timer saiu do ar')}},5000);
   else if(M.onEnd==='proximo'){off('tm');nextItem(1);toast('Timer zerou: próximo item do roteiro')}},500);
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='songOpts')ui.songOpts=e.target.open},true);
+
+/* ---------------- recado ao palco (atalho fixo) ---------------- */
+const RPQ=['Mais uma vez o refrão','Pode encerrar','2 minutos','5 minutos','Volta do começo','Aguardem'];
+$('#rpModal .qmchips').innerHTML=RPQ.map(t=>`<button class="b-sm" data-rpq2="${escH(t)}">${escH(t)}</button>`).join('');
+function rpSend(t){t=(t||'').trim();if(!t){toast('Escreva o recado');return}DB.rpText=t;save();goLive('rp',{text:t});refresh();drawRpDot();$('#rpModal').classList.remove('on');toast('Recado no palco')}
+function drawRpDot(){const d=$('#rpOnDot');if(d)d.className=LIVE.rp&&LIVE.rp.on?'on':''}
+$('#rpQuick').onclick=()=>{$('#rpText2').value=DB.rpText||'';$('#rpModal').classList.add('on');setTimeout(()=>$('#rpText2').select(),30)};
+$('#rpGo2').onclick=()=>rpSend($('#rpText2').value);
+$('#rpOff2').onclick=()=>{off('rp');drawRpDot();$('#rpModal').classList.remove('on')};
+$('#rpText2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rpSend(e.target.value)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rpq2]');if(b)rpSend(b.dataset.rpq2)});
 /* ---------------- atalhos configuráveis ---------------- */
 const KACT=[['next','Próximo slide','ArrowRight'],['prev','Slide anterior','ArrowLeft'],['take','Mandar a prévia ao ar','Enter'],['offText','Tirar a letra / imagem atual','Escape'],['interlude','Interlúdio (tira a letra e continua)','.'],
  ['tirLy','Tirar letra','F2'],['tirLt','Tirar tarja','F3'],['tirImg','Tirar mídia','F4'],['tirLg','Tirar logo','F5'],['tirTk','Tirar avisos','F6'],['onlyLogo','Só o logo','F12'],['clearAll','Limpar tudo','F1']];

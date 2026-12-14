@@ -699,6 +699,7 @@ function vidMsg(d, c) {
     } catch (e) {
     }
     odbPut(d.id, blob);
+    try { window.__vidReady && window.__vidReady(d.id); } catch (e) {}
     try {
       c && c.send({ t: "vhave", id: d.id });
     } catch (e) {
@@ -1427,6 +1428,12 @@ if (MON) {
     } catch (e) {
     }
     delete c._vs[id];
+  };
+  window.__vidReady = (id) => {
+    if (!peer || peer.id !== HUB) return;
+    conns.forEach((c) => {
+      if (c.role === "saida" && c.open) hubStream(c, id);
+    });
   };
   window.__warn = (m) => {
     m.modo = MODO || "tx";

@@ -852,7 +852,7 @@ async function layerGo(k){if(k==='lg')await churchLive();else if(k==='cd')await 
   else if(k==='sc')goLive('sc',scoreData());else if(k==='tm')goLive('tm',startTimerData(DB.timer));else if(k==='tk'){const a=DB.avisos.find(x=>x.id===ui.avisoId)||DB.avisos[0];if(a)goLive('tk',avisoData(a))}
   refresh();if(['logos','timer','placar','musicas','avisos'].includes(V()))renderCenter()}
 function chipH(k){const on=!!LIVE[k].on;const go=canGo(k);return`<span class="lchip${on?' on':''}"><span class="d"></span>${LNM[k]} ${on?'· NO AR':'· fora'}${on?`<button data-loff="${k}">Tirar</button>`:go?`<button data-lgo="${k}">▶ Pôr</button>`:''}</span>`}
-function drawAir(){const on=Object.keys(LNM).filter(k=>LIVE[k].on);
+function drawAir(){for(const k in LNM)if(!LIVE[k])LIVE[k]=OFF;const on=Object.keys(LNM).filter(k=>LIVE[k].on);
   $('#airStrip').innerHTML=on.length?`<span class="lbl">NO AR:</span>`+on.map(k=>`<span class="lchip on"><span class="d"></span>${LNM[k]}${(DB.sched||[]).some(t=>t.layer===k)?' ⏰':''}<button class="sch" data-sch="${k}" title="Agendar a saída">⏰</button><button data-loff="${k}">✕</button></span>`).join(''):'<span class="none">Nada no ar agora</span>';
   const L=TAB_LAYERS[V()];const t=$('#tabLive');t.classList.toggle('on',!!L);if(L)t.innerHTML='<span class="t">Nesta aba</span>'+L.map(chipH).join('')}
 document.addEventListener('click',async e=>{const off1=e.target.closest('[data-loff]');if(off1){const k=off1.dataset.loff;if(k==='mu'){clearTimeout(muTimer);muEnd=0}off(k);refresh();if(['logos','timer','placar','musicas','midia','avisos'].includes(V()))renderCenter();return}
@@ -2808,7 +2808,7 @@ function showInfo(i){const ms=Array.isArray(i.modos)&&i.modos.length?i.modos:nul
   setConn('ok',ms?'Saídas: '+Object.keys(cnt).map(n=>cnt[n]>1?n+' ×'+cnt[n]:n).join(' · '):(i.saidas>1?`${i.saidas} saídas conectadas`:'Saída conectada'));$('#outInfo').textContent=i.ops>1?`${i.ops} operadores nesta sala`:''}
 function adopt(st){
   const mine=DB.style.ts||0,theirs=(st.style&&st.style.ts)||0;
-  const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF};
+  const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF,rp:OFF,bk:OFF};
   const L=['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'];
   if(firstState&&!noPush&&!L.some(k=>st[k]&&st[k].on)&&L.some(k=>LIVE[k].on)){ /* saída vazia e este painel já tinha algo no ar: envia */
     const p={};L.forEach(k=>{if(LIVE[k].on)p[k]=LIVE[k]});if(mine>theirs)p.style=DB.style;

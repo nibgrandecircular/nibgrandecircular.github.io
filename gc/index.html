@@ -382,6 +382,7 @@ body.lay-b section{grid-column:2;grid-row:2}
 .qmprev{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bg);font-weight:600}
 .bibside{flex:0 0 260px;display:flex;flex-direction:column;gap:10px}.bibside .vpl{margin:0;flex:none;position:static}
 .camsel{margin:12px 0 4px}.camsel summary{cursor:pointer;color:var(--mu);font-weight:600;font-size:13px}.camgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;padding:6px 2px}
+.tag.live.wait{background:#b7791f!important}.tag.live.late{background:#7a1f22!important;outline:2px solid var(--live)}
 /* ===== visual mais calmo ===== */
 .krow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.krow span:first-child{flex:1}.kbtn{min-width:150px;font-family:ui-monospace,monospace;background:var(--bg);border:1px solid var(--ln)}.kbtn.cap{border-color:var(--acc);color:var(--acc)}
 .icw{display:inline-flex;vertical-align:-3px;margin-right:6px;flex:none}.icw.end{margin-right:0}.icw svg{display:block}
@@ -873,7 +874,13 @@ function armLtAuto(){
   ltTimer=setTimeout(()=>{ltEnd=0;if(LIVE.lt.on&&LIVE.lt.name+'|'+LIVE.lt.sub===key)off('lt')},sec*1000);
   clearInterval(ltTick);ltTick=setInterval(()=>{if(!ltEnd){clearInterval(ltTick);drawLayers();return}drawLayers()},250);
 }
+function outOk(){return !!(conn&&conn.open)}
+let echoWait=0,warnNoOut=0;
 function send(patch){
+  if(!outOk()){const turnsOn=Object.keys(patch).some(k=>k!=='style'&&patch[k]&&patch[k].on);
+    if(turnsOn){if(Date.now()-warnNoOut>2500){warnNoOut=Date.now();toast('Sem saída conectada: nada foi para o ar. Confira o link no OBS/vMix.',3500)}
+      const q={};for(const k in patch)if(k==='style'||!(patch[k]&&patch[k].on))q[k]=patch[k];if(!Object.keys(q).length)return;patch=q}}
+  else if(Object.keys(patch).some(k=>k!=='style'))echoWait=echoWait||Date.now();
   const ltWas=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';
   for(const k in patch)LIVE[k]=k==='style'?{...LIVE.style,...patch.style}:{...patch[k]};
   if(patch.lt){const now=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';if(!now){clearTimeout(ltTimer);ltEnd=0}else if(now!==ltWas||patch.lt._re)armLtAuto()}
@@ -881,18 +888,20 @@ function send(patch){
   if(conn&&conn.open){const p={...patch};for(const k of ['img','lg'])if(p[k]&&p[k].src&&!isAsset(p[k].src)){p[k]={...p[k]};delete p[k].src}try{conn.send({t:'set',patch:p})}catch(e){}}
 }
 let lgAutoT=null;
-function goLive(layer,data){if(layer==='lg'){clearTimeout(lgAutoT);if(+data.dur>0){const key=(data.src||data.id||'')+'|'+data.name;lgAutoT=setTimeout(()=>{if(LIVE.lg.on&&(LIVE.lg.src||LIVE.lg.id||'')+'|'+LIVE.lg.name===key){off('lg');toast('Logo saiu sozinho')}},data.dur*1000)}}if(layer==='lt'&&data.cm&&data.cm.logo){pushMedia(data.cm.logo).then(()=>send({[layer]:{...data,on:true}}));return}send({[layer]:{...data,on:true}})}
+function goLive(layer,data){if(layer==='lg'){clearTimeout(lgAutoT);if(+data.dur>0){const key=(data.src||data.id||'')+'|'+data.name;lgAutoT=setTimeout(()=>{if(LIVE.lg.on&&(LIVE.lg.src||LIVE.lg.id||'')+'|'+LIVE.lg.name===key){off('lg');toast('Logo saiu sozinho')}},data.dur*1000)}}if(layer==='lt'&&data.cm&&data.cm.logo){const g0=GEN;pushMedia(data.cm.logo).then(()=>{if(g0===GEN)send({[layer]:{...data,on:true}})});return}send({[layer]:{...data,on:true}})}
 function off(layer){
   if(layer==='ly'&&cur.kind!=='deck')cur={kind:null,id:null,idx:-1};
   if(layer==='img'&&cur.kind==='deck')cur={kind:null,id:null,idx:-1};
   send({[layer]:{...LIVE[layer],on:false}});
   refresh();
 }
-async function take(){
+async function take(){const g0=GEN;
+  if(!outOk()){toast('Sem saída conectada: nada foi para o ar. Confira o link no OBS/vMix.',3500);return}
   const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])if(PREV[k])p[k]={...PREV[k],on:true};
   if(!Object.keys(p).length){toast('A prévia está vazia');return}
   if(PREV._next){cur={...PREV._next};setNext()}
   if(p.img)await pushMedia(p.img.id);
+  if(g0!==GEN)return;
   if(p.tm)p.tm=startTimerData(p.tm);
   send(p);refresh();
 }
@@ -1396,7 +1405,7 @@ $('#secBody').addEventListener('input',e=>{if(e.target.id==='fSize')$('#fSizeV')
 $('#secBody').addEventListener('change',e=>{if(V()==='avisos'&&e.target.tagName==='SELECT')livePreview()});
 $('#secBody').addEventListener('click',e=>{const b=e.target.closest('#fLines button');if(!b)return;$$('#fLines button').forEach(x=>x.classList.toggle('on',x===b));$('#fSubBox').style.display=b.dataset.v==='1'?'none':'';livePreview()});
 $('#secBody').addEventListener('change',e=>{if(e.target.closest('select,input[type=range]'))livePreview()});
-$('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(V())){e.preventDefault();$('#aLive')&&$('#aLive').click()}});
+$('#secBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&['nomes','textos','avisos'].includes(V())&&e.target.closest('.card')&&e.target.closest('.card').querySelector('#aPrev')){e.preventDefault();$('#aPrev').click();toast('Na prévia: Enter fora do campo (ou ▶ NO AR) manda ao ar')}});
 $('#secBody').addEventListener('click',e=>{if(V()!=='musicas')return;const b=e.target.closest('button');if(!b)return;const c=DB.cfg.mu;const s=curSong();
   if(b.id==='muShow'){if(LIVE.mu.on&&s&&LIVE.mu.title===s.title)off('mu');else showMusic(s);renderCenter()}
   if(b.id==='interBtn')interlude();
@@ -1961,7 +1970,7 @@ function eventCard(){const ev=curEvent();if(!ev)return'';const cnt=ev.count!==fa
 function churchSrcId(){const c=DB.cfg.logo;return c.custom||c.src||'assets/logo-igreja.png'}
 function churchData(){const c=DB.cfg.logo;const id=churchSrcId();return{...(isAsset(id)?{src:id}:{id}),pos:c.pos,size:c.size,opacity:c.opacity??1,anim:c.anim||'fade',dur:+c.dur||0,name:'Logo da igreja'}}
 async function churchPrev(){const d=churchData();if(d.id){await loadMedia(d.id);d.src=MEDIA[d.id]}PREV={lg:d};drawMonitors()}
-async function churchLive(){const d=churchData();if(d.id){await loadMedia(d.id);await pushMedia(d.id)}goLive('lg',d)}
+async function churchLive(){const g0=GEN;const d=churchData();if(d.id){await loadMedia(d.id);await pushMedia(d.id)}if(g0!==GEN)return;goLive('lg',d)}
 function churchCard(){const c=DB.cfg.logo;const L=LIVE.lg.on&&LIVE.lg.name==='Logo da igreja';
   return`<div class="card lgcard"><h3>⛪ Logo da igreja</h3>
   <div class="row" style="align-items:center;gap:12px;margin:8px 0">${thumbH(srcOf(churchSrcId()))}<div style="display:flex;flex-direction:column;gap:6px;flex:1">
@@ -2087,7 +2096,7 @@ async function cutBg(srcId){const src=srcId&&(isAsset(srcId)?srcId:await loadMed
     x.putImageData(D,0,0);const out=cv.toDataURL('image/png');const nid='m'+uid();MEDIA[nid]=out;await idbPut('media',nid,out);busy();toast('✂ Fundo tirado');return nid}
   catch(err){busy();toast('Não consegui tirar o fundo dessa imagem');return null}}
 function evPrev(){const d=evData(curEvent());if(!d)return;if(d.logo&&!MEDIA[d.logo])loadMedia(d.logo).then(()=>{PREV={cd:{...evData(curEvent()),src:MEDIA[d.logo]}};drawMonitors()});PREV={cd:{...d,src:d.src||srcOf(d.logo)}};drawMonitors()}
-async function evLive(){const d=evData(curEvent());if(d.logo){await loadMedia(d.logo);await pushMedia(d.logo)}goLive('cd',d)}
+async function evLive(){const g0=GEN;const d=evData(curEvent());if(d.logo){await loadMedia(d.logo);await pushMedia(d.logo)}if(g0!==GEN)return;goLive('cd',d)}
 function stoppedTimer(f){const o=startTimerData(f);o.running=false;if(o.mode==='regressivo'){o.remain=o.total||Math.max(0,o.endAt-Date.now())}else if(o.mode==='cronometro'){o.acc=0}return o}
 function timerForm(){const t=DB.timer;return{mode:t.mode,min:+$('#tMin')?.value||t.min,at:$('#tAt')?.value||t.at,label:$('#tLab').value,pos:t.pos,endText:$('#tEnd')?.value??t.endText,secs:$('#tSecs')?.checked,onEnd:$('#tOnEnd')?.value??t.onEnd??'fica'}}
 function renderTimer(){
@@ -2636,7 +2645,8 @@ function dial(){
   c.on('data',d=>{if(c!==conn||!d)return;lastPong=Date.now();if(d.t==='pong'){hubPongs=true;return}
     if(d.info)showInfo(d.info);
     if(d.t==='media'&&d.id&&d.src){MEDIA[d.id]=d.src;sentMedia.add(d.id)}
-    if(d.t==='state')adopt(d.state);
+    if(d.t==='state'){echoWait=0;adopt(d.state)}
+    if(d.t==='warn'&&d.k==='mudo'){toast('Atenção: o vídeo está tocando SEM SOM na saída '+(d.modo?MODONM(d.modo):'')+'. Clique na fonte do navegador no OBS/vMix ou ative o áudio dela.',7000);vMudo=Date.now();drawEcho()}
     if(d.t==='need'&&d.id){sentMedia.delete(d.id);pushMedia(d.id)}
     if(d.t==='vhave'&&d.id){sentMedia.add(d.id);clearTimeout(VACK[d.id]);delete VACK[d.id];const bx=$('#upBox');if(bx.style.display!=='none'){bx.innerHTML='<span>✓ Vídeo pronto na saída</span>';setTimeout(()=>bx.style.display='none',1800)}}
     if(d.t==='vbad'&&d.id){sentMedia.delete(d.id);clearTimeout(VACK[d.id]);delete VACK[d.id];$('#upBox').style.display='none';toast('O vídeo chegou incompleto na saída — tentando de novo',4000);setTimeout(()=>streamBlob(d.id),800)}
@@ -2655,7 +2665,15 @@ function netWatch(){const now=Date.now();
 setInterval(netWatch,5000);
 window.addEventListener('online',()=>sched(connect,800));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)netWatch()});
-function showInfo(i){setConn('ok',i.saidas>1?`${i.saidas} saídas conectadas`:'Saída conectada');$('#outInfo').textContent=i.ops>1?`${i.ops} operadores nesta sala`:''}
+const MODONM=m=>({telao:'Telão',retorno:'Palco'})[m]||'Transmissão';let vMudo=0;
+function drawEcho(){const t=document.querySelector('.tag.live');if(!t)return;const w=echoWait&&Date.now()-echoWait;
+  if(!outOk()){t.textContent='Sem saída · só local';t.classList.remove('wait','late');return}
+  if(w&&w>2500){t.textContent='Saída não confirmou';t.classList.add('late');t.classList.remove('wait')}
+  else if(w&&w>350){t.textContent='Aguardando a saída…';t.classList.add('wait');t.classList.remove('late')}
+  else{t.textContent='No ar';t.classList.remove('wait','late')}}
+setInterval(drawEcho,300);
+function showInfo(i){const ms=Array.isArray(i.modos)&&i.modos.length?i.modos:null;const cnt={};if(ms)ms.forEach(m=>{const n=MODONM(m);cnt[n]=(cnt[n]||0)+1});
+  setConn('ok',ms?'Saídas: '+Object.keys(cnt).map(n=>cnt[n]>1?n+' ×'+cnt[n]:n).join(' · '):(i.saidas>1?`${i.saidas} saídas conectadas`:'Saída conectada'));$('#outInfo').textContent=i.ops>1?`${i.ops} operadores nesta sala`:''}
 function adopt(st){
   const mine=DB.style.ts||0,theirs=(st.style&&st.style.ts)||0;
   const base={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF};

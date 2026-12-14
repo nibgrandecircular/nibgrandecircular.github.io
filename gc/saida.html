@@ -836,6 +836,7 @@ function render(st) {
     else if (!(V.ended && !I.loop && V._r === I.restart)) {
       const p = V.play();
       if (p && p.catch) p.catch(() => {
+        if (!V.muted && !MON && (!V._mw || Date.now() - V._mw > 15e3)) { V._mw = Date.now(); try { window.__warn && window.__warn({ t: "warn", k: "mudo" }); } catch (e) {} }
         V.muted = true;
         V.play().catch(() => {
         });
@@ -1233,8 +1234,13 @@ if (MON) {
           try { c.send({ t: "pong" }); } catch (e) {}
           return;
         }
+        if (d.t === "warn") {
+          bcast(d, (x) => x.role !== "saida");
+          return;
+        }
         if (d.t === "hello") {
           c.role = d.role;
+          c.modo = d.modo || (d.role === "saida" ? "tx" : "");
           bcast({ t: "info", info: info() });
         } else if (d.t === "media") {
           onMedia2(d);
@@ -1288,7 +1294,7 @@ if (MON) {
       c.on("open", () => {
         opened = true;
         c.lastSeen = Date.now();
-        c.send({ t: "hello", role: "saida" });
+        c.send({ t: "hello", role: "saida", modo: MODO || "tx" });
         dbg("Sa\xEDda espelho \xB7 sala " + SALA);
       });
       c.on("data", (d) => {
@@ -1326,11 +1332,12 @@ if (MON) {
   };
   const info = () => {
     let s = 1, o = 0;
+    const modos = [MODO || "tx"];
     conns.forEach((c) => {
-      if (c.role === "saida") s++;
+      if (c.role === "saida") { s++; modos.push(c.modo || "tx"); }
       else if (c.role === "op") o++;
     });
-    return { saidas: s, ops: o };
+    return { saidas: s, ops: o, modos: modos };
   };
   const bcast = (m, filter) => conns.forEach((c) => {
     if (filter && !filter(c)) return;
@@ -1340,6 +1347,14 @@ if (MON) {
     }
   });
   let hubConn = null;
+  window.__warn = (m) => {
+    m.modo = MODO || "tx";
+    bcast(m, (x) => x.role !== "saida");
+    try {
+      hubConn && hubConn.open && peer && peer.id !== HUB && hubConn.send(m);
+    } catch (e) {
+    }
+  };
   window.__needSend = (m) => {
     bcast(m, (x) => x.role !== "saida");
     try {
@@ -1351,6 +1366,7 @@ if (MON) {
   const watchdog = () => {
     const now = Date.now();
     if (!peer || peer.destroyed) { later2(asHub2, 500); return; }
+    for (const vid in VIN) { if (VIN[vid] && now - (VIN[vid].t || 0) > 6e4) delete VIN[vid]; }
     if (peer.disconnected) {
       if (!discSince) discSince = now;
       if (now - discSince > 12e3) { discSince = 0; dbg("Servidor sumiu \u2014 recome\u00E7ando"); asHub2(); return; }

@@ -2315,7 +2315,7 @@ let noPush=false;
 $('#salaInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#salaSave').click()});
 
 /* ---------------- rede (PeerJS) ---------------- */
-let peer=null,conn=null,rt=null,firstState=true;
+let peer=null,conn=null,rt=null,firstState=true,lastPong=0,discSince=0,hubPongs=false;
 function setConn(k,t){$('#connDot').className='dot '+k;$('#connText').textContent=t;document.body.classList.toggle('noout',k!=='ok');const tg=document.querySelector('.tag.live');if(tg)tg.textContent=k==='ok'?'No ar':'Sem saída · só local'}
 function hubId(){return 'nibgc-gc-'+DB.cfg.sala+'-hub'}
 function sched(fn,ms){clearTimeout(rt);rt=setTimeout(fn,ms)}
@@ -2334,8 +2334,8 @@ function connect(){
 function dial(){
   if(!peer||peer.destroyed)return;if(peer.disconnected){sched(dial,1500);return}
   const c=conn=peer.connect(hubId(),{reliable:true});let opened=false;
-  c.on('open',()=>{opened=true;sentMedia=new Set();c.send({t:'hello',role:'op'})});
-  c.on('data',d=>{if(c!==conn||!d)return;
+  c.on('open',()=>{opened=true;lastPong=Date.now();hubPongs=false;sentMedia=new Set();c.send({t:'hello',role:'op'});try{c.send({t:'ping'})}catch(e){}});
+  c.on('data',d=>{if(c!==conn||!d)return;lastPong=Date.now();if(d.t==='pong'){hubPongs=true;return}
     if(d.info)showInfo(d.info);
     if(d.t==='media'&&d.id&&d.src){MEDIA[d.id]=d.src;sentMedia.add(d.id)}
     if(d.t==='state')adopt(d.state);
@@ -2346,6 +2346,16 @@ function dial(){
   c.on('close',()=>{if(c!==conn)return;setConn('off','Saída desconectada');$('#outInfo').textContent='tentando de novo…';sched(dial,2000)});
   setTimeout(()=>{if(!opened&&c===conn){try{c.close()}catch(e){}sched(dial,500)}},8000);
 }
+/* vigia: reconecta sozinho se a saída ou o servidor sumirem */
+function netWatch(){const now=Date.now();
+  if(!peer||peer.destroyed)return;
+  if(peer.disconnected){if(!discSince)discSince=now;if(now-discSince>12000){discSince=0;setConn('wait','Reconectando…');connect();return}}else discSince=0;
+  if(conn&&conn.open){try{conn.send({t:'ping'})}catch(e){}
+    if(hubPongs&&lastPong&&now-lastPong>15000){lastPong=0;setConn('wait','Reconectando à saída…');try{conn.close()}catch(e){}conn=null;sched(dial,300)}}
+}
+setInterval(netWatch,5000);
+window.addEventListener('online',()=>sched(connect,800));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)netWatch()});
 function showInfo(i){setConn('ok',i.saidas>1?`${i.saidas} saídas conectadas`:'Saída conectada');$('#outInfo').textContent=i.ops>1?`${i.ops} operadores nesta sala`:''}
 function adopt(st){
   const mine=DB.style.ts||0,theirs=(st.style&&st.style.ts)||0;

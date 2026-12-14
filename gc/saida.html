@@ -1215,6 +1215,12 @@ if (MON) {
       });
       c.on("data", (d) => {
         if (!d || typeof d !== "object") return;
+        c.lastSeen = Date.now();
+        if (d.t === "ping") {
+          c.pinger = true;
+          try { c.send({ t: "pong" }); } catch (e) {}
+          return;
+        }
         if (d.t === "hello") {
           c.role = d.role;
           bcast({ t: "info", info: info() });
@@ -1269,11 +1275,14 @@ if (MON) {
       const c = hubConn = p.connect(HUB, { reliable: true });
       c.on("open", () => {
         opened = true;
+        c.lastSeen = Date.now();
         c.send({ t: "hello", role: "saida" });
         dbg("Sa\xEDda espelho \xB7 sala " + SALA);
       });
       c.on("data", (d) => {
         if (!d) return;
+        c.lastSeen = Date.now();
+        if (d.t === "pong") { c.gotPong = true; return; }
         if (d.t === "media") onMedia2(d);
         if (d.t === "vstart" || d.t === "vchunk" || d.t === "vend") vidMsg(d, c);
         if (d.t === "state") {
@@ -1326,6 +1335,28 @@ if (MON) {
     } catch (e) {
     }
   };
+  let discSince = 0;
+  const watchdog = () => {
+    const now = Date.now();
+    if (!peer || peer.destroyed) { later2(asHub2, 500); return; }
+    if (peer.disconnected) {
+      if (!discSince) discSince = now;
+      if (now - discSince > 12e3) { discSince = 0; dbg("Servidor sumiu \u2014 recome\u00E7ando"); asHub2(); return; }
+    } else discSince = 0;
+    conns.forEach((c) => {
+      if (c.pinger && now - (c.lastSeen || 0) > 2e4) {
+        conns.delete(c);
+        try { c.close(); } catch (e) {}
+        bcast({ t: "info", info: info() });
+      }
+    });
+    if (hubConn && peer.id !== HUB) {
+      if (hubConn.open) { try { hubConn.send({ t: "ping" }); } catch (e) {} }
+      if (hubConn.gotPong && hubConn.lastSeen && now - hubConn.lastSeen > 15e3) { hubConn.lastSeen = 0; dbg("Principal sumiu \u2014 assumindo"); asHub2(); }
+    }
+  };
+  setInterval(watchdog, 5e3);
+  window.addEventListener("online", () => later2(asHub2, 800));
   asHub2();
 }
 </script>

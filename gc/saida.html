@@ -287,6 +287,7 @@ body.monitor{background:#1b1e24 repeating-conic-gradient(#23272e 0 25%,#1b1e24 0
 .tk.m-fixo .tk-txt,.tk.m-trocar .tk-txt{position:static;text-align:center;width:100%;transition:opacity .45s ease}
 .tk.m-trocar .tk-txt.out{opacity:0}
 
+#bk{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;transition:opacity .45s ease;z-index:60;pointer-events:none}#bk.on{opacity:1}body.retorno #bk{display:none}
 #stg{position:absolute;top:0;right:0;bottom:0;left:0;background:#000;color:#fff;font-family:Inter,sans-serif;display:none;flex-direction:column;padding:40px 60px;box-sizing:border-box}
 body.retorno #stg{display:flex}
 body.retorno .lt,body.retorno .ly,body.retorno .tk,body.retorno .sc,body.retorno .tm,body.retorno .im{display:none}
@@ -358,6 +359,7 @@ body.retorno .lt,body.retorno .ly,body.retorno .tk,body.retorno .sc,body.retorno
   <div class="mu" id="mu" data-pk="mu"><div class="mu-t" id="muT"></div><div class="mu-a" id="muA"></div></div>
   <div class="lg" id="lg" data-pk="lg"><img id="lgImg" alt=""></div>
   <div class="tk" id="tk"><div class="tk-lab" id="tkLab"></div><div class="tk-run" id="tkRun"><div class="tk-txt" id="tkTxt"></div></div></div>
+  <div id="bk"></div>
   <div id="stg">
     <div class="stg-top"><span id="stgClock">--:--</span><span class="stg-tm" id="stgTm"></span><span class="sp"></span><span class="stg-name" id="stgName"></span></div>
     <div class="stg-msg" id="stgMsg"></div>
@@ -1091,6 +1093,7 @@ function render(st) {
   } else {
     $("#tk").classList.remove("on");
   }
+  $("#bk").classList.toggle("on", !!(S.bk && S.bk.on));
   if (MODO === "retorno") {
     $("#stgCur").textContent = Y.on ? T(Y.text) + (Y.ref ? "\n" + Y.ref : "") : "";
     $("#stgNext").textContent = Y.on ? T(Y.next) : "";

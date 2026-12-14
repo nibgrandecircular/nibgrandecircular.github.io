@@ -906,7 +906,7 @@ function drawLayers(){drawAir();try{drawTir();drawRpDot()}catch(e){}try{drawMix(
     const rem=T.running?Math.max(0,T.endAt-Date.now()):(T.remain||0);tb.firstChild.style.width=(100-rem/T.total*100)+'%'}else if(tb)tb.remove();
 }
 setInterval(()=>{if(LIVE.tm.on&&LIVE.tm.mode==='regressivo')drawLayers()},500);
-$('#ltHold').onclick=()=>{clearTimeout(ltTimer);ltEnd=0;drawLayers();toast('Tarja fica no ar até você tirar')};
+$('#ltHold').onclick=()=>{clearTimeout(ltTimer);ltEnd=0;if(LIVE.lt.on)send({lt:{...LIVE.lt,dur:0}});drawLayers();toast('Tarja fica no ar até você tirar')};
 
 /* ---------------- enviar ---------------- */
 let sentMedia=new Set();
@@ -929,7 +929,7 @@ function muData(s){const c=DB.cfg.mu;return{title:s.showTitle||s.title,art:s.sho
 let muEnd=0,muDurMs=0,muTick=null;
 function showMusic(s){if(!s)return;clearTimeout(muTimer);muEnd=0;goLive('mu',muData(s));const sec=+DB.cfg.mu.dur||0;if(sec){const t=muData(s).title;muDurMs=sec*1000;muEnd=Date.now()+muDurMs;muTimer=setTimeout(()=>{muEnd=0;if(LIVE.mu.on&&LIVE.mu.title===t)off('mu')},muDurMs)}
   clearInterval(muTick);muTick=setInterval(()=>{drawMuBar();if(!LIVE.mu.on&&!muEnd)clearInterval(muTick)},250);drawMuBar()}
-function muHold(){clearTimeout(muTimer);muEnd=0;drawMuBar()}
+let muHeld=false;function muHold(){clearTimeout(muTimer);muEnd=0;if(LIVE.mu.on){muHeld=true;send({mu:{...LIVE.mu,dur:0}});muHeld=false}drawMuBar()}
 function drawMuBar(){const bx=$('#muBarBox');if(!bx)return;const sg=cur.kind==='song'?DB.songs.find(x=>x.id===cur.id):(V()==='musicas'?curSong():null);
   const on=LIVE.mu.on;bx.classList.toggle('on',!!(sg||on));if(!(sg||on))return;
   const rem=muEnd&&on?Math.max(0,muEnd-Date.now()):0;$('#muBarFill').style.width=on?(rem?(100-rem/muDurMs*100):100)+'%':'0%';
@@ -950,6 +950,8 @@ function send(patch){
     if(turnsOn){if(Date.now()-warnNoOut>2500){warnNoOut=Date.now();toast('Sem saída conectada: nada foi para o ar. Confira o link no OBS/vMix.',3500)}
       const q={};for(const k in patch)if(k==='style'||!(patch[k]&&patch[k].on))q[k]=patch[k];if(!Object.keys(q).length)return;patch=q}}
   else if(Object.keys(patch).some(k=>k!=='style'))echoWait=echoWait||Date.now();
+  if(patch.lt&&patch.lt.on&&patch.lt.dur==null)patch={...patch,lt:{...patch.lt,dur:+DB.cfg.ltAuto||0}};
+  if(patch.mu&&patch.mu.on&&patch.mu.dur==null&&!muHeld)patch={...patch,mu:{...patch.mu,dur:+DB.cfg.mu.dur||0}};
   const ltWas=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';
   for(const k in patch)LIVE[k]=k==='style'?{...LIVE.style,...patch.style}:{...patch[k]};
   if(patch.lt){const now=LIVE.lt.on?LIVE.lt.name+'|'+LIVE.lt.sub:'';if(!now){clearTimeout(ltTimer);ltEnd=0}else if(now!==ltWas||patch.lt._re)armLtAuto()}
@@ -995,7 +997,7 @@ async function showItem(kind,id,idx){
   cur.inter=false;
   cur={kind,id,idx};const x=it[idx];
   const data={...x.data};
-  if(x.layer==='ly'){const nx=it[idx+1];data.next=nx&&nx.layer==='ly'?nx.data.text:''}
+  if(x.layer==='ly'){const nx=it[idx+1];data.next=nx&&nx.layer==='ly'?nx.data.text:'';if(kind==='song'){data._sid=id;data._i=idx}}
   if(x.layer==='img'){await loadMedia(data.id);pushMedia(data.id)}
   if(g0!==GEN)return;
   goLive(x.layer,data);if(kind==='bible')bibRec(x);
@@ -2817,7 +2819,7 @@ function adopt(st){
   /* acompanha o que outro operador fez */
   if(cur.kind==='deck'&&!LIVE.img.on)cur={kind:null,id:null,idx:-1};
   else if(cur.kind&&cur.kind!=='deck'&&!LIVE.ly.on)cur={kind:null,id:null,idx:-1};
-  else if(cur.kind==='song'&&LIVE.ly.on){const s=DB.songs.find(x=>x.id===cur.id);const sl=s?parseSong(s):[];const same=sl[cur.idx]&&sl[cur.idx].text===LIVE.ly.text;const i=same?cur.idx:sl.findIndex(x=>x.text===LIVE.ly.text);if(!cur.inter&&i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
+  else if(cur.kind==='song'&&LIVE.ly.on){const s=DB.songs.find(x=>x.id===cur.id);const sl=s?parseSong(s):[];const same=sl[cur.idx]&&sl[cur.idx].text===LIVE.ly.text;const i=(LIVE.ly._sid===cur.id&&Number.isInteger(LIVE.ly._i)&&sl[LIVE.ly._i]&&sl[LIVE.ly._i].text===LIVE.ly.text)?LIVE.ly._i:same?cur.idx:sl.findIndex(x=>x.text===LIVE.ly.text);if(!cur.inter&&i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
   else if(cur.kind==='deck'&&LIVE.img.on){const d=DB.decks.find(x=>x.id===cur.id);const i=d?d.slides.indexOf(LIVE.img.id):-1;if(i>=0&&i!==cur.idx){cur.idx=i;setNext()}}
   if(LIVE.img.on&&LIVE.img.id&&!MEDIA[LIVE.img.id])loadMedia(LIVE.img.id).then(drawMonitors);
   drawMonitors();renderList();if(['musicas','midia','biblia'].includes(V()))renderCenter();

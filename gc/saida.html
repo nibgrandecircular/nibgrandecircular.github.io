@@ -1229,7 +1229,7 @@ if (MON) {
         [S.img, S.lg, S.lt && S.lt.cm && { id: S.lt.cm.logo }, S.cd && { id: S.cd.logo }].forEach((I) => {
           if (I && I.id && MEDIA[I.id] && !String(MEDIA[I.id]).startsWith("blob:")) c.send({ t: "media", id: I.id, src: MEDIA[I.id] });
         });
-        c.send({ t: "state", state: S, info: info() });
+        c.send({ t: "state", state: stateFor(c), info: info() });
       });
       c.on("data", (d) => {
         if (!d || typeof d !== "object") return;
@@ -1247,6 +1247,7 @@ if (MON) {
           c.role = d.role;
           c.modo = d.modo || (d.role === "saida" ? "tx" : "");
           bcast({ t: "info", info: info() });
+          if (c.role === "saida") try { c.send({ t: "state", state: stateFor(c), info: info() }); } catch (e) {}
         } else if (d.t === "media") {
           onMedia2(d);
           bcast(d, (x) => x.role === "saida");
@@ -1254,11 +1255,18 @@ if (MON) {
           vidMsg(d, c);
         } else if (d.t === "need") {
           if (MEDIA[d.id] && !String(MEDIA[d.id]).startsWith("blob:")) c.send({ t: "media", id: d.id, src: MEDIA[d.id] });
+          else if (MEDIA[d.id] && c.role === "saida") hubStream(c, d.id);
           else bcast(d, (x) => x.role !== "saida");
+        } else if (d.t === "vbad" && c.role === "saida") {
+          if (!c._vr) c._vr = {};
+          c._vr[d.id] = (c._vr[d.id] || 0) + 1;
+          if (c._vr[d.id] <= 2 && MEDIA[d.id]) hubStream(c, d.id);
         } else if (d.t === "set") {
-          render(merge(S, d.patch || {}));
+          const pt = d.patch || {};
+          render(merge(S, pt));
           persist();
-          bcast({ t: "state", state: S, info: info() });
+          armAuto(pt);
+          bstate();
         }
       });
       const gone = () => {
@@ -1356,6 +1364,70 @@ if (MON) {
     }
   });
   let hubConn = null;
+  const stateFor = (c) => {
+    if (c && c.role === "saida" && c.modo !== "retorno" && S.rp) {
+      const o = {};
+      for (const k in S) if (k !== "rp") o[k] = S[k];
+      return o;
+    }
+    return S;
+  };
+  const bstate = () => {
+    const inf = info();
+    conns.forEach((c) => {
+      try {
+        c.open && c.send({ t: "state", state: stateFor(c), info: inf });
+      } catch (e) {
+      }
+    });
+  };
+  const AUTO = {};
+  const armAuto = (pt) => {
+    ["lt", "mu", "lg"].forEach((k) => {
+      if (!pt[k]) return;
+      clearTimeout(AUTO[k]);
+      const L = S[k];
+      const dur = L && L.on ? +L.dur || 0 : 0;
+      if (dur > 0) AUTO[k] = setTimeout(() => {
+        if (S[k] !== L || !S[k].on) return;
+        const p = {};
+        p[k] = Object.assign({}, S[k], { on: false });
+        render(merge(S, p));
+        persist();
+        bstate();
+      }, dur * 1e3);
+    });
+  };
+  const readAB = (b) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsArrayBuffer(b);
+  });
+  const hubStream = async (c, id) => {
+    if (!c._vs) c._vs = {};
+    if (c._vs[id]) return;
+    c._vs[id] = 1;
+    try {
+      const b = await fetch(MEDIA[id]).then((r) => r.blob());
+      const CH = 262144, n = Math.ceil(b.size / CH);
+      c.send({ t: "vstart", id: id, size: b.size, type: b.type || "video/mp4", n: n });
+      for (let i = 0; i < n; i++) {
+        const dc = c.dataChannel;
+        while (dc && dc.bufferedAmount > 6291456) {
+          await new Promise((r) => setTimeout(r, 25));
+          if (!c.open) throw 0;
+        }
+        if (!c.open) throw 0;
+        const buf = await readAB(b.slice(i * CH, Math.min(b.size, (i + 1) * CH)));
+        c.send({ t: "vchunk", id: id, i: i, b: buf });
+      }
+      c.send({ t: "vend", id: id, size: b.size });
+      dbg("V\xEDdeo repassado ao espelho");
+    } catch (e) {
+    }
+    delete c._vs[id];
+  };
   window.__warn = (m) => {
     m.modo = MODO || "tx";
     bcast(m, (x) => x.role !== "saida");

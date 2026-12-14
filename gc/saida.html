@@ -209,7 +209,7 @@ body.monitor{background:#1b1e24 repeating-conic-gradient(#23272e 0 25%,#1b1e24 0
 .ly.bib.lay-terco .ly-in{background:linear-gradient(90deg,var(--box),var(--boxa));padding:38px 140px 40px;border-top:6px solid var(--refc,var(--acc))}
 .ly.bib.lay-terco .ly-text{padding:0}
 .ly.b-caixa .ly-text{background:var(--boxa)}
-.ly.b-sombra .ly-text{text-shadow:0 0 4px #000,0 0 10px rgba(0,0,0,.9),0 4px 18px rgba(0,0,0,.9)}
+.ly.b-sombra .ly-text{text-shadow:var(--lysh,0 0 4px #000,0 0 10px rgba(0,0,0,.9),0 4px 18px rgba(0,0,0,.9))}
 .ly.b-faixa{width:1920px;left:0;transform:none;bottom:var(--tick)}
 .ly.b-faixa .ly-in{background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.6) 70%,transparent);padding:50px 140px 46px}
 .ly.b-faixa .ly-text{padding:0}
@@ -293,6 +293,7 @@ body.retorno .lt,body.retorno .ly,body.retorno .tk,body.retorno .sc,body.retorno
 .stg-top{display:flex;align-items:center;gap:40px;font-size:54px;font-weight:800;font-variant-numeric:tabular-nums}
 .stg-top .sp{flex:1}
 .stg-tm{color:#f5b82e}
+.stg-msg{display:none;margin-top:18px;background:#f5b82e;color:#111;font-size:62px;font-weight:800;text-align:center;padding:18px 24px;border-radius:16px;line-height:1.15}.stg-msg.on{display:block;animation:rpb 1.2s ease 3}@keyframes rpb{50%{opacity:.35}}
 .stg-tm.end{color:#ff4b4e}
 .stg-name{font-size:34px;color:#9aa3b2;font-weight:600}
 .stg-cur{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:96px;font-weight:800;line-height:1.18;white-space:pre-line;padding:20px 0}
@@ -359,6 +360,7 @@ body.retorno .lt,body.retorno .ly,body.retorno .tk,body.retorno .sc,body.retorno
   <div class="tk" id="tk"><div class="tk-lab" id="tkLab"></div><div class="tk-run" id="tkRun"><div class="tk-txt" id="tkTxt"></div></div></div>
   <div id="stg">
     <div class="stg-top"><span id="stgClock">--:--</span><span class="stg-tm" id="stgTm"></span><span class="sp"></span><span class="stg-name" id="stgName"></span></div>
+    <div class="stg-msg" id="stgMsg"></div>
     <div class="stg-cur" id="stgCur"></div>
     <div class="stg-next" id="stgNext"></div>
   </div>
@@ -897,6 +899,13 @@ function render(st) {
   ly.className = "ly b-" + yl.lyrBox + " pc-" + pos + " la-" + (yl.lyrAnim || "fade") + " al-" + (yl.lyrAlign || "center") + (yl.lyrUpper ? " up" : "") + (yl.lyrStroke ? " stroke" : "") + (BB ? " bib ref-" + (BB.refPos || "abaixo") + (BB.layout && BB.layout !== "normal" ? " lay-" + BB.layout : "") : "") + (ly.classList.contains("on") ? " on" : "") + (ly.classList.contains("swap") ? " swap" : "");
   const ls = ly.style;
   ["--lyfont", "--lys", "--lycol", "--lyw", "--lyw2", "--lyb", "--lylh", "--refc", "--refs", "--refw"].forEach((p) => ls.removeProperty(p));
+  (function() {
+    var sc = BB ? BB.shC : y.lyrShC, sa = BB ? BB.shA : y.lyrShA, sb = BB ? BB.shB : y.lyrShB, sd = BB ? BB.shD : y.lyrShD;
+    if (sc == null && sa == null && sb == null && sd == null) { ls.removeProperty("--lysh"); return; }
+    sc = /^#[0-9a-f]{6}$/i.test(sc || "") ? sc : "#000000"; sa = sa == null ? 90 : +sa; sb = sb == null ? 18 : +sb; sd = sd == null ? 4 : +sd;
+    var rgba = "rgba(" + parseInt(sc.substr(1, 2), 16) + "," + parseInt(sc.substr(3, 2), 16) + "," + parseInt(sc.substr(5, 2), 16) + "," + Math.max(0, Math.min(1, sa / 100)) + ")";
+    ls.setProperty("--lysh", sa <= 0 ? "none" : "0 0 " + (sb * 0.22).toFixed(1) + "px " + rgba + ",0 0 " + (sb * 0.55).toFixed(1) + "px " + rgba + ",0 " + sd + "px " + sb + "px " + rgba);
+  })();
   if (BB) {
     if (BB.font) ls.setProperty("--lyfont", "'" + BB.font + "'");
     ls.setProperty("--lys", (BB.size || 100) / 100 * ESCALA);
@@ -1085,6 +1094,9 @@ function render(st) {
     $("#stgCur").textContent = Y.on ? T(Y.text) + (Y.ref ? "\n" + Y.ref : "") : "";
     $("#stgNext").textContent = Y.on ? T(Y.next) : "";
     $("#stgName").textContent = L.on ? [L.name, L.sub].filter(Boolean).join(" \xB7 ") : "";
+    var RP = S.rp || {}, rpE = $("#stgMsg"), rpT = RP.on && RP.text ? String(RP.text) : "";
+    if (rpE.textContent !== rpT) { rpE.textContent = rpT; rpE.classList.remove("on"); void rpE.offsetWidth; }
+    rpE.classList.toggle("on", !!rpT);
   }
 }
 document.fonts && document.fonts.ready.then(() => {

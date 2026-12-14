@@ -29,7 +29,7 @@ kbd{background:var(--p3);border:1px solid var(--ln);border-bottom-width:2px;bord
 #app{display:grid;grid-template-rows:56px 1fr 58px;height:100vh}
 header{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--p1);border-bottom:1px solid var(--ln)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;white-space:nowrap}
-.brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px}
 .brand small{display:block;color:var(--mu);font-weight:500;font-size:11px}
 .sp{flex:1}
 .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--ln);border-radius:999px;padding:6px 12px;background:var(--bg);font-weight:600;font-size:12.5px;white-space:nowrap}
@@ -249,7 +249,7 @@ footer{display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--
 .mix button.act{background:var(--acc);color:#fff;border-color:var(--acc)}
 header button,header .pill{white-space:nowrap}
 @media(max-width:1600px){header button{padding:8px 11px;font-size:13px}header .brand small{display:none}}
-@media(max-width:1350px){#helpTop,#schTop{font-size:0;padding:8px 10px}#helpTop::first-letter,#schTop::first-letter{font-size:15px}}
+
 body.noout .screen.live{border-color:#777!important;border-style:dashed!important}
 body.noout .tag.live{background:#555!important}
 .dkset{margin-bottom:14px;max-width:1000px}
@@ -320,6 +320,7 @@ body.noout .tag.live{background:#555!important}
   .pbtn{width:46px;height:42px;font-size:17px}
 }
 
+.shbox{grid-column:1/-1}.shbox.dim{opacity:.45}.shgrid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:14px;align-items:end}.shl{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}.shl b{color:var(--tx);font-weight:600}
 /* ===== barra TIRAR ===== */
 #tirBar{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--p1);border-top:1px solid var(--ln);white-space:nowrap;overflow-x:auto;overflow-y:hidden}
 #tirBar .tirL{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mu);margin-right:2px}
@@ -334,12 +335,12 @@ body.noout .tag.live{background:#555!important}
 @media(max-width:1500px){#tirBar .tirHint{display:none}}
 header .modeSeg{display:none;flex-wrap:nowrap;flex:none}header .modeSeg button{white-space:nowrap}
 #app{width:100vw}header{min-width:0;overflow:hidden}header>*{flex-shrink:0}header .brand small{display:block}
-@media(max-width:1500px){header .progLbl{display:none}header .brand small{display:none}#helpTop,#schTop,#posTop,#layBtn{font-size:0;padding:8px 10px}#helpTop::first-letter,#schTop::first-letter,#posTop::first-letter,#layBtn::first-letter{font-size:15px}}
+@media(max-width:1500px){header .progLbl{display:none}header .brand small{display:none}#helpTop,#schTop,#posTop,#layBtn,#keyBtn{font-size:0;padding:9px 10px}#helpTop .icw,#schTop .icw,#posTop .icw,#layBtn .icw,#keyBtn .icw{margin:0}}
 body.lay-a header .modeSeg{display:inline-flex}
 .modeSeg button.on{background:var(--acc);color:#fff}
 #clearAll{display:none}
 /* ===== Layout A ===== */
-body.lay-a aside{background:linear-gradient(180deg,#22195a 0%,#2f2384 100%);border-right:0}
+body.lay-a aside{background:#1a1631;border-right:1px solid #2a2547}
 body.lay-a aside .tabs{border-bottom-color:rgba(255,255,255,.12)}
 body.lay-a aside .tabs button{color:#c9c2f2}
 body.lay-a aside .tabs button.on{background:rgba(255,255,255,.16);color:#fff}
@@ -359,7 +360,7 @@ body.lay-b aside .tabs button.on{background:var(--acc);color:#fff}
 body.lay-b aside .side-tools{grid-column:2}
 body.lay-b aside .list{grid-column:2}
 body.lay-b aside .side-foot{grid-column:2}
-body.lay-b aside .item.sel{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#fff}
+body.lay-b aside .item.sel{background:var(--acc);border-color:transparent;color:#fff}
 body.lay-b aside .item.sel .t span{color:#ddd8ff}
 body.lay-b .right{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr 1fr;align-items:start;border-left:0;border-bottom:1px solid var(--ln);background:var(--bg);overflow:visible;padding:4px 8px 6px}
 body.lay-b .right .mon:nth-child(1){grid-column:2;grid-row:1}
@@ -376,6 +377,35 @@ body.lay-b section{grid-column:2;grid-row:2}
 .layopt b{font-size:15px}.layopt span{color:var(--mu);font-size:12.5px;font-weight:500}
 .layopt .pv{height:110px;border-radius:8px;background:#0d0d12;position:relative;overflow:hidden;border:1px solid var(--ln)}
 .layopt .pv i{position:absolute;display:block;border-radius:3px}
+
+.qmchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.qmfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 12px}
+.qmprev{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bg);font-weight:600}
+.bibside{flex:0 0 260px;display:flex;flex-direction:column;gap:10px}.bibside .vpl{margin:0;flex:none;position:static}
+.camsel{margin:12px 0 4px}.camsel summary{cursor:pointer;color:var(--mu);font-weight:600;font-size:13px}.camgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;padding:6px 2px}
+/* ===== visual mais calmo ===== */
+.krow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.krow span:first-child{flex:1}.kbtn{min-width:150px;font-family:ui-monospace,monospace;background:var(--bg);border:1px solid var(--ln)}.kbtn.cap{border-color:var(--acc);color:var(--acc)}
+.icw{display:inline-flex;vertical-align:-3px;margin-right:6px;flex:none}.icw.end{margin-right:0}.icw svg{display:block}
+button{font-weight:500;border-color:transparent;background:var(--p2);border-radius:8px}
+button:hover{background:var(--p3)}
+.b-live,.b-acc{font-weight:600}
+.b-ghost{background:transparent}
+.b-prev{border-color:var(--prev)}
+header{gap:8px}
+header #helpTop,header #schTop,header #posTop,header #layBtn,header #keyBtn{background:transparent;color:var(--mu)}
+header #helpTop:hover,header #schTop:hover,header #posTop:hover,header #layBtn:hover,header #keyBtn:hover{background:var(--p2);color:var(--tx)}
+header .pill{background:transparent;border-color:var(--ln);font-weight:500}
+header select{width:auto;max-width:220px;padding:7px 10px;background:var(--p2);border-color:transparent}
+.card{border-color:transparent;background:var(--p1);border-radius:10px}
+.slide{border-width:1px;border-radius:8px;background:var(--p2);border-color:transparent;font-weight:500}
+.slide:hover{border-color:#3d3b52}
+.slide.prev{border-width:2px;padding:25px 13px 13px}
+.slide.live{border-width:2px;padding:25px 13px 13px}
+.tabs button{font-weight:500}
+label.f{letter-spacing:.04em;font-weight:600}
+.seg{border-color:transparent}
+#tirBar .tir{border-color:transparent;font-weight:500}
+#tirBar .tir.on{border-color:var(--c)}
+.mon-h .tag{border-radius:4px;font-size:11px}
 </style>
 </head>
 <body>
@@ -387,6 +417,7 @@ body.lay-b section{grid-column:2;grid-row:2}
   <span class="progLbl" style="color:var(--mu);font-size:12px;font-weight:600">Programação</span><select id="progSel" title="Cada programação tem seu layout e seu roteiro"></select>
   <button class="pill" id="salaBtn" title="Trocar a sala"><span style="color:var(--mu)">Sala</span> <span id="salaName">—</span></button>
   <div class="pill" id="connPill"><span class="dot wait" id="connDot"></span><span id="connText">Conectando…</span></div>
+  <button id="keyBtn" title="Atalhos do teclado: escolha a tecla de cada ação">⌨ Atalhos</button>
   <button id="layBtn" title="Escolher o jeito da tela: Layout A ou Layout B">▦ Layout</button>
   <button id="helpTop" title="Guia rápido: o que cada parte faz">❓ Ajuda</button>
   <button id="schTop" title="Agendar: tirar ou colocar algo no ar numa hora certa">⏰ Agendar</button>
@@ -479,12 +510,20 @@ body.lay-b section{grid-column:2;grid-row:2}
 <div id="drop">Solte para adicionar (imagem, PDF ou música)</div>
 <div id="busy"></div>
 
+<div class="modal" id="keyModal"><div class="dlg" style="width:min(560px,100%)">
+  <div class="dlg-h"><h3>Atalhos do teclado</h3><button class="b-ghost" data-close>✕</button></div>
+  <div class="dlg-b">
+    <div class="hint" style="margin-top:0">Clique na tecla de uma ação e aperte a nova tecla. Fica salvo neste computador. As letras das partes da música (V, C, P, B…) continuam iguais.</div>
+    <div id="keyList" style="margin-top:10px"></div>
+  </div>
+  <div class="dlg-f"><button class="b-ghost" id="keyReset" style="margin-right:auto">Voltar tudo ao padrão</button><button class="b-acc" data-close>Pronto</button></div>
+</div></div>
 <div class="modal" id="layModal"><div class="dlg" style="width:min(720px,100%)">
   <div class="dlg-h"><h3>Escolha o jeito da tela</h3><button class="b-ghost" data-close>✕</button></div>
   <div class="dlg-b">
     <div class="hint" style="margin-top:0">Fica salvo neste computador. Cada pessoa pode usar o que preferir: os dois controlam a mesma saída.</div>
     <div class="layopts" style="margin-top:12px">
-      <button class="layopt" data-lay="a"><div class="pv"><i style="left:0;top:0;bottom:16px;width:26%;background:linear-gradient(#22195a,#2f2384)"></i><i style="left:29%;top:8px;width:40%;height:60px;background:#1b1b25"></i><i style="right:4px;top:8px;width:26%;height:36px;border:2px solid #e5484d"></i><i style="right:4px;top:50px;width:26%;height:36px;border:2px solid #22c55e"></i><i style="left:0;right:0;bottom:0;height:14px;background:#1b1b25"></i></div><b>Layout A · Culto e Preparação</b><span>Roteiro roxo à esquerda, slides no meio, prévia e no ar à direita. No modo Culto some o que não se usa durante o culto.</span></button>
+      <button class="layopt" data-lay="a"><div class="pv"><i style="left:0;top:0;bottom:16px;width:26%;background:#1a1631"></i><i style="left:29%;top:8px;width:40%;height:60px;background:#1b1b25"></i><i style="right:4px;top:8px;width:26%;height:36px;border:2px solid #e5484d"></i><i style="right:4px;top:50px;width:26%;height:36px;border:2px solid #22c55e"></i><i style="left:0;right:0;bottom:0;height:14px;background:#1b1b25"></i></div><b>Layout A · Culto e Preparação</b><span>Roteiro roxo à esquerda, slides no meio, prévia e no ar à direita. No modo Culto some o que não se usa durante o culto.</span></button>
       <button class="layopt" data-lay="b"><div class="pv"><i style="left:0;top:0;bottom:16px;width:9%;background:#121219"></i><i style="left:10%;top:0;bottom:16px;width:22%;background:#13121c"></i><i style="left:35%;top:6px;width:30%;height:38px;border:2px solid #22c55e"></i><i style="right:3%;top:6px;width:30%;height:38px;border:2px solid #e5484d"></i><i style="left:35%;right:3%;top:52px;height:38px;background:#1b1b25"></i><i style="left:0;right:0;bottom:0;height:14px;background:#1b1b25"></i></div><b>Layout B · Uma tela só</b><span>Ícones na esquerda, prévia e no ar lado a lado em cima, conteúdo embaixo. Tudo à vista, sem trocar de modo.</span></button>
     </div>
   </div>
@@ -501,6 +540,7 @@ body.lay-b section{grid-column:2;grid-row:2}
       <button data-k="letra">Só letras</button>
       <button data-k="nome">Só nomes</button>
     </div>
+    <details class="camsel" id="camSel"><summary>Escolher o que esta saída mostra</summary><div class="camgrid"></div></details>
     <div class="linkbox"><input type="text" id="outLink" readonly><button class="b-acc" id="copyOut">Copiar</button><button id="openOut">Abrir</button></div>
     <div class="grid3" style="margin-top:16px">
       <div><h3 style="margin:0 0 4px;font-size:14px">OBS</h3><ol class="steps"><li>Fontes › <b>+</b> › <b>Navegador</b></li><li>Cole o link em URL</li><li>Largura <b>1920</b>, altura <b>1080</b></li><li>Deixe a fonte no topo da cena</li></ol></div>
@@ -609,7 +649,7 @@ body.lay-b section{grid-column:2;grid-row:2}
   </div></div></div>
 <input type="file" id="fileSongs" accept=".txt,.xml,.json,.pro,.pro6,.pro5,.sng,.chordpro,.cho" multiple hidden>
 <input type="file" id="fileJson" accept=".json,application/json" hidden>
-<input type="file" id="fileBible" accept=".json,application/json" hidden>
+<input type="file" id="fileBible" accept=".json,.xml,application/json,text/xml" hidden>
 <input type="file" id="fileMedia" accept="image/*,video/*,.mp4,.mov,.webm,.pdf,application/pdf,.pptx,.ppt,.key" multiple hidden>
 <div id="toast"></div>
 <div id="upBox"></div>
@@ -620,7 +660,7 @@ body.lay-b section{grid-column:2;grid-row:2}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||1900)}
+function toast(t,ms){const e=$('#toast');e.textContent=String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50\u23F0-\u23FA]\uFE0F?\s?/gu,'');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||1900)}
 function busy(t){const b=$('#busy');if(t){b.textContent=t;b.style.display='block'}else b.style.display='none'}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 
@@ -701,7 +741,7 @@ function cleanSala(s){return String(s||'').trim().toLowerCase().normalize('NFD')
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast('Não deu para salvar neste navegador')}},250)}
 
 const OFF={on:false};
-let LIVE={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF};
+let LIVE={style:DB.style,lt:OFF,ly:OFF,tk:OFF,img:OFF,tm:OFF,sc:OFF,lg:OFF,cr:OFF,qr:OFF,mu:OFF,cd:OFF,rp:OFF};
 let PREV={};
 let cur={kind:null,id:null,idx:-1};   /* o que está passando: song | bible | deck */
 let ui={tab:'roteiro',rItem:null,songId:DB.songs[0]?.id||null,nameId:null,textId:null,avisoId:null,deckId:DB.decks[0]?.id||null,q:''};
@@ -735,8 +775,8 @@ function post(frame,state){try{frame.contentWindow.postMessage({gc:'state',state
 function prevState(){const o={style:DB.style};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])o[k]=PREV[k]?{...PREV[k],on:true}:OFF;return o}
 function drawMonitors(){post($('#monLive'),LIVE);post($('#monPrev'),prevState());drawLayers()}
 $('#monLive').addEventListener('load',drawMonitors);$('#monPrev').addEventListener('load',drawMonitors);
-const LNM={lt:'Tarja',ly:'Letra/Texto',img:'Imagem/Vídeo',tm:'Timer',sc:'Placar',lg:'Logo da igreja',cd:'Logo do evento',mu:'Nome da música',cr:'Créditos',qr:'QR Code',tk:'Avisos'};
-const TAB_LAYERS={musicas:['ly','mu'],biblia:['ly'],nomes:['lt'],textos:['ly','cr'],midia:['img','qr'],logos:['lg','cd'],timer:['tm','cd'],placar:['sc'],avisos:['tk']};
+const LNM={lt:'Tarja',ly:'Letra/Texto',img:'Imagem/Vídeo',tm:'Timer',sc:'Placar',lg:'Logo da igreja',cd:'Logo do evento',mu:'Nome da música',cr:'Créditos',qr:'QR Code',tk:'Avisos',rp:'Recado palco'};
+const TAB_LAYERS={musicas:['ly','mu'],biblia:['ly'],nomes:['lt'],textos:['ly','cr'],midia:['img','qr'],logos:['lg','cd'],timer:['tm','cd'],placar:['sc'],avisos:['tk','rp']};
 function canGo(k){return({lg:1,cd:1,mu:!!(cur.kind==='song'||curSong()),sc:1,tm:1,tk:!!DB.avisos.length})[k]}
 async function layerGo(k){if(k==='lg')await churchLive();else if(k==='cd')await evLive();else if(k==='mu'){const sg=cur.kind==='song'?DB.songs.find(x=>x.id===cur.id):curSong();if(sg)showMusic(sg)}
   else if(k==='sc')goLive('sc',scoreData());else if(k==='tm')goLive('tm',startTimerData(DB.timer));else if(k==='tk'){const a=DB.avisos.find(x=>x.id===ui.avisoId)||DB.avisos[0];if(a)goLive('tk',avisoData(a))}
@@ -840,7 +880,8 @@ function send(patch){
   drawMonitors();
   if(conn&&conn.open){const p={...patch};for(const k of ['img','lg'])if(p[k]&&p[k].src&&!isAsset(p[k].src)){p[k]={...p[k]};delete p[k].src}try{conn.send({t:'set',patch:p})}catch(e){}}
 }
-function goLive(layer,data){if(layer==='lt'&&data.cm&&data.cm.logo){pushMedia(data.cm.logo).then(()=>send({[layer]:{...data,on:true}}));return}send({[layer]:{...data,on:true}})}
+let lgAutoT=null;
+function goLive(layer,data){if(layer==='lg'){clearTimeout(lgAutoT);if(+data.dur>0){const key=(data.src||data.id||'')+'|'+data.name;lgAutoT=setTimeout(()=>{if(LIVE.lg.on&&(LIVE.lg.src||LIVE.lg.id||'')+'|'+LIVE.lg.name===key){off('lg');toast('Logo saiu sozinho')}},data.dur*1000)}}if(layer==='lt'&&data.cm&&data.cm.logo){pushMedia(data.cm.logo).then(()=>send({[layer]:{...data,on:true}}));return}send({[layer]:{...data,on:true}})}
 function off(layer){
   if(layer==='ly'&&cur.kind!=='deck')cur={kind:null,id:null,idx:-1};
   if(layer==='img'&&cur.kind==='deck')cur={kind:null,id:null,idx:-1};
@@ -856,7 +897,7 @@ async function take(){
   send(p);refresh();
 }
 function clearText(){GEN++;cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','mu','cr'])if(LIVE[k].on)p[k]={...LIVE[k],on:false};clearTimeout(muTimer);muEnd=0;send(p);refresh();toast('Textos fora do ar (logos e placar continuam)')}
-function clearAll(){GEN++;clearTimeout(VM._vt);cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
+function clearAll(){GEN++;clearTimeout(VM._vt);cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','lg','cr','qr','mu','cd','rp'])p[k]={...LIVE[k],on:false};send(p);refresh();toast('Tudo fora do ar')}
 function refresh(){renderList();if(['musicas','biblia','midia','timer','placar','roteiro'].includes(V()))renderCenter();else drawCrumb()}
 
 /* ---------- itens sequenciais (música, versículo, slide) ---------- */
@@ -879,7 +920,7 @@ async function showItem(kind,id,idx){
   if(x.layer==='ly'){const nx=it[idx+1];data.next=nx&&nx.layer==='ly'?nx.data.text:''}
   if(x.layer==='img'){await loadMedia(data.id);pushMedia(data.id)}
   if(g0!==GEN)return;
-  goLive(x.layer,data);
+  goLive(x.layer,data);if(kind==='bible')bibRec(x);
   setNext();refresh();
   const el=document.querySelector(`.slide[data-i="${idx}"]`);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -1115,7 +1156,7 @@ function renderSide(){
     textos:`<button class="b-acc" id="newItem">+ Novo texto</button>`,
     avisos:`<button class="b-acc" id="newItem">+ Novo aviso</button>`,
     midia:`<button class="b-acc" id="addMedia">+ Imagem / PDF / Vídeo</button>`,
-    biblia:`<button id="impBible">Importar versão (.json)</button>`,
+    biblia:`<button id="impBible">Importar versão (.json ou .xml)</button>`,
     estilo:`<button id="expJson" title="Leva músicas, nomes, programações, modelos, logos e imagens para outro computador">💾 Salvar backup completo</button><button id="impJson">📂 Abrir backup</button>`
   })[ui.tab]||'';
 }
@@ -1250,8 +1291,8 @@ function renderCenter(){setTimeout(drawAir,0);
   }
   if(T==='avisos'){
     const n=ui.avisoId&&ui.avisoId!=='new'?DB.avisos.find(x=>x.id===ui.avisoId):null;
-    H.innerHTML=`<h2>Faixa de avisos</h2><span class="sub">Texto passando na parte de baixo da tela</span>`;
-    B.innerHTML=`<div class="card" style="max-width:760px">
+    H.innerHTML=`<h2>Avisos</h2><span class="sub">Recados rápidos, recado para o palco e faixa de avisos</span>`;
+    B.innerHTML=quickMsgCard()+stageMsgCard()+`<div class="card" style="max-width:760px"><h3 style="margin-bottom:8px">Faixa de avisos</h3>
       <div class="grid2" style="grid-template-columns:200px 1fr"><div><label class="f" style="margin-top:0">Etiqueta</label><input type="text" id="fLab" value="${escH(n?.label??'Avisos')}" placeholder="Avisos"></div>
       <div><label class="f" style="margin-top:0">Velocidade</label><input type="range" id="fSpd" min="50" max="260" step="10" value="${n?.speed||120}"></div></div>
       <label class="f">Texto</label><textarea id="fText" rows="3" placeholder="Ex.: Culto de Natal dia 25 às 19h • Inscrições abertas">${escH(n?.text||'')}</textarea>
@@ -1281,13 +1322,19 @@ function lyrQuick(){const y=DB.style;const opt=(arr,v)=>arr.map(([k,l])=>`<optio
     <div><label class="f">Fonte</label><select data-k="lyfont">${opt(F.map(f=>[f,f]),y.lyfont)}</select></div>
     <div><label class="f">Tamanho <span id="vlyrSize">${y.lyrSize}%</span></label><input type="range" data-k="lyrSize" min="50" max="200" step="5" value="${y.lyrSize}"></div>
     <div><label class="f">Cor</label><div class="colorrow"><input type="color" data-k="lyrColor" value="${y.lyrColor||'#ffffff'}"><div class="swatches">${['#ffffff','#f5b82e','#cfdc2b','#000000'].map(c=>`<i style="background:${c};outline:1px solid #444" data-sw="lyrColor" data-c="${c}"></i>`).join('')}</div></div></div>
-    <div><label class="f">Fundo</label><select data-k="lyrBox">${opt([['sombra','Sem fundo (com sombra)'],['nenhum','Sem fundo e sem sombra'],['caixa','Caixa'],['faixa','Faixa degradê']],y.lyrBox)}</select></div>
+    <div><label class="f">Fundo</label><select data-k="lyrBox">${opt([['sombra','Sem fundo (com sombra)'],['nenhum','Sem fundo e sem sombra'],['caixa','Caixa'],['faixa','Faixa degradê']],y.lyrBox)}</select></div>${lyrShHTML(y)}
     <div><label class="f">Animação</label><select data-k="lyrAnim">${opt([['fade','Suave (fade)'],['nenhuma','Sem animação'],['subir','Subindo'],['zoom','Zoom']],y.lyrAnim||'fade')}</select></div>
     <div><label class="f">Alinhamento</label><select data-k="lyrAlign">${opt([['center','Centro'],['left','Esquerda'],['right','Direita']],y.lyrAlign||'center')}</select></div>
     <div><label class="f">Entrelinha <span id="vlyrLine">${y.lyrLine||1.24}</span></label><input type="range" data-k="lyrLine" min="0.9" max="1.8" step="0.02" value="${y.lyrLine||1.24}"></div>
     <div><label class="chk" style="margin-top:28px"><input type="checkbox" data-k="lyrBold" ${y.lyrBold!==false?'checked':''}> Negrito</label><label class="chk"><input type="checkbox" data-k="lyrUpper" ${y.lyrUpper?'checked':''}> MAIÚSCULAS</label></div>
     <div><label class="chk" style="margin-top:28px"><input type="checkbox" data-k="lyrStroke" ${y.lyrStroke?'checked':''}> Contorno preto</label></div>
   </div><div class="hint">Quer guardar esse visual para usar de novo? Na aba <b>Estilo</b> › Templates › “Salvar o layout atual como template”.</div></div>`}
+function lyrShHTML(y){const on=(y.lyrBox||'sombra')==='sombra';const v=(k,d)=>y[k]??d;
+  return`<div class="shbox${on?'':' dim'}"><label class="f">Sombra ${on?'':'<span style="text-transform:none;font-weight:500">(escolha “Sem fundo (com sombra)” para usar)</span>'}</label>
+  <div class="shgrid"><div class="colorrow"><input type="color" data-k="lyrShC" value="${v('lyrShC','#000000')}" title="Cor da sombra"></div>
+  <div><span class="shl">Força <b id="vlyrShA">${v('lyrShA',90)}%</b></span><input type="range" data-k="lyrShA" min="0" max="100" step="5" value="${v('lyrShA',90)}"></div>
+  <div><span class="shl">Espalhar <b id="vlyrShB">${v('lyrShB',18)}px</b></span><input type="range" data-k="lyrShB" min="0" max="40" step="1" value="${v('lyrShB',18)}"></div>
+  <div><span class="shl">Descer <b id="vlyrShD">${v('lyrShD',4)}px</b></span><input type="range" data-k="lyrShD" min="0" max="20" step="1" value="${v('lyrShD',4)}"></div></div></div>`}
 function creditsCard(){const c=DB.credits;return`<div class="card" style="max-width:760px"><h3>Créditos rolando (fim do culto, espetáculo)</h3>
   <div class="hint" style="margin-top:0">Uma linha por pessoa. Use “Função: Nome” para a função aparecer em cima, pequena. Linha em branco dá um espaço.</div>
   <div class="grid2"><div><label class="f">Título</label><input type="text" id="crTitle" value="${escH(c.title)}"></div><div><label class="f">Velocidade</label><input type="range" id="crSpeed" min="30" max="160" step="5" value="${c.speed}"></div></div>
@@ -1528,8 +1575,8 @@ function normBible(o,name){
   return books;
 }
 $('#fileBible').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;busy('Lendo Bíblia…');
-  try{const o=JSON.parse(await f.text());const books=normBible(o);if(books.length<1)throw 0;
-    const name=(prompt('Nome da versão (aparece junto da referência, ex.: NVI, ARA, ACF):',baseName(f).toUpperCase())||baseName(f)).trim();
+  try{const txt=await f.text();let books,sug=baseName(f).toUpperCase();if(/^\s*</.test(txt)){const z=parseZefania(txt);if(!z)throw 0;books=z.books;if(z.title)sug=z.title}else books=normBible(JSON.parse(txt));if(books.length<1)throw 0;
+    const name=(prompt('Nome da versão (aparece junto da referência, ex.: NVI, ARA, ACF):',sug)||sug).trim();
     const id=uid();await idbPut('bible',id,books);DB.bibles.push({id,name});save();busy();selectBible(id);toast(`${name}: ${books.length} livros`)}
   catch(err){busy();toast('Não reconheci esse arquivo de Bíblia',3000)}};
 async function selectBible(id){busy('Abrindo…');const data=await idbGet('bible',id);busy();if(!data){toast('Versão não encontrada');return}
@@ -1581,7 +1628,7 @@ function renderBible(){
     <div class="hint" style="margin-top:10px">NVI, ARA, NAA etc. têm direitos das editoras: se a igreja tiver o arquivo .json (licenciado), importe aqui — fica só neste computador.</div></div>`;
     if(!DB.bibles.length&&!ui._bibAuto){ui._bibAuto=1;installBuiltinBible('blivre','Bíblia Livre',true)}return}
   H.innerHTML=`<div class="bibq-wrap"><input type="text" id="bibQ" value="${escH(bibQ)}" placeholder="Digite: e → Eclesiastes · jo 3 16 · sl 23" autocomplete="off"><div class="bibsteps" id="bibSteps"></div></div>
-    <select id="bibVer" style="max-width:170px" title="Versão">${DB.bibles.map(b=>`<option value="${b.id}"${b.id===BIB.ver?' selected':''}>${escH(b.name)}</option>`).join('')}${BUILTIN_BIB.filter(([c])=>!DB.bibles.some(b=>b.code===c)).map(([c,n])=>`<option value="inst:${c}">+ ${n}</option>`).join('')}<option value="imp">+ Importar .json…</option></select>
+    <select id="bibVer" style="max-width:170px" title="Versão">${DB.bibles.map(b=>`<option value="${b.id}"${b.id===BIB.ver?' selected':''}>${escH(b.name)}</option>`).join('')}${BUILTIN_BIB.filter(([c])=>!DB.bibles.some(b=>b.code===c)).map(([c,n])=>`<option value="inst:${c}">+ ${n}</option>`).join('')}<option value="imp">+ Importar arquivo (.json ou Zefania .xml)…</option></select>
     <button id="bibLook" class="${ui.bibLook?'b-acc':''}">🎨 Modelo do versículo</button>
     <span class="sub">Dividir</span><select id="bibWords" style="max-width:110px" title="Dividir versículo longo">${[[0,'Não'],[15,'15 palavras'],[20,'20 palavras'],[25,'25 palavras'],[35,'35 palavras']].map(([v,l])=>`<option value="${v}"${+DB.cfg.verseWords===v?' selected':''}>${l}</option>`).join('')}</select>`;
   renderBibleBody();setTimeout(()=>{const q=$('#bibQ');if(q&&document.activeElement!==q&&!ui.bibLook){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
@@ -1597,12 +1644,12 @@ function renderBibleBody(){const B=$('#secBody');if(!BIB.data)return;setTimeout(
   const plH=`<div class="vpl"><div class="row" style="align-items:center"><b style="flex:1">📖 Playlist de versículos</b><button class="b-sm b-acc" id="vpAdd" title="Adiciona a passagem marcada (ou o capítulo)">+ Adicionar</button></div>
     ${vp.length?vp.map((p,i)=>`<div class="vpi" data-vp="${i}"><span class="no">${i+1}</span><span class="t">${escH(vpLabel(p))}</span><button class="b-sm b-ghost" data-vpx="${i}" title="Tirar da playlist">✕</button></div>`).join(''):'<div class="sub" style="padding:8px 2px">Marque um versículo (ex.: jo 3 16) e clique em + Adicionar. Clique num item para abrir.</div>'}</div>`;
   B.innerHTML=`${ui.bibLook?bibLookCard():''}<div class="bibwrap"><div style="flex:1;min-width:0">${grid}${chs}
-    <div class="sub" style="margin:8px 0">${escH(bk.name)} ${BIB.ch+1} · clique = prévia · duplo clique = no ar</div><div class="slides">${vs}<div class="slide blank" data-blank="ly">⬛ Tirar texto do ar</div></div></div>${plH}</div>`}
+    <div class="sub" style="margin:8px 0">${escH(bk.name)} ${BIB.ch+1} · clique = prévia · duplo clique = no ar</div><div class="slides">${vs}<div class="slide blank" data-blank="ly">⬛ Tirar texto do ar</div></div></div><div class="bibside">${plH}${bibSideH()}</div></div>`}
 const BIB_DEF={own:true,layout:'normal',pos:'inferior',box:'sombra',font:'',size:90,color:'#ffffff',bold:true,align:'center',width:88,y:60,line:1.24,refColor:'',refSize:100,refPos:'abaixo',upper:false,stroke:false,anim:'fade'};
 function bibStyle(){return{...BIB_DEF,...(DB.style.bib||{})}}
 DB.styleModels=DB.styleModels||{bib:[],lyr:[]};
 function modelBar(kind){const L=DB.styleModels[kind]||[];return`<div class="mbar"><span class="sub">Meus modelos:</span>${L.length?L.map(m=>`<span class="mchip" data-mk="${kind}" data-mid="${m.id}" title="Clique para usar">${escH(m.name)}<i data-mdel="${m.id}" title="Excluir">✕</i></span>`).join(''):'<span class="sub" style="opacity:.7">nenhum ainda</span>'}<button class="b-sm b-acc" data-msave="${kind}">💾 Salvar como modelo</button></div>`}
-const LYR_KEYS=['lyfont','lyrSize','lyrPos','lyrBox','lyrUpper','lyrAnim','lyrColor','lyrBold','lyrStroke','lyrAlign','lyrY','lyrWidth','lyrLine','lyrSpacing','animOut'];
+const LYR_KEYS=['lyrShC','lyrShA','lyrShB','lyrShD','lyfont','lyrSize','lyrPos','lyrBox','lyrUpper','lyrAnim','lyrColor','lyrBold','lyrStroke','lyrAlign','lyrY','lyrWidth','lyrLine','lyrSpacing','animOut'];
 document.addEventListener('click',e=>{const sv=e.target.closest('[data-msave]');const del=e.target.closest('[data-mdel]');const ch=e.target.closest('[data-mid]');
   if(sv){const k=sv.dataset.msave;const n=prompt('Nome do modelo (ex.: Letra Culto Jovem, Versículo Tela Dividida):');if(!n)return;const v=k==='bib'?bibStyle():Object.fromEntries(LYR_KEYS.map(x=>[x,DB.style[x]]));
     DB.styleModels[k].push({id:uid(),name:n.trim(),v});save();toast('💾 Modelo “'+n.trim()+'” salvo');renderCenter();return}
@@ -1617,6 +1664,10 @@ function bibLookCard(){const b=bibStyle();const sel=(k,a)=>`<select data-bb="${k
     <div><label class="f">Layout</label>${sel('layout',[['normal','Normal (como a letra)'],['terco','Faixa no terço inferior'],['dir','Tela dividida — direita'],['esq','Tela dividida — esquerda']])}</div>
     <div><label class="f">Posição</label>${sel('pos',[['inferior','Embaixo'],['centro','Centro'],['topo','Em cima']])}</div>
     <div><label class="f">Fundo</label>${sel('box',[['nenhum','Sem fundo'],['sombra','Sombra'],['caixa','Caixa'],['faixa','Faixa escura']])}</div>
+    <div class="shbox${b.box==='sombra'?'':' dim'}" style="grid-column:span 2"><label class="f">Sombra ${b.box==='sombra'?'':'<span style="text-transform:none;font-weight:500">(escolha Fundo: Sombra)</span>'}</label><div class="shgrid"><div class="colorrow"><input type="color" data-bb="shC" value="${b.shC||'#000000'}" title="Cor da sombra"></div>
+    <div><span class="shl">Força <b id="bbv-shA">${b.shA??90}%</b></span><input type="range" data-bb="shA" min="0" max="100" step="5" value="${b.shA??90}"></div>
+    <div><span class="shl">Espalhar <b id="bbv-shB">${b.shB??18}px</b></span><input type="range" data-bb="shB" min="0" max="40" step="1" value="${b.shB??18}"></div>
+    <div><span class="shl">Descer <b id="bbv-shD">${b.shD??4}px</b></span><input type="range" data-bb="shD" min="0" max="20" step="1" value="${b.shD??4}"></div></div></div>
     <div><label class="f">Fonte</label>${sel('font',[['','Mesma da letra'],...FONTS.map(f=>[f,f])])}</div>
     ${rg('size',40,180,5,'Tamanho','%')}
     <div><label class="f">Cor do texto</label><input type="color" data-bb="color" value="${b.color}"></div>
@@ -1630,7 +1681,7 @@ function bibLookCard(){const b=bibStyle();const sel=(k,a)=>`<select data-bb="${k
     <div><label class="chk" style="margin-top:28px"><input type="checkbox" data-bb="upper" ${b.upper?'checked':''}> MAIÚSCULAS</label><label class="chk"><input type="checkbox" data-bb="stroke" ${b.stroke?'checked':''}> Contorno</label></div>
   </div></div>`}
 $('#secBody').addEventListener('input',e=>{if(V()!=='biblia')return;const k=e.target.dataset.bb;if(!k)return;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.type==='range')v=+v;if(k==='bold')v=v==='true';
-  setStyle('bib',{...bibStyle(),[k]:v});const l=$('#bbv-'+k);if(l)l.textContent=v+({size:'%',width:'%',refSize:'%',y:'px'}[k]||'');if(k==='own'){renderBibleBody()}bibSample()});
+  setStyle('bib',{...bibStyle(),[k]:v});const l=$('#bbv-'+k);if(l)l.textContent=v+({size:'%',width:'%',refSize:'%',y:'px',shA:'%',shB:'px',shD:'px'}[k]||'');if(k==='own'||k==='box'){renderBibleBody()}bibSample()});
 $('#secHead').addEventListener('click',e=>{if(V()!=='biblia')return;if(e.target.id==='bibLook'){ui.bibLook=!ui.bibLook;renderBible();if(ui.bibLook)bibSample()}});
 $('#secBody').addEventListener('click',e=>{if(V()==='biblia'&&e.target.id==='bibLookX'){ui.bibLook=false;renderBible()}});
 function vpLabel(p){const b=BIB.data&&BIB.data[p.b];return(b?b.name:'?')+' '+(p.ch+1)+(p.v1?':'+p.v1+(p.v2&&p.v2!==p.v1?'-'+p.v2:''):'')}
@@ -1861,7 +1912,7 @@ $('#secBody').addEventListener('click',async e=>{if(V()!=='logos')return;const b
   if(b.dataset.rotev){const ev=curEvent();addToRot('event',ev.id,ev.name)}});
 /* ================= TIMER ================= */
 function startTimerData(t){
-  const o={mode:t.mode,label:t.label||'',pos:t.pos||'dir',endText:t.endText||'00:00',secs:!!t.secs,running:true};
+  const o={mode:t.mode,label:t.label||'',pos:t.pos||'dir',endText:t.endText||'00:00',secs:!!t.secs,running:true,onEnd:t.onEnd||'fica'};
   if(t.mode==='regressivo'){o.total=Math.round((+t.min||0)*60000);o.endAt=Date.now()+o.total;o.mode='regressivo'}
   else if(t.mode==='ate'){const[h,m]=String(t.at||'19:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);o.endAt=d.getTime();o.total=o.endAt-Date.now();o.mode='regressivo'}
   else if(t.mode==='cronometro'){o.startAt=Date.now();o.acc=0}
@@ -1908,7 +1959,7 @@ function eventCard(){const ev=curEvent();if(!ev)return'';const cnt=ev.count!==fa
   <input type="file" id="evLogoFile" accept="image/*" hidden></div>`}
 /* ---- logo da igreja ---- */
 function churchSrcId(){const c=DB.cfg.logo;return c.custom||c.src||'assets/logo-igreja.png'}
-function churchData(){const c=DB.cfg.logo;const id=churchSrcId();return{...(isAsset(id)?{src:id}:{id}),pos:c.pos,size:c.size,opacity:c.opacity??1,anim:c.anim||'fade',name:'Logo da igreja'}}
+function churchData(){const c=DB.cfg.logo;const id=churchSrcId();return{...(isAsset(id)?{src:id}:{id}),pos:c.pos,size:c.size,opacity:c.opacity??1,anim:c.anim||'fade',dur:+c.dur||0,name:'Logo da igreja'}}
 async function churchPrev(){const d=churchData();if(d.id){await loadMedia(d.id);d.src=MEDIA[d.id]}PREV={lg:d};drawMonitors()}
 async function churchLive(){const d=churchData();if(d.id){await loadMedia(d.id);await pushMedia(d.id)}goLive('lg',d)}
 function churchCard(){const c=DB.cfg.logo;const L=LIVE.lg.on&&LIVE.lg.name==='Logo da igreja';
@@ -1918,7 +1969,8 @@ function churchCard(){const c=DB.cfg.logo;const L=LIVE.lg.on&&LIVE.lg.name==='Lo
   <div class="grid2"><div><label class="f">Canto</label><div class="seg" id="chPos">${[['se','↖'],['sd','↗'],['ie','↙'],['id','↘']].map(([k,l])=>`<button data-v="${k}" class="${c.pos===k?'on':''}">${l}</button>`).join('')}</div></div>
     <div><label class="f">Animação</label><select data-ch="anim">${optH(ANIM_OPT,c.anim||'fade')}</select></div>
     <div><label class="f">Tamanho <span id="chSzV">${c.size}px</span></label><input type="range" data-ch="size" min="30" max="320" step="2" value="${c.size}"></div>
-    <div><label class="f">Transparência <span id="chOpV">${Math.round((c.opacity??1)*100)}%</span></label><input type="range" data-ch="opacity" min="0.1" max="1" step="0.05" value="${c.opacity??1}"></div></div>
+    <div><label class="f">Transparência <span id="chOpV">${Math.round((c.opacity??1)*100)}%</span></label><input type="range" data-ch="opacity" min="0.1" max="1" step="0.05" value="${c.opacity??1}"></div>
+    <div><label class="f">Sair sozinho depois de</label><select data-ch="dur">${optH([['0','Fica até tirar'],['10','10 segundos'],['20','20 segundos'],['30','30 segundos'],['60','1 minuto'],['120','2 minutos'],['300','5 minutos']],String(+c.dur||0))}</select></div></div>
   <div class="acts"><button class="b-prev big" id="chPrev">Prévia</button><button class="b-live big" id="chGo">▶ No ar</button>${L?'<button id="chOff">Tirar</button>':''}<button data-openpos="lg">✥ Mover na tela</button></div>
   <input type="file" id="chLogoFile" accept="image/*" hidden></div>`}
 DB.logoLib=DB.logoLib||[{id:'L1',name:'Grande Circular (branco)',m:'assets/logo-igreja.png'},{id:'L2',name:'Sonho de Natal',m:'assets/sonho-de-natal.png'}];
@@ -2037,7 +2089,7 @@ async function cutBg(srcId){const src=srcId&&(isAsset(srcId)?srcId:await loadMed
 function evPrev(){const d=evData(curEvent());if(!d)return;if(d.logo&&!MEDIA[d.logo])loadMedia(d.logo).then(()=>{PREV={cd:{...evData(curEvent()),src:MEDIA[d.logo]}};drawMonitors()});PREV={cd:{...d,src:d.src||srcOf(d.logo)}};drawMonitors()}
 async function evLive(){const d=evData(curEvent());if(d.logo){await loadMedia(d.logo);await pushMedia(d.logo)}goLive('cd',d)}
 function stoppedTimer(f){const o=startTimerData(f);o.running=false;if(o.mode==='regressivo'){o.remain=o.total||Math.max(0,o.endAt-Date.now())}else if(o.mode==='cronometro'){o.acc=0}return o}
-function timerForm(){const t=DB.timer;return{mode:t.mode,min:+$('#tMin')?.value||t.min,at:$('#tAt')?.value||t.at,label:$('#tLab').value,pos:t.pos,endText:$('#tEnd')?.value??t.endText,secs:$('#tSecs')?.checked}}
+function timerForm(){const t=DB.timer;return{mode:t.mode,min:+$('#tMin')?.value||t.min,at:$('#tAt')?.value||t.at,label:$('#tLab').value,pos:t.pos,endText:$('#tEnd')?.value??t.endText,secs:$('#tSecs')?.checked,onEnd:$('#tOnEnd')?.value??t.onEnd??'fica'}}
 function renderTimer(){
   const t=DB.timer;const L=LIVE.tm;setTimeout(()=>{if(V()==='timer'&&!PREV.tm&&!PREV.cd){PREV={tm:stoppedTimer(t)};drawMonitors()}},0);
   $('#secHead').innerHTML=`<h2>Timer</h2><span class="sub">Contagem regressiva, cronômetro ou relógio</span>`;
@@ -2049,7 +2101,7 @@ function renderTimer(){
       ${t.mode==='ate'?`<div><label class="f">Termina às</label><input type="time" id="tAt" value="${t.at}"></div>`:''}
       <div style="grid-column:span ${t.mode==='cronometro'||t.mode==='relogio'?3:2}"><label class="f">Texto em cima (opcional)</label><input type="text" id="tLab" value="${escH(t.label)}" placeholder="Ex.: O culto começa em"></div>
     </div>
-    ${t.mode==='regressivo'||t.mode==='ate'?`<label class="f">Ao chegar no zero, mostrar</label><input type="text" id="tEnd" value="${escH(t.endText)}" placeholder="00:00 (ou ex.: É hora!)" style="max-width:320px">`:''}
+    ${t.mode==='regressivo'||t.mode==='ate'?`<label class="f">Ao chegar no zero, mostrar</label><input type="text" id="tEnd" value="${escH(t.endText)}" placeholder="00:00 (ou ex.: É hora!)" style="max-width:320px"><label class="f">Depois de zerar</label><select id="tOnEnd" style="max-width:320px">${optH([['fica','Fica na tela mostrando o texto acima'],['tira','Sai do ar sozinho (5 s depois)'],['proximo','Chama o próximo item do roteiro']],t.onEnd||'fica')}</select>`:''}
     ${t.mode==='relogio'?`<label class="chk"><input type="checkbox" id="tSecs" ${t.secs?'checked':''}> Mostrar segundos</label>`:''}
     <label class="f">Posição</label><div class="seg" id="tPos">${[['dir','Canto direito'],['esq','Canto esquerdo'],['centro','Centro grande'],['tela','Tela cheia']].map(([k,l])=>`<button data-v="${k}" class="${t.pos===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="bigclock" id="tLiveVal" style="${L.on?'':'color:var(--mu)'}">${L.on?'':'—'}</div>
@@ -2060,7 +2112,7 @@ function renderTimer(){
     <div class="hint">Exemplos: 5 min antes do culto (“O culto começa em”), tempo do pregador no retorno, gincana. O timer roda na saída: se este computador travar, ele continua contando.</div></div>`;
 }
 $('#secBody').addEventListener('click',e=>{if(V()!=='timer')return;const b=e.target.closest('button');if(!b)return;const t=DB.timer;
-  const keep=()=>{const f=timerForm();Object.assign(t,{min:f.min,at:f.at,label:f.label,endText:f.endText,secs:f.secs});save()};
+  const keep=()=>{const f=timerForm();Object.assign(t,{min:f.min,at:f.at,label:f.label,endText:f.endText,secs:f.secs,onEnd:f.onEnd});save()};
   if(b.dataset.tm){keep();t.mode=b.dataset.tm;save();renderTimer();PREV={tm:stoppedTimer(timerForm())};drawMonitors();return}
   if(b.closest('#tPos')){keep();t.pos=b.dataset.v;save();if(LIVE.tm.on)goLive('tm',{...LIVE.tm,pos:t.pos});renderTimer();PREV={tm:stoppedTimer(timerForm())};drawMonitors();return}
   if(b.id==='tPrevB'){keep();PREV={tm:stoppedTimer(timerForm())};drawMonitors()}
@@ -2192,7 +2244,7 @@ function renderStyle(){
   </div>
   <div class="card"><h3>Letras e textos</h3>
     <div class="grid3">
-      <div><label class="f">Fundo</label><select data-k="lyrBox">${opt([['sombra','Sem fundo (com sombra)'],['nenhum','Sem fundo e sem sombra'],['caixa','Caixa'],['faixa','Faixa degradê']],y.lyrBox)}</select></div>
+      <div><label class="f">Fundo</label><select data-k="lyrBox">${opt([['sombra','Sem fundo (com sombra)'],['nenhum','Sem fundo e sem sombra'],['caixa','Caixa'],['faixa','Faixa degradê']],y.lyrBox)}</select></div>${lyrShHTML(y)}
       <div><label class="f">Posição</label><select data-k="lyrPos">${opt([['inferior','Embaixo'],['centro','Centro'],['topo','Em cima']],y.lyrPos)}</select></div>
       <div><label class="f">Fonte</label><select data-k="lyfont">${opt(FONTS.map(f=>[f,f]),y.lyfont)}</select></div>
     </div>
@@ -2270,7 +2322,7 @@ function miniPreset(k){
 }
 let stT;
 function setStyle(k,v){DB.style[k]=v;DB.style.ts=Date.now();const pg=curProg();if(pg)pg.style={...DB.style};save();
-  const lab=$('#v'+k);if(lab)lab.textContent=['margin','lyrSpacing','lyrY'].includes(k)?v+'px':k==='speed'?v+'×':k==='lyrLine'?v:v+'%';
+  const lab=$('#v'+k);if(lab)lab.textContent=['margin','lyrSpacing','lyrY','lyrShB','lyrShD'].includes(k)?v+'px':k==='speed'?v+'×':k==='lyrLine'?v:v+'%';
   LIVE.style=DB.style;drawMonitors();clearTimeout(stT);stT=setTimeout(()=>send({style:DB.style}),120)}
 $('#secBody').addEventListener('input',e=>{if(V()!=='estilo'||!cmEdit)return;const m=DB.models.find(x=>x.id===cmEdit);if(!m)return;
   const k=e.target.dataset.cm,kt=e.target.dataset.cmt;
@@ -2374,6 +2426,115 @@ addEventListener('keydown',e=>{
 });
 
 
+
+/* ---------------- ícones de traço no lugar de emoji ---------------- */
+const ICP={
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 1 0 0 20c1 0 1.5-.8 1.5-1.6 0-.9-.9-1.4-.9-2.3 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.9-4.5-8.5-10-8.5Z"/>',
+ save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+ film:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+ church:'<path d="M12 2v4M10 4h4M6 22V11l6-5 6 5v11M2 22h20M10 22v-5h4v5"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ rec:'<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>',
+ pipette:'<path d="m2 22 1-1h3l9-9M3 21v-3l9-9M15 6l3.4-3.4a2.1 2.1 0 0 1 3 3L18 9l.4.4a2.1 2.1 0 0 1-3 3l-3.8-3.8a2.1 2.1 0 0 1 3-3z"/>',
+ type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+ score:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 6v12"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eraser:'<path d="m7 21-4-4a2 2 0 0 1 0-2.8L13.2 4a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L12 21M22 21H7M5 11l9 9"/>',
+ brush:'<path d="M9.1 13.4 18 4.5a2.1 2.1 0 0 1 3 3l-8.9 8.9M7 14a3 3 0 0 0-3 3c0 1.3-1 2-2 2 1 1.5 2.5 2 4 2a4 4 0 0 0 4-4 3 3 0 0 0-3-3z"/>',
+ wand:'<path d="m15 4 5 5M3 21 16.5 7.5M14 2v2M20 8h2M17 3l1-1M21 7l1-1"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ mega:'<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a3 3 0 0 1 0 6"/>',
+ vol:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+ phones:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
+ clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4M10 2h4"/>',
+ move:'<path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/>',
+ cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+ pencil:'<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ keyb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+ folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+ tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+ mute:'<path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/>',
+ books:'<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15-3.5 1z"/>',
+ ok:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'};
+const EMO={'🎵':'music','♪':'music','🎨':'palette','💾':'save','👤':'user','📋':'clip','📖':'book','🖼':'image','🎬':'film','🎄':'cal','📅':'cal','⛪':'church','❓':'help','🔗':'link','🔴':'rec','🟢':'rec','💧':'pipette','🔤':'type','⚽':'score','👁':'eye','🧽':'eraser','🖌':'brush','🪄':'wand','⭐':'star','★':'star','⏳':'timer','📢':'mega','🔊':'vol','🎧':'phones','⏰':'clock','⏱':'timer','✥':'move','✂':'cut','✎':'pencil','✏':'pencil','⚙':'gear','🗑':'trash','▦':'grid','⌨':'keyb','📂':'folder','📁':'folder','⬛':'stop','🏆':'trophy','🏷':'tag','🔇':'mute','📚':'books','👍':'ok','🎤':'mic','🚫':'ban'};
+const EMO_RE=new RegExp('('+Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?\\s?','gu');
+const icSvg=n=>`<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
+function iconize(root){if(!root||root.nodeType!==1&&root.nodeType!==9)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{EMO_RE.lastIndex=0;return EMO_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(t=>{const par=t.parentNode;if(!par)return;const tag=par.nodeName;
+    if(tag==='OPTION'||tag==='TEXTAREA'||tag==='TITLE'||tag==='SCRIPT'||tag==='STYLE'||par.closest&&par.closest('#toast,.slide .t-raw')){t.nodeValue=t.nodeValue.replace(EMO_RE,'');return}
+    const frag=document.createDocumentFragment();let last=0,s=t.nodeValue;EMO_RE.lastIndex=0;let m;
+    while((m=EMO_RE.exec(s))){if(m.index>last)frag.appendChild(document.createTextNode(s.slice(last,m.index)));const sp=document.createElement('span');sp.className='icw'+(m.index+m[0].length>=s.length&&!(t.nextSibling&&t.nextSibling.textContent&&t.nextSibling.textContent.trim())?' end':'');sp.innerHTML=icSvg(EMO[m[1]]);frag.appendChild(sp);last=m.index+m[0].length}
+    if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));par.replaceChild(frag,t)});
+  root.querySelectorAll&&root.querySelectorAll('[title],[placeholder]').forEach(el=>{['title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v){EMO_RE.lastIndex=0;if(EMO_RE.test(v))el.setAttribute(a,v.replace(EMO_RE,''))}})})}
+iconize(document.body);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1)iconize(n);else if(n.nodeType===3&&n.parentNode&&n.parentNode.nodeType===1){EMO_RE.lastIndex=0;if(EMO_RE.test(n.nodeValue))iconize(n.parentNode)}}}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------------- mensagens rápidas com campos ---------------- */
+const QM_DEF=[{id:'qm1',name:'Chamar pessoa',t:'{função} {nome}, favor comparecer {local}.'},{id:'qm2',name:'Carro',t:'Proprietário do veículo {modelo} {cor}, placa {placa}, favor comparecer à recepção.'},{id:'qm3',name:'Kids',t:'Pais ou responsáveis por {criança}, favor comparecer ao Kids.'},{id:'qm4',name:'Berçário',t:'Responsável por {criança}, favor comparecer ao berçário.'}];
+DB.quickMsgs=DB.quickMsgs||QM_DEF.map(x=>({...x}));DB.qmVals=DB.qmVals||{};
+const qmFields=t=>[...new Set((t.match(/\{([^}]+)\}/g)||[]).map(x=>x.slice(1,-1)))];
+function qmText(m){return m.t.replace(/\{([^}]+)\}/g,(_,k)=>(DB.qmVals[k]||'').trim()||'___').replace(/\s+/g,' ').trim()}
+function qmData(m){const base=DB.avisos[0]?avisoData(DB.avisos[0]):{};return{...base,text:qmText(m),label:'ATENÇÃO',mode:'fixo',dur:0,speed:base.speed||1}}
+function quickMsgCard(){const sel=DB.quickMsgs.find(x=>x.id===ui.qm)||DB.quickMsgs[0];if(sel)ui.qm=sel.id;const on=LIVE.tk.on&&LIVE.tk.label==='ATENÇÃO';
+  return`<div class="card" style="max-width:760px"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Recado rápido</h3><button class="b-sm b-ghost" id="qmNew">+ Novo modelo</button></div>
+  <div class="hint" style="margin-top:2px">Escolha o modelo, preencha os campos e mande. Aparece na faixa de avisos, parado.</div>
+  <div class="qmchips">${DB.quickMsgs.map(m=>`<button class="b-sm${m.id===ui.qm?' b-acc':''}" data-qm="${m.id}">${escH(m.name)}</button>`).join('')}</div>
+  ${sel?`<div class="qmfields">${qmFields(sel.t).map(k=>`<div><label class="f">${escH(k)}</label><input type="text" data-qmv="${escH(k)}" value="${escH(DB.qmVals[k]||'')}"></div>`).join('')}</div>
+  <div class="qmprev" id="qmPrev">${escH(qmText(sel))}</div>
+  <div class="acts"><button class="b-prev big" id="qmPrevB">Prévia</button><button class="b-live big" id="qmGo">▶ Mandar recado</button>${on?'<button id="qmOff">Tirar</button>':''}<button class="b-ghost" id="qmEdit">Editar modelo</button>${sel.id.startsWith('qm')&&QM_DEF.some(x=>x.id===sel.id)?'':'<button class="b-ghost" id="qmDel" style="color:var(--live)">Excluir modelo</button>'}</div>`:''}</div>`}
+function stageMsgCard(){const on=LIVE.rp.on;return`<div class="card" style="max-width:760px"><h3>Recado para o palco</h3><div class="hint" style="margin-top:2px">Só aparece na saída <b>Retorno (palco)</b>. A transmissão não vê.</div>
+  <div class="row" style="margin-top:10px"><input type="text" id="rpText" value="${escH(DB.rpText||'')}" placeholder="Ex.: mais uma vez o refrão · 2 minutos · pode encerrar"><button class="b-live" id="rpGo" style="flex:0 0 auto">${on?'Atualizar':'▶ Mostrar no palco'}</button>${on?'<button id="rpOff" style="flex:0 0 auto">Tirar</button>':''}</div>
+  <div class="qmchips" style="margin-top:8px">${['Mais uma vez o refrão','Pode encerrar','2 minutos','5 minutos','Volta do começo'].map(t=>`<button class="b-sm" data-rpq="${escH(t)}">${escH(t)}</button>`).join('')}</div></div>`}
+document.addEventListener('click',e=>{if(V()!=='avisos')return;const q=e.target.closest('[data-qm]');if(q){ui.qm=q.dataset.qm;renderCenter();return}
+  const m=DB.quickMsgs.find(x=>x.id===ui.qm);const id=e.target.id;
+  if(id==='qmPrevB'&&m){PREV={tk:qmData(m)};drawMonitors()}
+  if(id==='qmGo'&&m){goLive('tk',qmData(m));refresh();renderCenter()}
+  if(id==='qmOff'){off('tk');renderCenter()}
+  if(id==='qmNew'){const n=prompt('Nome do modelo (ex.: Som, Recepção):');if(!n)return;const t=prompt('Texto do recado. Coloque os campos entre chaves, ex.:\n{nome}, favor ir até {local}.','{nome}, favor comparecer {local}.');if(!t)return;const x={id:uid(),name:n.trim(),t:t.trim()};DB.quickMsgs.push(x);ui.qm=x.id;save();renderCenter()}
+  if(id==='qmEdit'&&m){const t=prompt('Texto do recado (campos entre chaves):',m.t);if(t==null)return;m.t=t.trim()||m.t;const n=prompt('Nome do modelo:',m.name);if(n)m.name=n.trim();save();renderCenter()}
+  if(id==='qmDel'&&m){if(!confirm('Excluir o modelo “'+m.name+'”?'))return;DB.quickMsgs=DB.quickMsgs.filter(x=>x!==m);ui.qm=null;save();renderCenter()}
+  const rq=e.target.closest('[data-rpq]');if(rq){$('#rpText').value=rq.dataset.rpq;DB.rpText=rq.dataset.rpq;save();goLive('rp',{text:rq.dataset.rpq});refresh();renderCenter()}
+  if(id==='rpGo'){const t=$('#rpText').value.trim();if(!t){toast('Escreva o recado');return}DB.rpText=t;save();goLive('rp',{text:t});refresh();renderCenter();toast('Recado no palco')}
+  if(id==='rpOff'){off('rp');renderCenter()}});
+document.addEventListener('input',e=>{if(V()!=='avisos')return;const k=e.target.dataset.qmv;if(k==null)return;DB.qmVals[k]=e.target.value;save();const m=DB.quickMsgs.find(x=>x.id===ui.qm);const pv=$('#qmPrev');if(m&&pv)pv.textContent=qmText(m)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rpText'){e.preventDefault();e.stopImmediatePropagation();$('#rpGo').click()}},true);
+
+/* ---------------- Bíblia: histórico e favoritos ---------------- */
+DB.bibHist=DB.bibHist||[];DB.bibFav=DB.bibFav||[];
+function bibRec(it){if(!it)return;const e={b:BIB.book,ch:BIB.ch,v1:it.v,v2:it.v};DB.bibHist=[e,...DB.bibHist.filter(x=>!(x.b===e.b&&x.ch===e.ch&&x.v1===e.v1))].slice(0,15);save()}
+function bibOpen(p){BIB.book=p.b;BIB.ch=p.ch;BIB.mark=p.v1?[p.v1,p.v2||p.v1]:null;bibQ=ABR[p.b]+' '+(p.ch+1)+(p.v1?' '+p.v1+(p.v2&&p.v2!==p.v1?'-'+p.v2:''):'');cur.kind==='bible'&&(cur={kind:null,id:null,idx:-1});renderBible();
+  const its=bibleItems();const idx=p.v1?its.findIndex(y=>y.v===p.v1):0;if(idx>=0){PREV={ly:its[idx].data,_next:{kind:'bible',id:'b',idx,b:BIB.book+':'+BIB.ch}};drawMonitors();renderBibleBody()}}
+function bibSideH(){const L=(arr,attr,x)=>arr.length?arr.map((p,i)=>`<div class="vpi" data-${attr}="${i}"><span class="t">${escH(vpLabel(p))}</span>${x?`<button class="b-sm b-ghost" data-${attr}x="${i}" title="Tirar">✕</button>`:''}</div>`).join(''):'';
+  return`<div class="vpl"><div class="row" style="align-items:center"><b style="flex:1">★ Favoritos</b><button class="b-sm" id="bfAdd" title="Guarda a passagem marcada">+ Favoritar</button></div>${L(DB.bibFav,'bf',1)||'<div class="sub" style="padding:6px 2px">Os versículos que vocês usam sempre.</div>'}</div>
+  <div class="vpl"><b>Histórico</b>${L(DB.bibHist,'bh',0)||'<div class="sub" style="padding:6px 2px">O que foi ao ar aparece aqui.</div>'}</div>`}
+document.addEventListener('click',e=>{if(V()!=='biblia')return;const h=e.target.closest('[data-bh]'),f=e.target.closest('[data-bf]'),fx=e.target.closest('[data-bfx]');
+  if(fx){e.stopPropagation();DB.bibFav.splice(+fx.dataset.bfx,1);save();renderBibleBody();return}
+  if(h){bibOpen(DB.bibHist[+h.dataset.bh]);return}if(f){bibOpen(DB.bibFav[+f.dataset.bf]);return}
+  if(e.target.id==='bfAdd'){const its=bibleItems();const m=BIB.mark||(PREV._next&&PREV._next.kind==='bible'?[its[PREV._next.idx].v,its[PREV._next.idx].v]:null);if(!m){toast('Marque um versículo primeiro');return}const x={b:BIB.book,ch:BIB.ch,v1:m[0],v2:m[1]};if(!DB.bibFav.some(y=>y.b===x.b&&y.ch===x.ch&&y.v1===x.v1&&y.v2===x.v2))DB.bibFav.unshift(x);save();renderBibleBody();toast('Nos favoritos')}});
+
+/* ---------------- Bíblia Zefania (XML) ---------------- */
+function parseZefania(txt){const doc=new DOMParser().parseFromString(txt,'application/xml');const bks=[...doc.getElementsByTagName('BIBLEBOOK')];if(!bks.length)return null;
+  const out=bks.map(b=>{const n=+b.getAttribute('bnumber');const chs=[...b.getElementsByTagName('CHAPTER')].sort((a,c)=>(+a.getAttribute('cnumber'))-(+c.getAttribute('cnumber')));
+    return{n,name:b.getAttribute('bname')||BOOKS[n-1]||'',chapters:chs.map(c=>{const vs=[...c.getElementsByTagName('VERS')];const arr=[];vs.forEach(v=>{arr[(+v.getAttribute('vnumber')||arr.length+1)-1]=v.textContent.replace(/\s+/g,' ').trim()});return Array.from(arr,x=>x||'')})}}).sort((a,c)=>a.n-c.n);
+  const books=out.map(b=>({name:b.name,chapters:b.chapters}));if(books.length===66)books.forEach((b,i)=>{b.name=BOOKS[i]});
+  const title=(doc.querySelector('INFORMATION title, INFORMATION identifier')||{}).textContent||doc.documentElement.getAttribute('biblename')||'';return{books,title:title.trim()}}
 /* ---------------- layout A/B + barra TIRAR ---------------- */
 const LAYK='gc-layout',MODEK='gc-mode';
 function applyLayout(){let L='a',M='culto';try{L=localStorage.getItem(LAYK)||'a';M=localStorage.getItem(MODEK)||'culto'}catch(e){}
@@ -2390,14 +2551,55 @@ $$('#tirBar [data-tir]').forEach(b=>b.onclick=()=>{const k=b.dataset.tir;if(!LIV
 $('#clearAll2').onclick=()=>clearAll();
 $('#onlyLogo').onclick=async()=>{GEN++;clearTimeout(VM._vt);cur={kind:null,id:null,idx:-1};const p={};for(const k of ['lt','ly','tk','img','tm','sc','cr','qr','mu','cd'])if(LIVE[k].on)p[k]={...LIVE[k],on:false};
   clearTimeout(muTimer);muEnd=0;if(Object.keys(p).length)send(p);await churchLive();refresh();toast('Só o logo no ar')};
-addEventListener('keydown',e=>{if($('.modal.on'))return;const m={F2:'ly',F3:'lt',F4:'img',F5:'lg',F6:'tk'}[e.key];if(!m)return;e.preventDefault();e.stopPropagation();if(LIVE[m].on){off(m);if(['logos','midia','avisos','musicas','biblia'].includes(V()))renderCenter()}},true);
+
 applyLayout();
+
+/* ---------------- timer: o que fazer ao zerar ---------------- */
+document.addEventListener('change',e=>{if(e.target.id==='tOnEnd'){DB.timer.onEnd=e.target.value;save();if(LIVE.tm.on&&LIVE.tm.mode==='regressivo')send({tm:{...LIVE.tm,onEnd:e.target.value}})}});
+let tmDone='';setInterval(()=>{const M=LIVE.tm;if(!M||!M.on||M.mode!=='regressivo'||!M.running||!M.endAt||!M.onEnd||M.onEnd==='fica')return;if(Date.now()<M.endAt)return;const key=String(M.endAt);if(tmDone===key)return;tmDone=key;
+  if(M.onEnd==='tira')setTimeout(()=>{if(LIVE.tm.on&&String(LIVE.tm.endAt)===key){off('tm');toast('Timer saiu do ar')}},5000);
+  else if(M.onEnd==='proximo'){off('tm');nextItem(1);toast('Timer zerou: próximo item do roteiro')}},500);
+/* ---------------- atalhos configuráveis ---------------- */
+const KACT=[['next','Próximo slide','ArrowRight'],['prev','Slide anterior','ArrowLeft'],['take','Mandar a prévia ao ar','Enter'],['offText','Tirar a letra / imagem atual','Escape'],['interlude','Interlúdio (tira a letra e continua)','.'],
+ ['tirLy','Tirar letra','F2'],['tirLt','Tirar tarja','F3'],['tirImg','Tirar mídia','F4'],['tirLg','Tirar logo','F5'],['tirTk','Tirar avisos','F6'],['onlyLogo','Só o logo','F12'],['clearAll','Limpar tudo','F1']];
+const KDEF=Object.fromEntries(KACT.map(a=>[a[0],a[2]]));const KK='gc-keys';
+let KMAP={...KDEF};try{KMAP={...KDEF,...JSON.parse(localStorage.getItem(KK)||'{}')}}catch(e){}
+const kName=k=>({' ':'Espaço',ArrowRight:'→',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',Escape:'Esc',Enter:'Enter',PageDown:'Page Down',PageUp:'Page Up','.':'. (ponto)'})[k]||(k&&k.length===1?k.toUpperCase():k||'—');
+const kNorm=e=>e.key.length===1?e.key.toLowerCase():e.key;
+const OWN=['tirLy','tirLt','tirImg','tirLg','tirTk','onlyLogo'];
+function tirK(m){if(LIVE[m].on){off(m);if(['logos','midia','avisos','musicas','biblia'].includes(V()))renderCenter()}}
+const KRUN={next:()=>step(1),prev:()=>step(-1),take:()=>take(),offText:()=>off(cur.kind==='deck'?'img':'ly'),interlude:()=>{if(cur.kind==='song')interlude()},
+ tirLy:()=>tirK('ly'),tirLt:()=>tirK('lt'),tirImg:()=>tirK('img'),tirLg:()=>tirK('lg'),tirTk:()=>tirK('tk'),onlyLogo:()=>$('#onlyLogo').click(),clearAll:()=>clearAll()};
+let kCapture=null;
+addEventListener('keydown',e=>{
+  if(kCapture){e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape'&&kCapture!=='__'){kCapture=null;drawKeys();return}const k=kNorm(e);
+    for(const a in KMAP)if(KMAP[a]===k&&a!==kCapture)KMAP[a]='';KMAP[kCapture]=k;kCapture=null;try{localStorage.setItem(KK,JSON.stringify(KMAP))}catch(_){}drawKeys();drawKeyHints();return}
+  if($('.modal.on'))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const tg=e.target.tagName;const typing=tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT';const k=kNorm(e);
+  if(typing&&!/^F\d+$/.test(k))return;
+  const act=Object.keys(KMAP).find(a=>KMAP[a]===k);
+  if(act){if(OWN.includes(act)||KMAP[act]!==KDEF[act]||act==='clearAll'&&typing){e.preventDefault();e.stopImmediatePropagation();KRUN[act]();return}return}
+  /* tecla padrão que foi trocada para outra: não faz mais nada */
+  const was=Object.keys(KDEF).find(a=>KDEF[a]===k);if(was&&KMAP[was]!==k){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+function drawKeys(){const b=$('#keyList');if(!b)return;b.innerHTML=KACT.map(([id,lab])=>`<div class="krow"><span>${lab}</span><button class="kbtn${kCapture===id?' cap':''}" data-kset="${id}">${kCapture===id?'Aperte uma tecla…':kName(KMAP[id])}</button>${KMAP[id]!==KDEF[id]?`<button class="b-sm b-ghost" data-kdef="${id}" title="Voltar para ${kName(KDEF[id])}">padrão</button>`:'<span style="width:58px"></span>'}</div>`).join('')}
+function drawKeyHints(){$$('#tirBar [data-tir]').forEach(b=>{const m={ly:'tirLy',lt:'tirLt',img:'tirImg',lg:'tirLg',tk:'tirTk'}[b.dataset.tir];const kb=b.querySelector('kbd');if(kb){kb.textContent=kName(KMAP[m]);kb.style.display=KMAP[m]?'':'none'}});
+  const ca=$('#clearAll2 kbd');if(ca)ca.textContent=kName(KMAP.clearAll)}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-kset]'),d=e.target.closest('[data-kdef]');
+  if(s){kCapture=s.dataset.kset;drawKeys()}if(d){const id=d.dataset.kdef;for(const a in KMAP)if(KMAP[a]===KDEF[id]&&a!==id)KMAP[a]='';KMAP[id]=KDEF[id];try{localStorage.setItem(KK,JSON.stringify(KMAP))}catch(_){}drawKeys();drawKeyHints()}});
+$('#keyBtn').onclick=()=>{kCapture=null;drawKeys();$('#keyModal').classList.add('on')};
+$('#keyReset').onclick=()=>{KMAP={...KDEF};try{localStorage.removeItem(KK)}catch(_){}drawKeys();drawKeyHints();toast('Atalhos voltaram ao padrão')};
+$('#keyModal').addEventListener('mousedown',()=>{},true);
+drawKeyHints();
 /* ---------------- link / sala ---------------- */
 const base=location.href.replace(/[?#].*$/,'').replace(/index\.html$/,'').replace(/\/?$/,'/');
 let outKind='tx';
 function outUrl(){const s=encodeURIComponent(DB.cfg.sala);
-  return base+'saida.html?sala='+s+({tx:'',telao:'&modo=telao',retorno:'&modo=retorno',verde:'&fundo=verde',letra:'&camadas=letra',nome:'&camadas=nome'})[outKind]}
-function drawLink(){$('#outLink').value=outUrl();$('#opLink').value=base+'?sala='+encodeURIComponent(DB.cfg.sala);$('#mSala').textContent=DB.cfg.sala}
+  const cs=[...document.querySelectorAll('#camSel input:checked')].map(x=>x.value);const custom=document.querySelector('#camSel input')&&cs.length<CAMS.length&&outKind!=='letra'&&outKind!=='nome';
+  return base+'saida.html?sala='+s+({tx:'',telao:'&modo=telao',retorno:'&modo=retorno',verde:'&fundo=verde',letra:'&camadas=letra',nome:'&camadas=nome'})[outKind]+(custom?'&camadas='+cs.join(','):'')}
+const CAMS=[['nome','Tarjas'],['letra','Letra e Bíblia'],['avisos','Avisos'],['imagem','Imagem e vídeo'],['timer','Timer'],['placar','Placar'],['logo','Logo'],['creditos','Créditos'],['qr','QR Code'],['musica','Nome da música'],['contagem','Contagem']];
+function drawCams(){const g=document.querySelector('#camSel .camgrid');if(!g||g.dataset.ok)return;g.dataset.ok=1;g.innerHTML=CAMS.map(([v,l])=>`<label class="chk" style="margin:4px 0"><input type="checkbox" value="${v}" checked> ${l}</label>`).join('');g.addEventListener('change',()=>drawLink())}
+function drawLink(){drawCams();$('#outLink').value=outUrl();$('#opLink').value=base+'?sala='+encodeURIComponent(DB.cfg.sala);$('#mSala').textContent=DB.cfg.sala}
 $('#linkBtn').onclick=()=>{drawLink();$('#linkModal').classList.add('on')};
 $('#outKinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;outKind=b.dataset.k;$$('#outKinds button').forEach(x=>x.classList.toggle('on',x===b));drawLink()};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Link copiado')}catch(e){const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('Link copiado')}}

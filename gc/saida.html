@@ -1201,9 +1201,11 @@ if (MON) {
 } else if (!SALA) {
   $("#help").style.display = "flex";
 } else {
+  let BO = 2e3;
+  const nbo = function() { const v = BO; BO = Math.min(3e4, BO * 2); return v + Math.random() * 1e3; };
   let later2 = function(fn, ms) {
     clearTimeout(rt);
-    rt = setTimeout(fn, ms);
+    rt = setTimeout(function() { rt = null; fn(); }, ms);
   }, onMedia2 = function(d) {
     if (!d.id || !d.src) return;
     MEDIA[d.id] = d.src;
@@ -1217,7 +1219,7 @@ if (MON) {
     }
     conns = /* @__PURE__ */ new Set();
     const p = peer = new Peer(HUB, { debug: 0 });
-    p.on("open", () => dbg("Sa\xEDda principal \xB7 sala " + SALA));
+    p.on("open", () => { BO = 2e3; dbg("Sa\xEDda principal \xB7 sala " + SALA); });
     p.on("connection", (c) => {
       c.on("open", () => {
         conns.add(c);
@@ -1265,11 +1267,14 @@ if (MON) {
     p.on("disconnected", () => {
       if (p === peer && !p.destroyed) {
         dbg("Reconectando ao servidor\u2026");
-        try {
-          p.reconnect();
-        } catch (e) {
-          later2(asHub2, 3e3);
-        }
+        later2(function() {
+          if (p !== peer || p.destroyed || !p.disconnected) return;
+          try {
+            p.reconnect();
+          } catch (e) {
+            asHub2();
+          }
+        }, nbo());
       }
     });
     p.on("error", (e) => {
@@ -1278,7 +1283,7 @@ if (MON) {
         asMirror2();
       } else if (["network", "server-error", "socket-error", "socket-closed", "browser-incompatible"].includes(e.type)) {
         dbg("Sem conex\xE3o: " + e.type);
-        later2(asHub2, 4e3);
+        later2(asHub2, nbo());
       }
     });
   }, asMirror2 = function() {
@@ -1290,6 +1295,7 @@ if (MON) {
     const p = peer = new Peer({ debug: 0 });
     let opened = false;
     p.on("open", () => {
+      BO = 2e3;
       const c = hubConn = p.connect(HUB, { reliable: true });
       c.on("open", () => {
         opened = true;
@@ -1317,7 +1323,7 @@ if (MON) {
     });
     p.on("error", (e) => {
       if (p !== peer) return;
-      later2(asHub2, 2e3 + Math.random() * 2e3);
+      later2(asHub2, nbo());
     });
   };
   var later = later2, onMedia = onMedia2, asHub = asHub2, asMirror = asMirror2;
@@ -1365,11 +1371,12 @@ if (MON) {
   let discSince = 0;
   const watchdog = () => {
     const now = Date.now();
-    if (!peer || peer.destroyed) { later2(asHub2, 500); return; }
+    if (rt) return;
+    if (!peer || peer.destroyed) { later2(asHub2, nbo()); return; }
     for (const vid in VIN) { if (VIN[vid] && now - (VIN[vid].t || 0) > 6e4) delete VIN[vid]; }
     if (peer.disconnected) {
       if (!discSince) discSince = now;
-      if (now - discSince > 12e3) { discSince = 0; dbg("Servidor sumiu \u2014 recome\u00E7ando"); asHub2(); return; }
+      if (now - discSince > 12e3) { discSince = 0; dbg("Servidor sumiu \u2014 recome\u00E7ando"); later2(asHub2, nbo()); return; }
     } else discSince = 0;
     conns.forEach((c) => {
       if (c.pinger && now - (c.lastSeen || 0) > 2e4) {
@@ -1380,7 +1387,7 @@ if (MON) {
     });
     if (peer.id !== HUB && !(hubConn && hubConn.open)) {
       if (!window.__noHub) window.__noHub = now;
-      if (now - window.__noHub > 2e4) { window.__noHub = 0; asHub2(); return; }
+      if (now - window.__noHub > 2e4) { window.__noHub = 0; later2(asHub2, nbo()); return; }
     } else window.__noHub = 0;
     if (hubConn && peer.id !== HUB) {
       if (hubConn.open) { try { hubConn.send({ t: "ping" }); } catch (e) {} }

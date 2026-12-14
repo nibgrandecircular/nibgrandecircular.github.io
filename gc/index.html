@@ -2625,17 +2625,18 @@ $('#salaInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#salaSave')
 let peer=null,conn=null,rt=null,firstState=true,lastPong=0,discSince=0,hubPongs=false,okSince=Date.now();
 function setConn(k,t){$('#connDot').className='dot '+k;$('#connText').textContent=t;document.body.classList.toggle('noout',k!=='ok');const tg=document.querySelector('.tag.live');if(tg)tg.textContent=k==='ok'?'No ar':'Sem saída · só local'}
 function hubId(){return 'nibgc-gc-'+DB.cfg.sala+'-hub'}
-function sched(fn,ms){clearTimeout(rt);rt=setTimeout(fn,ms)}
+let BO=2000;const nbo=()=>{const v=BO;BO=Math.min(30000,BO*2);return v+Math.random()*1000};
+function sched(fn,ms){clearTimeout(rt);rt=setTimeout(()=>{rt=null;fn()},ms)}
 function connect(){
   clearTimeout(rt);try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}
   conn=null;firstState=true;$('#salaName').textContent=DB.cfg.sala;$('#outInfo').textContent='';
   setConn('wait','Conectando…');
   const p=peer=new Peer({debug:0});
-  p.on('open',()=>dial());
-  p.on('disconnected',()=>{if(p===peer&&!p.destroyed){try{p.reconnect()}catch(e){sched(connect,3000)}}});
+  p.on('open',()=>{BO=2000;dial()});
+  p.on('disconnected',()=>{if(p===peer&&!p.destroyed)sched(()=>{if(p!==peer||p.destroyed||!p.disconnected)return;try{p.reconnect()}catch(e){connect()}},nbo())});
   p.on('error',e=>{if(p!==peer)return;
     if(e.type==='peer-unavailable'){setConn('off','Saída não encontrada');$('#outInfo').textContent='abra o link da saída no OBS/vMix';sched(dial,3000)}
-    else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){setConn('off','Sem internet / servidor');sched(connect,4000)}
+    else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){setConn('off','Sem internet / servidor');sched(connect,nbo())}
   });
 }
 function dial(){
@@ -2656,9 +2657,11 @@ function dial(){
 }
 /* vigia: reconecta sozinho se a saída ou o servidor sumirem */
 function netWatch(){const now=Date.now();
-  if(!peer||peer.destroyed){setConn('wait','Reconectando…');connect();return}
-  if(conn&&conn.open)okSince=now;else if(now-okSince>25000){okSince=now;setConn('wait','Reconectando…');connect();return}
-  if(peer.disconnected){if(!discSince)discSince=now;if(now-discSince>12000){discSince=0;setConn('wait','Reconectando…');connect();return}}else discSince=0;
+  if(conn&&conn.open)okSince=now;
+  if(rt)return;
+  if(!peer||peer.destroyed){setConn('wait','Reconectando…');sched(connect,nbo());return}
+  if(now-okSince>25000){okSince=now;setConn('wait','Reconectando…');sched(connect,nbo());return}
+  if(peer.disconnected){if(!discSince)discSince=now;if(now-discSince>12000){discSince=0;setConn('wait','Reconectando…');sched(connect,nbo());return}}else discSince=0;
   if(conn&&conn.open){try{conn.send({t:'ping'})}catch(e){}
     if(hubPongs&&lastPong&&now-lastPong>15000){lastPong=0;setConn('wait','Reconectando à saída…');try{conn.close()}catch(e){}conn=null;sched(dial,300)}}
 }

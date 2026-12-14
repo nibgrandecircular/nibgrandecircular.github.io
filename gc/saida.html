@@ -1350,6 +1350,10 @@ if (MON) {
         bcast({ t: "info", info: info() });
       }
     });
+    if (peer.id !== HUB && !(hubConn && hubConn.open)) {
+      if (!window.__noHub) window.__noHub = now;
+      if (now - window.__noHub > 2e4) { window.__noHub = 0; asHub2(); return; }
+    } else window.__noHub = 0;
     if (hubConn && peer.id !== HUB) {
       if (hubConn.open) { try { hubConn.send({ t: "ping" }); } catch (e) {} }
       if (hubConn.gotPong && hubConn.lastSeen && now - hubConn.lastSeen > 15e3) { hubConn.lastSeen = 0; dbg("Principal sumiu \u2014 assumindo"); asHub2(); }

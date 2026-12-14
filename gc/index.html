@@ -2315,7 +2315,7 @@ let noPush=false;
 $('#salaInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#salaSave').click()});
 
 /* ---------------- rede (PeerJS) ---------------- */
-let peer=null,conn=null,rt=null,firstState=true,lastPong=0,discSince=0,hubPongs=false;
+let peer=null,conn=null,rt=null,firstState=true,lastPong=0,discSince=0,hubPongs=false,okSince=Date.now();
 function setConn(k,t){$('#connDot').className='dot '+k;$('#connText').textContent=t;document.body.classList.toggle('noout',k!=='ok');const tg=document.querySelector('.tag.live');if(tg)tg.textContent=k==='ok'?'No ar':'Sem saída · só local'}
 function hubId(){return 'nibgc-gc-'+DB.cfg.sala+'-hub'}
 function sched(fn,ms){clearTimeout(rt);rt=setTimeout(fn,ms)}
@@ -2332,7 +2332,7 @@ function connect(){
   });
 }
 function dial(){
-  if(!peer||peer.destroyed)return;if(peer.disconnected){sched(dial,1500);return}
+  if(!peer||peer.destroyed){sched(connect,1000);return}if(peer.disconnected){sched(dial,1500);return}
   const c=conn=peer.connect(hubId(),{reliable:true});let opened=false;
   c.on('open',()=>{opened=true;lastPong=Date.now();hubPongs=false;sentMedia=new Set();c.send({t:'hello',role:'op'});try{c.send({t:'ping'})}catch(e){}});
   c.on('data',d=>{if(c!==conn||!d)return;lastPong=Date.now();if(d.t==='pong'){hubPongs=true;return}
@@ -2348,7 +2348,8 @@ function dial(){
 }
 /* vigia: reconecta sozinho se a saída ou o servidor sumirem */
 function netWatch(){const now=Date.now();
-  if(!peer||peer.destroyed)return;
+  if(!peer||peer.destroyed){setConn('wait','Reconectando…');connect();return}
+  if(conn&&conn.open)okSince=now;else if(now-okSince>25000){okSince=now;setConn('wait','Reconectando…');connect();return}
   if(peer.disconnected){if(!discSince)discSince=now;if(now-discSince>12000){discSince=0;setConn('wait','Reconectando…');connect();return}}else discSince=0;
   if(conn&&conn.open){try{conn.send({t:'ping'})}catch(e){}
     if(hubPongs&&lastPong&&now-lastPong>15000){lastPong=0;setConn('wait','Reconectando à saída…');try{conn.close()}catch(e){}conn=null;sched(dial,300)}}

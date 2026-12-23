@@ -285,10 +285,14 @@ function numeros(per, tipo) {
 let eqr = null, varios = null; // equipe em edição; escolha de várias pessoas
 const txtInd = i => (i.toda_semana ? `Toda ${SEM[sem(i.inicio)]}, até ${dm(i.fim)}` : i.inicio === i.fim ? longo(i.inicio) : `De ${dm(i.inicio)} a ${dm(i.fim)}`) + (i.periodo === 'dia' ? '' : ', ' + PER[i.periodo]);
 
+/* Só o miolo rola; a barra de baixo faz parte da estrutura. No iPhone, barra fixa se perdia ao fechar o teclado. */
+const rola = () => $('.rola') || $('#app');
+const assenta = () => setTimeout(() => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) scrollTo(0, 0); }, 60);
+addEventListener('focusout', assenta); window.visualViewport?.addEventListener('resize', assenta);
 function desenha(mantem) {
-  const y = scrollY, g = $('.grade'), gx = g?.scrollLeft, gy = g?.scrollTop;
-  $('#app').innerHTML = `<div class="moldura">${visao ? `<div class="faixa"><span>Você está vendo como membro</span>${bt('voltarLider', 'Voltar', '')}</div>` : ''}${T[tela.n]()}${abas()}</div>`;
-  document.title = 'Escalas NIBGC'; scrollTo(0, mantem ? y : 0); if (mantem && $('.grade') && g) { $('.grade').scrollLeft = gx; $('.grade').scrollTop = gy; }
+  const y = rola().scrollTop, g = $('.grade'), gx = g?.scrollLeft, gy = g?.scrollTop;
+  $('#app').innerHTML = `<div class="moldura"><div class="rola">${visao ? `<div class="faixa"><span>Você está vendo como membro</span>${bt('voltarLider', 'Voltar', '')}</div>` : ''}${T[tela.n]()}</div>${abas()}</div>`;
+  document.title = 'Escalas NIBGC'; rola().scrollTop = mantem ? y : 0; if (mantem && $('.grade') && g) { $('.grade').scrollLeft = gx; $('.grade').scrollTop = gy; }
 }
 function ir(t) { if (tela.n === 'notif') tela = { n: 'notif' }; pilha.push(tela); tela = t; history.pushState({ k: pilha.length }, ''); desenha(); }
 addEventListener('popstate', () => { if (folhaAberta) { fecha(true); history.pushState({}, ''); return; } if (pilha.length) { tela = pilha.pop(); if (tela.n === 'nova' && !rasc) tela = { n: 'escalas' }; if (tela.n === 'equipe' && !eqr) tela = { n: 'ministerio', aba: 'eq' }; if (E) desenha(); } });
@@ -482,7 +486,7 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); $('[data-envia]')?.click(); });
 document.addEventListener('input', e => { const t = e.target, d = t.dataset; if ('r' in d && rasc) rasc[d.r] = t.value; if ('g' in d) tela.reg[d.g] = t.value; if ('eq' in d) eqr.nome = t.value; if ('qe' in d) listaEscolha(t.value); if ('q' in d) { tela.q = t.value; const p = t.selectionStart; desenha(true); const n = $('[data-q]'); n.focus(); n.setSelectionRange(p, p); } });
-document.addEventListener('change', e => { const c = e.target.dataset.c, D = e.target.dataset; if (D.gc) tela.reg[D.gc] = e.target.checked; if ('ef' in D) eqr.pessoas[D.ef].funcao = e.target.value || null; if (['per', 'comp', 'eqp', 'jus', 'avi'].includes(c)) { const y = scrollY; troca({ ...tela, [c]: e.target.value }); scrollTo(0, y); } if (c === 'so') troca({ ...tela, so: e.target.checked, quem: '' }); if (c === 'semAv') { tela.semAv = e.target.checked; desenha(true); } if (c === 'quem') troca({ ...tela, quem: e.target.value, so: false }); if (c === 'todas') { tela.todas = e.target.checked; desenha(true); } if (c === 'repPes') rasc.repetir_pessoas = e.target.checked; if (rasc && ['data', 'hora', 'repetir_ate'].includes(e.target.dataset.r)) setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) || e.target.dataset.r === 'repetir_ate') desenha(true); }, 0); });
+document.addEventListener('change', e => { const c = e.target.dataset.c, D = e.target.dataset; if (D.gc) tela.reg[D.gc] = e.target.checked; if ('ef' in D) eqr.pessoas[D.ef].funcao = e.target.value || null; if (['per', 'comp', 'eqp', 'jus', 'avi'].includes(c)) { const y = rola().scrollTop; troca({ ...tela, [c]: e.target.value }); rola().scrollTop = y; } if (c === 'so') troca({ ...tela, so: e.target.checked, quem: '' }); if (c === 'semAv') { tela.semAv = e.target.checked; desenha(true); } if (c === 'quem') troca({ ...tela, quem: e.target.value, so: false }); if (c === 'todas') { tela.todas = e.target.checked; desenha(true); } if (c === 'repPes') rasc.repetir_pessoas = e.target.checked; if (rasc && ['data', 'hora', 'repetir_ate'].includes(e.target.dataset.r)) setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) || e.target.dataset.r === 'repetir_ate') desenha(true); }, 0); });
 
 /* ---------- entrada ---------- */
 function tema() { const t = guarda.get('esc_tema'); t ? document.documentElement.dataset.tema = t : delete document.documentElement.dataset.tema; }

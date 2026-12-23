@@ -1,6 +1,7 @@
 // Cria a senha de quem recebeu um convite. O convite vale uma vez e expira em 7 dias.
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cab = { "Access-Control-Allow-Origin": "https://nibgrandecircular.github.io", "Access-Control-Allow-Headers": "apikey, content-type, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const chave = (): string => { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); if (k.default) return k.default; } catch { /* usa a antiga */ } return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!; };
 const diz = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: cab });
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cab });
@@ -8,7 +9,7 @@ Deno.serve(async (req: Request) => {
   try {
     const { t, acao, email, senha } = await req.json();
     if (typeof t !== "string" || !/^[0-9a-f]{64}$/.test(t)) return diz({ erro: "Este convite não vale mais. Peça outro." });
-    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, chave(), { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: c, error } = await db.rpc("srv_convite", { t });
     if (error) throw error;
     if (!c) return diz({ erro: "Este convite não vale mais. Peça outro." });

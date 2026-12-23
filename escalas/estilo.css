@@ -77,3 +77,4 @@ textarea{padding:13px 14px;min-height:88px;resize:vertical}
 .abas button{flex:none;max-width:none;flex-direction:row;justify-content:flex-start;gap:12px;color:#fff;font-size:16px;padding:0 14px;border-radius:14px}.abas button[aria-current]{background:var(--destaque);color:#0B1257}
 .mais{right:36px;bottom:32px}.fundo{align-items:center}.painel{border-radius:26px}}
 @media(prefers-reduced-motion:no-preference){.painel{animation:sobe .18s ease-out}@keyframes sobe{from{transform:translateY(16px)}}}
+.sino{position:relative}.bola{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--destaque);color:#0B1257;font-size:13px;font-weight:800;display:grid;place-items:center;border:2px solid var(--fundo)}

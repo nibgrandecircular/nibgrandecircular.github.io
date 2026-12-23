@@ -66,6 +66,7 @@ textarea{padding:13px 14px;min-height:88px;resize:vertical}
 .previa{overflow:auto;max-height:46dvh;border-radius:16px;background:var(--cartao)}.previa table{border-collapse:collapse;width:100%;font-size:14px}.previa td,.previa th{padding:9px 10px;text-align:left;border-bottom:1px solid var(--linha)}
 .porta{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;max-width:420px;margin:0 auto;padding:24px;gap:18px}.porta img{width:72px;height:72px}
 .obs{white-space:pre-wrap;overflow-wrap:anywhere}
+.faixa{position:sticky;top:0;z-index:6;background:var(--destaque);color:#0B1257;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px}.faixa button{min-height:44px;padding:0 14px;border-radius:12px;background:#0B1257;color:#fff;font-weight:700}.faixa+.topo{padding-top:14px}
 .barra{display:block;height:8px;border-radius:4px;background:var(--linha);margin:5px 0 3px;overflow:hidden}.barra i{display:block;height:100%;border-radius:4px;background:var(--link)}.barra i.faltou{background:var(--er)}.barra i.trocou{background:var(--at)}
 .quatro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.quatro .cartao{padding:12px 6px;text-align:center}
 @media(min-width:900px){

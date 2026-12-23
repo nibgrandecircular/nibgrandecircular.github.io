@@ -23,8 +23,9 @@ async function entrarCom(corpo, tipo) {
   if (!r.ok) throw new Falha(r.status === 429 ? 'Muitas tentativas. Espere um minuto.' : 'E-mail ou senha não conferem.', r.status >= 500 ? 'rede' : 'login');
   sessao = { a: r.j.access_token, r: r.j.refresh_token, ate: Date.now() + (r.j.expires_in - 60) * 1000 }; guarda.set('esc_sessao', JSON.stringify(sessao));
 }
+let visao = false; // líder vendo o app como membro: usa o próprio link pessoal, sem o login
 async function ficha() {
-  if (!sessao) return null;
+  if (!sessao || visao) return null;
   const s = JSON.parse(guarda.get('esc_sessao') || 'null'); if (s) sessao = s;
   if (Date.now() > sessao.ate) { renovando ||= entrarCom({ refresh_token: sessao.r }, 'refresh_token').finally(() => renovando = null);
     try { await renovando; } catch (e) { if (e.cod === 'rede') throw e; sair(true); throw new Falha('Entre de novo.', 'login'); } }
@@ -223,10 +224,11 @@ const T = {
   eu() {
     const t = guarda.get('esc_tema') || '';
     return topoVolta('Configurações') + `<main><div class="cartao"><b>${esc(E.eu.nome)}</b><span class="fraco">${E.com_login ? 'Você entrou com e-mail e senha.' : 'Você entrou pelo seu link pessoal.'}</span></div>
+    ${E.pode.escala || E.pode.membros ? `<h2>Ver como membro</h2><p class="fraco">Mostra o app do jeito que um membro vê, com os dados de agora.</p>${bt('verMembro', 'Ver como membro', 'bt dois')}` : ''}
     <h2>Tema</h2><div class="seg">${[['', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, n]) => `<button data-a="tema" data-v="${v}" aria-pressed="${t === v}">${n}</button>`).join('')}</div>
     <h2>Seus dados</h2><p>${TERMO}</p>${E.eu.exclusao ? `<div class="cartao at">Você pediu a exclusão dos seus dados. A liderança vai concluir.</div>${bt('dados', 'Cancelar o pedido', 'bt dois', { v: 'cancelar_exclusao' })}` : bt('pedirExclusao', 'Pedir exclusão dos meus dados', 'txt')}
     <h2>Pôr na tela inicial</h2><p class="fraco">iPhone: no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. Android: no Chrome, abra o menu e toque em “Adicionar à tela inicial”.</p>
-    ${bt('sair', 'Sair deste aparelho', 'bt per')}</main>`;
+    ${visao ? '' : bt('sair', 'Sair deste aparelho', 'bt per')}</main>`;
   }
 };
 const TERMO = 'Guardamos seu nome, WhatsApp, dia e mês de aniversário, suas escalas e os dias em que você não pode servir. Usamos só para organizar as escalas do ministério. Seu telefone e seus motivos aparecem só para a liderança autorizada.';
@@ -246,7 +248,7 @@ const txtInd = i => (i.toda_semana ? `Toda ${SEM[sem(i.inicio)]}, até ${dm(i.fi
 
 function desenha(mantem) {
   const y = scrollY, g = $('.grade'), gx = g?.scrollLeft, gy = g?.scrollTop;
-  $('#app').innerHTML = `<div class="moldura">${T[tela.n]()}${abas()}</div>`;
+  $('#app').innerHTML = `<div class="moldura">${visao ? `<div class="faixa"><span>Você está vendo como membro</span>${bt('voltarLider', 'Voltar', '')}</div>` : ''}${T[tela.n]()}${abas()}</div>`;
   document.title = 'Escalas NIBGC'; scrollTo(0, mantem ? y : 0); if (mantem && $('.grade') && g) { $('.grade').scrollLeft = gx; $('.grade').scrollTop = gy; }
 }
 function ir(t) { pilha.push(tela); tela = t; history.pushState({ k: pilha.length }, ''); desenha(); }
@@ -308,8 +310,10 @@ function planilha(n, linhas) { const c = v => { let s = String(v ?? ''); if (/^[
 const A = {
   voltar() { pilha.length ? history.back() : troca({ n: 'inicio' }); }, ir(d) { ir({ n: d.n, id: d.id || undefined }); }, aba(d) { ir({ n: d.n }); atualiza(true); }, fechar() { fecha(); },
   simConf() { const f = aoFechar; aoFechar = null; fecha(); f?.(true); },
-  menu() { folha(`<div class="lista">${[...(vePainel() ? [['painel', 'Painel da equipe']] : []), ['panorama', 'Panorama de escalas'], ['indisp', 'Indisponibilidades'], ['aniv', 'Aniversariantes'], ['eu', 'Configurações']].map(([n, t]) => `<button class="linha" data-a="irMenu" data-n="${n}"><span class="meio"><b>${t}</b></span>${ic('dir', 18)}</button>`).join('')}</div>${E.ministerios.length > 1 ? `<h2>Trocar de ministério</h2><div class="lista">${E.ministerios.map(m => `<button class="linha" data-a="trocaMin" data-id="${m.id}"><span class="meio"><b>${esc(m.nome)}</b></span></button>`).join('')}</div>` : ''}`, 'Menu'); },
+  menu() { folha(`<div class="lista">${[...(vePainel() ? [['painel', 'Painel da equipe']] : []), ['panorama', 'Panorama de escalas'], ['indisp', 'Indisponibilidades'], ['aniv', 'Aniversariantes'], ['eu', 'Configurações']].map(([n, t]) => `<button class="linha" data-a="irMenu" data-n="${n}"><span class="meio"><b>${t}</b></span>${ic('dir', 18)}</button>`).join('')}${E.pode.escala || E.pode.membros ? `<button class="linha" data-a="verMembro"><span class="meio"><b>Ver como membro</b></span>${ic('dir', 18)}</button>` : ''}</div>${E.ministerios.length > 1 ? `<h2>Trocar de ministério</h2><div class="lista">${E.ministerios.map(m => `<button class="linha" data-a="trocaMin" data-id="${m.id}"><span class="meio"><b>${esc(m.nome)}</b></span></button>`).join('')}</div>` : ''}`, 'Menu'); },
   painelDias(d) { troca({ ...tela, dias: +d.v }); }, painelPor(d) { troca({ ...tela, por: d.v }); },
+  async verMembro() { const t = await rpc('link_pessoal', { m: E.ministerio.id, v: E.eu.id }), antes = link; visao = true; link = t; try { await busca(); } catch (e) { visao = false; link = antes; throw e; } if (folhaAberta) fecha(); pilha = []; troca({ n: 'inicio' }); },
+  async voltarLider() { visao = false; link = guarda.get('esc_link'); await busca(); if (folhaAberta) fecha(); pilha = []; troca({ n: 'inicio' }); },
   irMenu(d) { fecha(); ir({ n: d.n }); }, async trocaMin(d) { minId = d.id; guarda.set('esc_min', minId); fecha(); tela = { n: 'inicio' }; await atualiza(); },
   abaEsc(d) { troca({ ...tela, aba: d.v }); }, abaMin(d) { troca({ n: 'ministerio', aba: d.v }); }, fInd(d) { troca({ ...tela, f: d.v }); },
   mes(d) { const m = tela.mes || E.hoje.slice(0, 7), x = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1 + +d.v, 1)); troca({ ...tela, mes: iso(x).slice(0, 7) }); },
@@ -406,7 +410,7 @@ document.addEventListener('change', e => { const c = e.target.dataset.c; if (c =
 
 /* ---------- entrada ---------- */
 function tema() { const t = guarda.get('esc_tema'); t ? document.documentElement.dataset.tema = t : delete document.documentElement.dataset.tema; }
-function sair(mudo) { sessao = null; link = null; E = null; ['esc_sessao', 'esc_link', 'esc_min'].forEach(k => guarda.set(k, null)); minId = null; pilha = []; tela = { n: 'inicio' }; history.replaceState(null, '', BASE); porta(mudo ? 'login' : ''); }
+function sair(mudo) { visao = false; sessao = null; link = null; E = null; ['esc_sessao', 'esc_link', 'esc_min'].forEach(k => guarda.set(k, null)); minId = null; pilha = []; tela = { n: 'inicio' }; history.replaceState(null, '', BASE); porta(mudo ? 'login' : ''); }
 function porta(m) {
   if (folhaAberta) fecha(); E = null;
   $('#app').innerHTML = `<div class="porta"><img src="simbolo.png" alt="Símbolo da NIB Grande Circular"><h1>Escalas NIBGC</h1>${m === 'sem_acesso' ? '<div class="cartao at">Este acesso não vale mais. Peça um novo link à liderança.</div>' : ''}<p class="fraco">É membro? Abra o link pessoal que a liderança enviou no WhatsApp.</p><form style="display:contents"><h2>Entrada da liderança</h2><label class="campo">E-mail<input id="em" type="email" autocomplete="username"></label><label class="campo">Senha<input id="se" type="password" autocomplete="current-password"></label><button class="bt" type="button" data-envia data-a="entrar">Entrar</button><button hidden></button></form><p class="fraco peq">Esqueceu a senha? Peça a outro líder um novo convite.</p></div>`;

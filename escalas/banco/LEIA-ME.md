@@ -10,5 +10,6 @@ Site estático (pasta `escalas/`) e banco no Supabase (conta da igreja, projeto 
 - `avisos.ts` e `push.js`: função de servidor `avisos` (sem exigir JWT; ela mesma confere um segredo que só o banco tem).
 - `007_agenda.sql`: chama a função a cada 5 minutos.
 - `008_lembretes.sql`: lembretes 7 e 3 dias antes.
+- `009_caixa.sql`: área de notificações dentro do app.
 
 Nunca colocar aqui lista de pessoas, telefones, senhas ou a chave secreta.

@@ -10,7 +10,7 @@ let sessao = JSON.parse(guarda.get('esc_sessao') || 'null'), link = null, renova
 const ERROS = {
   sem_permissao: 'Você não tem permissão para fazer isso.', mudou: 'Outra pessoa mudou esta escala agora há pouco. Abra de novo para ver a versão atual.',
   voce_mesmo: 'Você não pode remover a si mesmo.', ultimo_lider: 'O ministério precisa de pelo menos uma pessoa com login que gerencie permissões.',
-  falta_substituto: 'Escolha quem entrou no lugar.', vaga_aberta: 'Esta vaga está aberta.', muitos_itens: 'Itens demais de uma vez.', nao_encontrada: 'Esta escala não existe mais.', pessoa_invalida: 'Escolha outra pessoa.',
+  espere: 'Espere uns segundos antes de testar de novo.', falta_substituto: 'Escolha quem entrou no lugar.', vaga_aberta: 'Esta vaga está aberta.', muitos_itens: 'Itens demais de uma vez.', nao_encontrada: 'Esta escala não existe mais.', pessoa_invalida: 'Escolha outra pessoa.',
 };
 class Falha extends Error { constructor(m, cod) { super(m); this.cod = cod; } }
 async function pede(url, op) {
@@ -107,7 +107,7 @@ const T = {
     const pend = E.pode.registrar ? E.escalas.filter(e => passou(e) && e.status === 'publicada' && e.data >= soma(E.hoje, -30) && e.itens.some(i => i.pessoa && !i.situacao)) : [];
     const mm = +E.hoje.slice(5, 7), an = E.pessoas.filter(x => x.ativo && x.mes === mm).sort((a, b) => a.dia - b.dia);
     setTimeout(() => viu(px.slice(0, 5)), 0);
-    return topo() + `<main><h1>Olá, ${esc(E.eu.nome.split(' ')[0])}</h1>
+    return topo() + `<main><h1>Olá, ${esc(E.eu.nome.split(' ')[0])}</h1>${cartaoAvisos()}
     ${p ? `<button class="cartao cor" data-a="ir" data-n="escala" data-id="${p.id}"><span class="sub">Sua próxima ${NT[p.tipo]}</span><b style="font-size:22px;line-height:1.2">${p.tipo === 'semanal' ? quando(p) : longo(p.data)}</b><span>${esc(p.titulo)}${p.hora ? ', ' + h(p.hora) : ''}${p.chegada ? `. Chegar às ${h(p.chegada)}` : ''}${reu(p) ? '' : `<br>Sua função: ${esc(minhas(p).map(i => papel(p, i, 1)).join(', '))}`}</span></button>` : `<div class="cartao"><b>Nenhuma escala sua por enquanto</b><span class="fraco">Quando você for escalado, aparece aqui.</span></div>`}
     ${px.length > 1 ? `<h2>Suas outras escalas</h2><div class="lista">${px.slice(1, 5).map(e => `<button class="linha" data-a="ir" data-n="escala" data-id="${e.id}"><span class="meio"><b>${esc(e.titulo)}</b><span class="fraco peq">${quando(e)}. ${esc(minhas(e).map(i => papel(e, i)).join(', '))}</span></span>${ic('dir', 18)}</button>`).join('')}</div>` : ''}
     ${pend.length ? `<h2>Para a coordenação</h2><div class="lista" style="background:var(--at-f);color:var(--at)">${pend.slice(-4).reverse().map(e => `<button class="linha" style="border-color:transparent" data-a="ir" data-n="escala" data-id="${e.id}"><span class="meio"><b>${reu(e) ? 'Fazer a chamada da reunião' : 'Registrar quem serviu'}</b><span class="peq">${esc(e.titulo)}, ${dm(e.data)}</span></span>${ic('dir', 18)}</button>`).join('')}</div>` : ''}
@@ -182,7 +182,8 @@ const T = {
     return topo() + `<main><h1>Ministério</h1><div class="seg"><button data-a="abaMin" data-v="" aria-pressed="${!fn && !eq}">Membros ${E.pessoas.length}</button><button data-a="abaMin" data-v="eq" aria-pressed="${eq}">Equipes</button><button data-a="abaMin" data-v="fun" aria-pressed="${fn}">Funções</button></div>` + (eq ? `<p class="fraco">Monte a equipe uma vez, com a função de cada um. Na hora da escala ou da reunião, é só marcar a equipe.</p>${E.equipes.length ? `<div class="lista">${E.equipes.map(q => `<button class="linha" data-a="abreEquipe" data-id="${q.id}"><span class="meio"><b>${esc(q.nome)}</b><span class="fraco peq">${q.pessoas.length} ${q.pessoas.length === 1 ? 'pessoa' : 'pessoas'}</span></span>${ic('dir', 18)}</button>`).join('')}</div>` : '<div class="cartao">Nenhuma equipe criada.</div>'}${E.pode.escala || E.pode.membros ? bt('abreEquipe', 'Nova equipe', 'bt') : ''}` : fn ?
       `<div class="lista">${E.funcoes.map((f, k) => `<div class="linha"><span class="meio"><b>${esc(f.nome)}</b>${f.ativo ? '' : '<span class="selo">Desligada</span>'}</span>${E.pode.membros ? (k ? bt('subir', '↑', 'txt" aria-label="Subir ' + esc(f.nome), { k }) : '') + bt('editarFuncao', 'Editar', 'txt', { id: f.id }) : ''}</div>`).join('')}</div>${E.pode.membros ? bt('editarFuncao', 'Nova função', 'bt') : ''}` :
       `<label class="campo"><span class="peq fraco">Buscar pelo nome</span><input data-q value="${esc(tela.q || '')}" autocomplete="off"></label>${E.pode.membros ? `<div class="botoes">${bt('ir', 'Adicionar pessoa', 'bt', { n: 'pessoa', id: '' })}${bt('ir', 'Colar lista', 'bt dois', { n: 'importar' })}</div>` : ''}
-      <div class="lista">${E.pessoas.filter(p => semAcento(p.nome).includes(q)).map(p => `<button class="linha" data-a="ir" data-n="pessoa" data-id="${p.id}">${foto(p.id)}<span class="meio"><b>${esc(p.nome)}</b><span class="fraco peq">${[p.perfil !== 'membro' ? PF[p.perfil] : '', p.whatsapp ? '' : 'sem WhatsApp', p.exclusao ? 'pediu exclusão dos dados' : ''].filter(Boolean).join(' · ') || 'Membro'}</span></span>${ic('dir', 18)}</button>`).join('')}</div>
+      ${E.vapid && (E.pode.escala || E.pode.membros) ? `<label class="marca"><input type="checkbox" data-c="semAv" ${tela.semAv ? 'checked' : ''}>Só quem não ligou os avisos (${E.pessoas.filter(p => !p.avisos).length} de ${E.pessoas.length})</label>` : ''}
+      <div class="lista">${E.pessoas.filter(p => semAcento(p.nome).includes(q) && !(tela.semAv && p.avisos)).map(p => `<button class="linha" data-a="ir" data-n="pessoa" data-id="${p.id}">${foto(p.id)}<span class="meio"><b>${esc(p.nome)}</b><span class="fraco peq">${[p.perfil !== 'membro' ? PF[p.perfil] : '', p.whatsapp ? '' : 'sem WhatsApp', E.vapid && p.avisos ? 'avisos ligados' : '', p.exclusao ? 'pediu exclusão dos dados' : ''].filter(Boolean).join(' · ') || 'Membro'}</span></span>${ic('dir', 18)}</button>`).join('')}</div>
       ${semSenha().length ? bt('convites', `Convidar quem falta criar senha (${semSenha().length})`, 'bt dois') : ''}${bt('exportar', 'Baixar tudo em planilha', 'bt dois')}`) + '</main>';
   },
   equipe() {
@@ -251,13 +252,14 @@ const T = {
     const t = guarda.get('esc_tema') || '';
     return topoVolta('Configurações') + `<main><div class="cartao"><b>${esc(E.eu.nome)}</b><span class="fraco">${E.com_login ? 'Você entrou com e-mail e senha.' : 'Você entrou pelo seu link pessoal.'}</span></div>
     ${E.pode.escala || E.pode.membros ? `<h2>Ver como membro</h2><p class="fraco">Mostra o app do jeito que um membro vê, com os dados de agora.</p>${bt('verMembro', 'Ver como membro', 'bt dois')}` : ''}
+    ${secaoAvisos()}
     <h2>Tema</h2><div class="seg">${[['', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, n]) => `<button data-a="tema" data-v="${v}" aria-pressed="${t === v}">${n}</button>`).join('')}</div>
     <h2>Seus dados</h2><p>${TERMO}</p>${E.eu.exclusao ? `<div class="cartao at">Você pediu a exclusão dos seus dados. A liderança vai concluir.</div>${bt('dados', 'Cancelar o pedido', 'bt dois', { v: 'cancelar_exclusao' })}` : bt('pedirExclusao', 'Pedir exclusão dos meus dados', 'txt')}
     <h2>Pôr na tela inicial</h2><p class="fraco">iPhone: no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. Android: no Chrome, abra o menu e toque em “Adicionar à tela inicial”.</p>
     ${visao ? '' : bt('sair', 'Sair deste aparelho', 'bt per')}</main>`;
   }
 };
-const TERMO = 'Guardamos seu nome, WhatsApp, dia e mês de aniversário, suas escalas, presenças e faltas, quando você abriu cada escala e os dias em que você não pode servir. Usamos só para organizar as escalas do ministério. Seu telefone e seus motivos aparecem só para a liderança autorizada.';
+const TERMO = 'Guardamos seu nome, WhatsApp, dia e mês de aniversário, suas escalas, presenças e faltas, quando você abriu cada escala, o endereço de aviso do seu celular (se ligar os avisos) e os dias em que você não pode servir. Usamos só para organizar as escalas do ministério. Seu telefone e seus motivos aparecem só para a liderança autorizada.';
 const vePainel = () => E.pode.registrar || E.pode.escala;
 const PERI = { 30: 'Últimos 30 dias', 90: 'Últimos 3 meses', 365: 'Último ano' };
 const mesTxt = m => MES[m.slice(5) - 1][0].toUpperCase() + MES[m.slice(5) - 1].slice(1) + ' ' + m.slice(0, 4), nomePer = p => p && p.length === 7 ? mesTxt(p) : PERI[p || 90];
@@ -313,6 +315,22 @@ function listaEscolha(q) {
   folha(`<label class="campo"><span class="peq fraco">Buscar pelo nome</span><input data-qe autocomplete="off"></label>${atual && !escolha.semVaga ? bt('pega', 'Deixar a vaga aberta', 'txt', { id: '' }) : ''}<div class="lista" id="le">${li}</div>`, fid ? fun(fid) : 'Escolher pessoa');
 }
 
+/* ---------- avisos no celular ---------- */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), INSTALADO = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let ender = null; // endereço de aviso deste aparelho, quando ligado
+const temPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const avisosEst = () => !E.vapid ? 'fora' : IOS && !INSTALADO ? 'instalar' : !temPush() ? 'sem' : Notification.permission === 'denied' ? 'negado' : ender && Notification.permission === 'granted' ? 'ligado' : 'desligado';
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), deb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const PASSOS_IOS = '<ol style="margin:0;padding-left:20px"><li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li><li>Abra o app pelo ícone novo e toque em <b>Ligar avisos</b>.</li></ol>';
+async function guardaPush(sub) { await rpc('ligar_avisos', { t: link, ender: sub.endpoint, chave: b64u(sub.getKey('p256dh')), segredo: b64u(sub.getKey('auth')) }); ender = sub.endpoint; }
+/* A cada abertura confere se este aparelho continua ligado e no nome de quem está usando. */
+async function confereAvisos() { if (visao || !E?.vapid || !temPush() || Notification.permission !== 'granted') return; try { const g = await navigator.serviceWorker.getRegistration('./'), sub = await g?.pushManager.getSubscription(); if (sub) { await guardaPush(sub); if (E && !folhaAberta && ['inicio', 'eu'].includes(tela.n)) desenha(true); } } catch { } }
+async function soltaPush() { try { const g = await navigator.serviceWorker?.getRegistration('./'), sub = await g?.pushManager?.getSubscription(); if (sub) { await rpc('desligar_avisos', { t: link, ender: sub.endpoint }).catch(() => { }); await sub.unsubscribe(); } } catch { } ender = null; }
+function cartaoAvisos() { const st = avisosEst(); if (visao || !['instalar', 'desligado'].includes(st) || +guarda.get('esc_depois') > Date.now()) return '';
+  return `<div class="cartao at"><b>Receba um aviso quando for escalado</b><span>${st === 'instalar' ? 'No iPhone, primeiro coloque o app na tela de início.' : 'Chega no celular quando sair escala sua, na véspera e no dia.'}</span><div class="botoes">${st === 'instalar' ? bt('comoInstalar', 'Ver como fazer', 'bt') : bt('ligarAvisos', 'Ligar avisos', 'bt')}${bt('avisosDepois', 'Agora não', 'txt" style="justify-content:center')}</div></div>`; }
+function secaoAvisos() { const st = avisosEst(); if (st === 'fora' || visao) return '';
+  return `<h2>Avisos no celular</h2>${{ instalar: `<p>No iPhone, os avisos só funcionam com o app na tela de início:</p>${PASSOS_IOS}`, sem: '<p class="fraco">Este navegador não recebe avisos. No Android, use o Chrome. No iPhone, precisa do iOS 16.4 ou mais novo.</p>', negado: '<p>Os avisos estão bloqueados neste aparelho. Libere nas configurações do celular, em Notificações, e abra o app de novo.</p>', desligado: `<p class="fraco">Avisa quando sair escala sua, quando mudar, na véspera e no dia.</p>${bt('ligarAvisos', 'Ligar avisos', 'bt')}`, ligado: `<p>Ligados neste aparelho.</p><div class="botoes">${bt('testarAvisos', 'Enviar um teste', 'bt dois')}${bt('desligarAvisos', 'Desligar', 'txt" style="justify-content:center')}</div>` }[st]}`; }
+
 /* ---------- mensagens ---------- */
 const wa = (fone, t) => `https://wa.me/${fone ? (fone.length <= 11 ? '55' + fone : fone) : ''}?text=${encodeURIComponent(t)}`;
 const msgPessoa = (e, pid, l) => `Olá, ${nome(pid).split(' ')[0]}! ${reu(e) ? 'Você está convocado para a reunião' : 'Você está na escala'} do ${E.ministerio.nome}:\n\n*${e.titulo}*\n${quando(e)}${e.chegada ? `\nChegar às ${h(e.chegada)}` : ''}${reu(e) ? '' : `\nFunção: ${e.itens.filter(i => serve(i) === pid).map(i => fun(i.funcao)).join(', ')}`}${e.obs ? `\n${e.obs}` : ''}\n\n${reu(e) ? 'Se não puder ir, avise a coordenação antes, com o motivo.' : 'Se não puder, combine alguém para o seu lugar e avise a coordenação.'}${l ? `\n\nAbra para confirmar que viu: ${l}` : ''}`;
@@ -344,6 +362,14 @@ const A = {
   voltar() { pilha.length ? history.back() : troca({ n: 'inicio' }); }, ir(d) { ir({ n: d.n, id: d.id || undefined }); }, aba(d) { ir({ n: d.n }); atualiza(true); }, fechar() { fecha(); },
   simConf() { const f = aoFechar; aoFechar = null; fecha(); f?.(true); },
   menu() { folha(`<div class="lista">${[...(vePainel() ? [['painel', 'Painel da equipe']] : []), ['panorama', 'Panorama de escalas'], ['indisp', 'Indisponibilidades'], ['aniv', 'Aniversariantes'], ['eu', 'Configurações']].map(([n, t]) => `<button class="linha" data-a="irMenu" data-n="${n}"><span class="meio"><b>${t}</b></span>${ic('dir', 18)}</button>`).join('')}${E.pode.escala || E.pode.membros ? `<button class="linha" data-a="verMembro"><span class="meio"><b>Ver como membro</b></span>${ic('dir', 18)}</button>` : ''}</div>${E.ministerios.length > 1 ? `<h2>Trocar de ministério</h2><div class="lista">${E.ministerios.map(m => `<button class="linha" data-a="trocaMin" data-id="${m.id}"><span class="meio"><b>${esc(m.nome)}</b></span></button>`).join('')}</div>` : ''}`, 'Menu'); },
+  /* pede a permissão antes de qualquer espera: o iPhone só aceita logo depois do toque */
+  async ligarAvisos() { const p = await Notification.requestPermission(); if (p !== 'granted') { desenha(true); return aviso(p === 'denied' ? 'Você bloqueou os avisos. Para liberar, use as configurações do celular.' : 'Os avisos continuam desligados.'); }
+    let sub; try { await navigator.serviceWorker.register('sw.js'); const g = await navigator.serviceWorker.ready; sub = await g.pushManager.getSubscription() || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deb64u(E.vapid) }); } catch { return aviso('Este aparelho não conseguiu ligar os avisos. Tente pelo Chrome ou pelo app na tela de início.'); }
+    await guardaPush(sub); await atualiza(); await rpc('testar_avisos', { t: link, ender }).catch(() => { }); aviso('Avisos ligados. Um teste chega em instantes.'); },
+  async testarAvisos() { await rpc('testar_avisos', { t: link, ender }); aviso('Teste enviado. Deve chegar em instantes.'); },
+  async desligarAvisos() { if (!await confirma('Desligar avisos', 'Este aparelho deixa de avisar sobre suas escalas.', 'Desligar')) return; await soltaPush(); guarda.set('esc_depois', Date.now() + 30 * 864e5); await atualiza(); aviso('Avisos desligados'); },
+  comoInstalar() { folha(`<p>No iPhone, os avisos só funcionam com o app na tela de início.</p>${PASSOS_IOS}<p class="fraco peq">${E.com_login ? 'Na primeira vez pelo ícone, entre de novo com seu e-mail e senha.' : 'Faça isso com esta página aberta, para o ícone já entrar no seu nome.'}</p>`, 'Ligar avisos no iPhone'); },
+  avisosDepois() { guarda.set('esc_depois', Date.now() + 3 * 864e5); desenha(true); },
   tpEsc(d) { troca({ ...tela, tp: d.v }); }, painelTipo(d) { troca({ ...tela, tipo: d.v }); }, verFicha(d) { ir({ n: 'ficha', id: d.id, per: tela.per }); }, painelPor(d) { troca({ ...tela, por: d.v }); },
   async verMembro() { const t = await rpc('link_pessoal', { m: E.ministerio.id, v: E.eu.id }), antes = link; visao = true; link = t; try { await busca(); } catch (e) { visao = false; link = antes; throw e; } if (folhaAberta) fecha(); pilha = []; troca({ n: 'inicio' }); },
   async voltarLider() { visao = false; link = guarda.get('esc_link'); await busca(); if (folhaAberta) fecha(); pilha = []; troca({ n: 'inicio' }); },
@@ -433,7 +459,7 @@ const A = {
   tema(d) { guarda.set('esc_tema', d.v || null); tema(); desenha(true); },
   async pedirExclusao() { if (await confirma('Excluir meus dados', 'A liderança recebe o pedido e apaga seu nome, telefone, aniversário e indisponibilidades.', 'Pedir exclusão')) await A.dados({ v: 'excluir' }); },
   async dados(d) { await rpc('meus_dados', { t: link, acao: d.v }); await atualiza(); }, async aceito() { await rpc('meus_dados', { t: link, acao: 'termo' }); fecha(); await atualiza(); },
-  async sair() { if (await confirma('Sair', E.com_login ? 'Para voltar, use seu e-mail e senha.' : 'Para voltar, abra de novo o link que a liderança enviou.', 'Sair')) sair(); },
+  async sair() { if (await confirma('Sair', E.com_login ? 'Para voltar, use seu e-mail e senha.' : 'Para voltar, abra de novo o link que a liderança enviou.', 'Sair')) { await soltaPush(); sair(); } },
   async entrar() { await entrarCom({ email: $('#em').value.trim(), password: $('#se').value }, 'password'); await abre(); },
   async criarAcesso() { const em = $('#em').value.trim(), se = $('#se').value; if (!/^\S+@\S+\.\S+$/.test(em)) return aviso('Confira o e-mail.'); if (se.length < 8) return aviso('A senha precisa de pelo menos 8 caracteres.'); if (se !== $('#s2').value) return aviso('As duas senhas estão diferentes.');
     const r = await srvConvite({ acao: 'criar', email: em, senha: se }); if (r.erro) return aviso(r.erro); guarda.set('esc_link', null); link = null; history.replaceState(null, '', BASE); await entrarCom({ email: em, password: se }, 'password'); await abre(); }
@@ -446,12 +472,12 @@ document.addEventListener('click', async ev => {
   if (ev.target.classList.contains('fundo')) return fecha();
   const el = ev.target.closest('[data-a]'); if (!el || !A[el.dataset.a]) return;
   if (ocupado || emCurso.has(el.dataset.a)) return; const p = A[el.dataset.a](el.dataset, el); if (!p?.then) return;
-  if (['removerPessoa', 'apagarEscala', 'sair', 'pedirExclusao', 'novoLink', 'salvarEscala', 'apagarEquipe'].includes(el.dataset.a)) { emCurso.add(el.dataset.a); p.catch(e => aviso(e.message)).finally(() => emCurso.delete(el.dataset.a)); return; }
+  if (['removerPessoa', 'apagarEscala', 'sair', 'pedirExclusao', 'novoLink', 'salvarEscala', 'apagarEquipe', 'desligarAvisos'].includes(el.dataset.a)) { emCurso.add(el.dataset.a); p.catch(e => aviso(e.message)).finally(() => emCurso.delete(el.dataset.a)); return; }
   ocupado = true; el.disabled = true; try { await p; } catch (e) { aviso(e.message); if (e.cod === 'login' && E) porta('login'); } finally { ocupado = false; if (el.isConnected) el.disabled = false; }
 });
 document.addEventListener('submit', e => { e.preventDefault(); $('[data-envia]')?.click(); });
 document.addEventListener('input', e => { const t = e.target, d = t.dataset; if ('r' in d && rasc) rasc[d.r] = t.value; if ('g' in d) tela.reg[d.g] = t.value; if ('eq' in d) eqr.nome = t.value; if ('qe' in d) listaEscolha(t.value); if ('q' in d) { tela.q = t.value; const p = t.selectionStart; desenha(true); const n = $('[data-q]'); n.focus(); n.setSelectionRange(p, p); } });
-document.addEventListener('change', e => { const c = e.target.dataset.c, D = e.target.dataset; if (D.gc) tela.reg[D.gc] = e.target.checked; if ('ef' in D) eqr.pessoas[D.ef].funcao = e.target.value || null; if (['per', 'comp', 'eqp', 'jus', 'avi'].includes(c)) { const y = scrollY; troca({ ...tela, [c]: e.target.value }); scrollTo(0, y); } if (c === 'so') troca({ ...tela, so: e.target.checked, quem: '' }); if (c === 'quem') troca({ ...tela, quem: e.target.value, so: false }); if (c === 'todas') { tela.todas = e.target.checked; desenha(true); } if (c === 'repPes') rasc.repetir_pessoas = e.target.checked; if (rasc && ['data', 'hora', 'repetir_ate'].includes(e.target.dataset.r)) setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) || e.target.dataset.r === 'repetir_ate') desenha(true); }, 0); });
+document.addEventListener('change', e => { const c = e.target.dataset.c, D = e.target.dataset; if (D.gc) tela.reg[D.gc] = e.target.checked; if ('ef' in D) eqr.pessoas[D.ef].funcao = e.target.value || null; if (['per', 'comp', 'eqp', 'jus', 'avi'].includes(c)) { const y = scrollY; troca({ ...tela, [c]: e.target.value }); scrollTo(0, y); } if (c === 'so') troca({ ...tela, so: e.target.checked, quem: '' }); if (c === 'semAv') { tela.semAv = e.target.checked; desenha(true); } if (c === 'quem') troca({ ...tela, quem: e.target.value, so: false }); if (c === 'todas') { tela.todas = e.target.checked; desenha(true); } if (c === 'repPes') rasc.repetir_pessoas = e.target.checked; if (rasc && ['data', 'hora', 'repetir_ate'].includes(e.target.dataset.r)) setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName) || e.target.dataset.r === 'repetir_ate') desenha(true); }, 0); });
 
 /* ---------- entrada ---------- */
 function tema() { const t = guarda.get('esc_tema'); t ? document.documentElement.dataset.tema = t : delete document.documentElement.dataset.tema; }
@@ -465,7 +491,8 @@ async function telaConvite() {
   $('#app').innerHTML = `<div class="porta"><img src="simbolo.png" alt="Símbolo da NIB Grande Circular">${r.erro ? `<h1>Convite</h1><div class="cartao at">${esc(r.erro)}</div>` : `<h1>Olá, ${esc(r.nome.split(' ')[0])}</h1><p class="fraco">Crie seu acesso para ajudar nas escalas.</p><form style="display:contents"><label class="campo">Seu e-mail<input id="em" type="email" autocomplete="username"></label><label class="campo">Crie uma senha, com 8 caracteres ou mais<input id="se" type="password" autocomplete="new-password"></label><label class="campo">Repita a senha<input id="s2" type="password" autocomplete="new-password"></label><button class="bt" type="button" data-envia data-a="criarAcesso">Criar acesso</button><button hidden></button></form>`}</div>`;
 }
 async function abre() {
-  await busca(); tela = { n: 'inicio' }; pilha = []; desenha();
+  await busca(); tela = { n: 'inicio' }; pilha = []; desenha(); confereAvisos();
+  if (link && !sessao && !location.hash) history.replaceState(null, '', BASE + '#p=' + link); // o ícone da tela de início do iPhone guarda este endereço
   if (!E.eu.termo) { folha(`<p>${TERMO}</p><p>Você pode pedir a exclusão quando quiser, em Configurações.</p>${bt('aceito', 'Entendi e concordo', 'bt')}`, 'Seus dados neste app'); }
 }
 async function inicio() {

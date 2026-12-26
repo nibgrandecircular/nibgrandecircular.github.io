@@ -63,4 +63,14 @@ t('admin não se tira','próprio' in sql(f"select public.k_situacao('{E['adm']}'
 sql(f"select public.k_ativar_crianca('{c2}',false)",U['adm']);t('arquivada some do professor',L(U['prof2'])==[])
 x=json.loads(sql('select public.k_exportar()',U['adm'])[0]);t('exporta',len(x['criancas'])==2 and 'user_id' not in x['equipe'][0])
 t('apagar confere nome','não confere' in sql(f"select public.k_apagar_crianca('{c2}','Outro')",U['adm'])[1]);sql(f"select public.k_apagar_crianca('{c2}','alice exemplo')",U['adm']);t('apagou tudo',su(f"select (select count(*) from public.criancas where id='{c2}')+(select count(*) from public.historico where alvo='{c2}')+(select count(*) from public.termos where crianca_id='{c2}')")=='0')
+# esqueci minha senha
+E1=lambda m:sql(f"select public.srv_esqueci('{m}')",None,'service_role')[0]
+su("update auth.users set email=email||'@x.com' where email not like '%@%'");pm=su(f"select u.email from auth.users u join public.equipe e on e.user_id=u.id where e.id='{E['prof2']}'");am=su(f"select u.email from auth.users u join public.equipe e on e.user_id=u.id where e.id='{E['adm']}'")
+t('professor não chama esqueci','denied' in sql(f"select public.srv_esqueci('{pm}')",U['prof2'])[1]);t('esqueci desconhecido',E1('nada@x.com')=='');t('esqueci admin fica de fora',E1(am)=='')
+k=E1(' '+pm.upper());t('esqueci professor',len(json.loads(k or '{}').get('t',''))==64);t('esqueci espera 5 min',E1(pm)=='')
+t('link vale 1 hora',su("select max(expira_em)<=now()+interval '1 hour' from app.convites where usado_em is null and equipe_id='"+E['prof2']+"'")=='t')
+c=json.loads(sql(f"select public.srv_convite('{json.loads(k)['t']}')",None,'service_role')[0]);t('link traz o e-mail',c['email']==pm)
+for i in range(4): su("update app.pedidos set em=em-interval '6 minutes'");E1(pm)
+su("update app.pedidos set em=em-interval '6 minutes'");t('esqueci máximo 5 por dia',E1(pm)=='')
+sql(f"select public.k_situacao('{E['prof2']}','inativo')",U['adm']);su("delete from app.pedidos");t('inativo não recebe',E1(pm)=='')
 print(ok,'certos,',ruim,'falhas')

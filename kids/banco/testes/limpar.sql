@@ -11,6 +11,8 @@ delete from app.qr_sala;
 delete from app.qr_culto;
 delete from public.top_fechados;
 delete from public.visitantes;
+delete from public.gabaritos;
+delete from public.atividades where nome like '%exemplo%';
 delete from auth.users where id in (select user_id from public.contas_familia where nome like '% Exemplo') and id not in (select user_id from public.equipe where user_id is not null);
 delete from public.contas_familia where nome like '% Exemplo';
 update app.ajustes set inicio_chamadas=(date_trunc('week', app.hoje())::date + 6);

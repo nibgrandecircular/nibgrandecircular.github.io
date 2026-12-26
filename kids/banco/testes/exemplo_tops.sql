@@ -8,3 +8,8 @@ do $$ declare k record; d record; i int; m int; v int; begin
         insert into public.registros values(k.id,d.dia,m,case when k.vq>0 then v end,k.p) on conflict on constraint registros_pkey do update set meditacao=excluded.meditacao,versiculos=excluded.versiculos;
         if m>=2 and i%5<>0 then insert into public.cultos values(k.id,d.dia,true,null) on conflict on constraint cultos_pkey do nothing; end if; end if; end loop; end loop;
   update public.criancas c set atipica=true,atipica_desc='Autismo, nível 1. Se assusta com barulho alto.' where c.nome='Pedro Exemplo'; end $$;
+-- professores: meditação, versículo e culto nos domingos em que vieram, e uma matéria do Senib
+insert into public.registros_equipe(equipe_id,dia,meditacao,versiculo,culto) select p.equipe_id,p.dia,(ascii(q.nome)+extract(day from p.dia)::int)%5<>0 or q.nome like 'Davi%',(ascii(q.nome)+extract(day from p.dia)::int)%4<>0 or q.nome like 'Davi%',(ascii(q.nome)+extract(day from p.dia)::int)%3<>0 or q.nome like 'Davi%'
+  from (select equipe_id,dia from public.presencas_equipe where situacao='presente' and extract(dow from dia)=0 group by 1,2) p join public.equipe q on q.id=p.equipe_id where q.nome like '% Exemplo' on conflict on constraint registros_equipe_pkey do nothing;
+do $$ declare a uuid; begin if not exists(select 1 from public.atividades where nome='Senib, matéria de exemplo') then insert into public.atividades(tipo,nome,dia) values('senib','Senib, matéria de exemplo',app.hoje()-20) returning id into a;
+  insert into public.participacoes(atividade_id,equipe_id,foi,nota) select a,q.id,true,8+(ascii(q.nome)%5)*0.5 from public.equipe q where q.nome like '% Exemplo' and q.situacao='aprovado'; end if; end $$;

@@ -9,7 +9,10 @@ su("update public.top_regras set modo='melhores',valor=3;delete from public.top_
 R=lambda x:su(f"update app.rel set t='{x}'");su("update app.ajustes set inicio_chamadas='2027-01-03'")
 def nova(n,p,nasc='2019-01-10'): c,e=crianca(U['adm'],nome=n,nasc=nasc,prof=E[p]);assert c,e;su(f"update public.criancas set professor_desde='2027-01-03' where id='{c}'");return c
 a,b,c,d=nova('Ana Um','prof'),nova('Bia Dois','prof'),nova('Caio Tres','prof2'),nova('Davi Quatro','prof2');y=nova('Baby Um','prof2','2025-10-10')
-D=['2027-02-28','2027-03-07','2027-03-14'];g=lambda u,c,d,m='null',v='null':sql(f"select public.k_registrar('{c}','{d}',{m},{v})",U[u])[1]
+D=['2027-02-28','2027-03-07','2027-03-14'];g0=lambda u,c,d,m='null',v='null':sql(f"select public.k_registrar('{c}','{d}',{m},{v})",U[u])[1]
+def g(u,c,d,m='null',v='null'): # secretaria dá a nota
+    if m!='null' and int(m)>3: return g0('sec',c,d,m,v)
+    e=g0(u,c,d,m,v);return e if e or u not in('prof','prof2') or m=='null' else g0('sec',c,d,m,v)
 t('professor registra o dele',g('prof',a,D[1],3,2)=='');t('não o dos outros','permissão' in g('prof',c,D[1],3));t('futuro','já chegou' in g('prof',a,'2027-03-21',1));t('nota maluca',g('prof',a,D[1],9)!='')
 for f in("k_tops(2027,1)","k_top_regras('{}')","k_top_fechar(2027,1,true)",f"k_top_dias('{a}',2027,1)","k_top_fotos(null)"): t('professor não vê '+f[:12],'permissão' in sql('select public.'+f,U['prof'])[1])
 def pres(p,cr,d,s,ch='',mo=''): e=sql(f"select public.k_marcar('{d}','manha',null,'{cr}','{s}','{ch}','{mo}')",U[p])[1];assert not e,e

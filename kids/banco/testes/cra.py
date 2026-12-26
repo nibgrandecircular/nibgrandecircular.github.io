@@ -8,7 +8,7 @@ s=s[:i]+'''    su("update public.criancas set nome='Maria Eduarda dos Santos de 
     d.value.save_as('tela/todos.pdf');print(d.value.suggested_filename,n0);a.wait_for_selector('text=já foram baixados')
     with a.expect_download() as d: a.click('#vb')
     d.value.save_as('tela/vis.pdf')
-    a.click('#mdd');a.fill('dialog [name=a]','8,7');a.click('dialog .b');a.wait_for_selector('text=9,1 x 8,7');a.click('[data-seg=ver] button >> nth=1');a.wait_for_selector('[data-cr]')
+    a.click('#mdd');a.fill('dialog [name=a]','5,7');a.click('dialog .b');a.wait_for_selector('text=9,1 x 5,7');a.click('[data-seg=ver] button >> nth=1');a.wait_for_selector('[data-cr]')
     with a.expect_download() as d: a.click('#bx')
     d.value.save_as('tela/alto.pdf')
     a.click('[data-r=criancas]');a.click('[data-c]:has-text("Pedro")');a.click('#crc');a.wait_for_selector('dialog canvas');a.click('dialog [data-x]')

@@ -34,7 +34,7 @@ try:
     g.click('[data-r=criancas]');g.wait_for_selector('[data-c]');n=lambda:g.inner_text('#n');assert n()=='2 crianças'
     g.click('[data-seg=salas] [data-v=vermelha]');assert n()=='1 criança';g.click('#limpa');g.wait_for_selector('#mais');g.click('#mais');g.select_option('#idade','5');assert n()=='1 criança',n();g.select_option('#idade','');g.select_option('#mes','2');assert n()=='1 criança';g.select_option('#mes','');g.click('[data-seg=turno] [data-v=tarde]');assert n()=='1 criança';g.click('[data-seg=turno] [data-v=""]');g.select_option('#sit','saude');assert n()=='1 criança';g.select_option('#sit','incompleta');assert n()=='1 criança' and 'Sem professor' in g.inner_text('#lista');g.select_option('#sit','');g.fill('#q','jose');assert n()=='0 crianças';g.fill('#q','ALICE');assert n()=='1 criança';g.fill('#q','');foto('05-criancas')
     # exceção
-    g.click('[data-c]:has-text("Pedro")');g.wait_for_selector('#exB');g.select_option('#exS','laranja');g.fill('#exM','Irmão na mesma sala');g.click('#exB');g.wait_for_function("/por exceção/.test(document.querySelector('main').textContent)")
+    g.click('[data-c]:has-text("Pedro")');g.wait_for_selector('#exB',state='attached');g.click('.exc summary');g.select_option('#exS','laranja');g.fill('#exM','Irmão na mesma sala');g.click('#exB');g.wait_for_function("/por exceção/.test(document.querySelector('main').textContent)")
     # entregar
     g.click('[data-r=equipe]');g.click('[data-e]:has-text("Rebeca")');g.click('#ent');g.wait_for_selector('[data-k]');g.click('[data-seg=t] [data-v="1"]');g.locator('[data-k]').last.wait_for();g.check('.li:has-text("Alice") input');g.wait_for_function("document.querySelector('header small').textContent.startsWith('2')");foto('06-entregar')
     g.click('[data-r=inicio]');g.click('#anv');g.wait_for_selector('#m');g.select_option('#m','2');g.wait_for_selector('.li');assert 'Pedro' in g.inner_text('main');g.select_option('#m','1');assert 'Rebeca' in g.inner_text('#lista');foto('07b-aniv');g.click('[data-seg=quem] [data-v=crianca]');assert 'Rebeca' not in g.inner_text('#lista');g.click('[data-seg=quem] [data-v=equipe]');assert 'Rebeca' in g.inner_text('#lista');g.click('[data-seg=quem] [data-v=""]')
@@ -48,7 +48,7 @@ try:
     k.wait_for_selector('#esq');k.fill('[name=email]','rebeca@x.com');k.click('#esq');k.screenshot(path='./tela/10-esqueci.png');k.click('form .b');k.wait_for_selector('h1:has-text("Confira")');k.screenshot(path='./tela/11-confira.png')
     q=k.request.get('http://localhost:8080/ult').json();k.goto('about:blank');k.goto('http://localhost:8080/#convite='+q);k.wait_for_selector('[name=senha]');assert k.input_value('[name=email]')=='rebeca@x.com';k.fill('[name=senha]','teste1234');k.click('.b');k.wait_for_selector('[data-c]')
     # arquivar e apagar
-    g.click('[data-r=criancas]');g.click('[data-c]:has-text("Alice")');g.click('#arq');g.wait_for_selector('#apaga');g.resp='Alice Corrigida';g.click('#apaga');g.wait_for_selector('#q');g.wait_for_function("document.querySelector('#n').textContent==='1 criança'")
+    g.click('[data-r=criancas]');g.click('[data-c]:has-text("Alice")');g.click('#arq');g.select_option('dialog [name=m]','outro');g.click('dialog form .b');g.wait_for_selector('#apaga');g.resp='Alice Corrigida';g.click('#apaga');g.wait_for_selector('#q');g.wait_for_function("document.querySelector('#n').textContent==='1 criança'")
     g.click('[data-r=inicio]');g.click('#sair');g.wait_for_selector('[name=email]')
     print('ponta a ponta certo; erros:',er)
 finally: s.kill()

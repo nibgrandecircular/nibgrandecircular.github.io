@@ -46,7 +46,7 @@ for n,d,r in(('2016-03-31','2026-06-01','laranja'),('2016-04-01','2026-06-01','v
 # exceção
 sql(f"select public.k_mudar_sala('{c1}','laranja','Irmão na sala')",U['adm']);t('exceção',[x for x in L(U['adm']) if x['id']==c1][0]['sala']=='laranja')
 t('exceção pede motivo','motivo' in sql(f"select public.k_mudar_sala('{c1}','laranja','')",U['adm'])[1])
-su(f"update public.criancas set excecao_ano=excecao_ano-1 where id='{c1}'");t('exceção vence',[x for x in L(U['adm']) if x['id']==c1][0]['sala']=='vermelha')
+su(f"update public.criancas set excecao_ano=excecao_ano-1 where id='{c1}'");t('exceção vence: espera aprovação',[x for x in L(U['adm']) if x['id']==c1][0]['sala']=='laranja');su(f"update public.criancas set sala_id='vermelha' where id='{c1}'")
 # corrigir + histórico
 FT='data:image/jpeg;base64,AAAA'
 o,e=crianca(U['sec'],id=c1,nome='Pedro Corrigido',prof=E['prof2'],saude='Alergia a leite',foto=FT,termos=dict(dados=True,imagem=True,foto=True));t('corrige '+e,o==c1)

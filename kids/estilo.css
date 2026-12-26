@@ -58,8 +58,7 @@ label.k{display:flex;gap:12px;align-items:flex-start}label.k input{width:26px;he
 .leg{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:15px}.leg span:before{content:"";display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:7px;vertical-align:-2px}
 @media (max-width:999px){nav.menu{grid-auto-columns:auto;justify-content:space-between}nav.menu button{font-size:14px;padding:4px 5px;position:relative}.num{position:absolute;top:0;right:-2px;margin:0;font-size:12px;min-width:19px;padding:0 5px}}
 
-.papel{background:#fff;border:1.5px solid #DDE2F3;border-radius:20px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.papel img{width:220px}.papel svg{width:min(100%,360px)}.papel h2{font-size:26px}
-@media print{body,#app,.dentro main{background:#fff!important}nav.menu,header,.nimp,#aviso{display:none!important}#app.dentro{display:block!important}.dentro main{padding:0!important;max-width:none!important}.papel{border:0;padding:12mm 0;gap:7mm}.papel img{width:90mm}.papel svg{width:120mm}.papel h2{font-size:30pt}.papel p{font-size:18pt}.papel small{font-size:12pt}@page{size:A4;margin:12mm}}
+.cartazes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.cartazes canvas{width:100%;height:auto;border:1.5px solid #DDE2F3;border-radius:14px;background:#fff}.reu .barra .seg button{font-size:15px;padding:4px 5px}
 
 /* ---------- computador ---------- */
 @media (min-width:1000px){
@@ -115,7 +114,7 @@ input:not([type=checkbox]):not([type=file]),select,textarea{min-height:46px;font
 .lst.atn .tab{grid-template-columns:44px minmax(130px,1.5fr) 1fr 84px 66px 70px 82px 1.6fr}.atn .li small.ok{display:block;color:#17693A}.lst.atn .seg button{font-size:14.5px;padding:4px 2px}
 .frq .b2{align-self:flex-start}
 
-.grl>.seg{width:440px}.grl .barra .b{margin-left:auto}
+.grl>.seg{width:340px}.reu .barra{flex-wrap:wrap}.reu .barra .seg{width:430px}.reu .barra .b{margin-left:auto}.reu .barra .b2{margin-left:0}
 /* equipe, aniversários, entregar */
 .eqp .barra{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:14px 20px}.eqp .barra .b{grid-column:3;grid-row:1;justify-self:end}.eqp .cores{grid-column:1/3;grid-row:1;grid-template-columns:repeat(6,72px)}.eqp .barra .seg{grid-row:2}.eqp .barra .seg:first-of-type{grid-column:1}
 .eqp .barra{grid-template-columns:1fr 1fr auto}

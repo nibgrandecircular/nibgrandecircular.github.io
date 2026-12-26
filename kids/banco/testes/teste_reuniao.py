@@ -28,4 +28,12 @@ t('justifica depois',Mk(D[1],'prof2','faltou',mo='doenca')=='' and R(D[1])['Nome
 sql(f"select public.k_sem_programacao('{D[1]}','manha',true)",U['adm']);t('sem programação não conta',R(D[0])['Nome prof2']['ano']['faltas']==1)
 sql(f"select public.k_sem_programacao('{D[1]}','manha',false)",U['adm']);sql(f"select public.k_encerrar_reuniao('{D[2]}','manha')",U['sec']);a0=R(D[2])['Nome prof2']['ano'];Mk(D[2],'prof2','presente',tn='tarde');a1=R(D[2])['Nome prof2'];t('dois horários: ir a uma basta',a0['faltas']==3 and a1['ano']['faltas']==2 and a1['ano']['seguidas']==0 and a1['outra'])
 t('horário que não é o dele também vale',Mk(D[2],'prof','presente',tn='tarde')=='' and 'Nome prof' in R(D[2],'tarde'));t('vê as próprias',len(J('k_minhas_reunioes()','prof')[0]['dias'])==4);x=json.loads(sql('select public.k_exportar()',U['adm'])[0]);t('exporta',len(x['presencas_equipe'])==8 and 'presencas' in x)
+# simulação de sexta
+sx=str(ult-datetime.timedelta(2));psx=str(hoje+datetime.timedelta((4-hoje.weekday())%7 or 7))
+t('simulação só na sexta','sexta' in Mk(D[2],'prof','presente',tn='simulacao') and 'domingo' in Mk(sx,'prof','presente'));t('ninguém na lista',R(sx,'simulacao')=={})
+t('professor não mexe na lista','permissão' in sql(f"select public.k_simula('{E['prof']}',true)",U['prof'])[1]);sql(f"select public.k_simula('{E['prof']}',true)",U['sec']);t('lista da simulação',set(R(sx,'simulacao'))=={'Nome prof'} and [x['nome'] for x in J('k_quem_simula()','adm')[0] if x['simulacao']]==['Nome prof'])
+qs=sql(f"select public.k_qr_reuniao('{psx}','simulacao')",U['sec'])[0]
+for h,a in(('19:30:50',0),('19:31',1)): relogio(f'{psx} {h}');su(f"delete from public.presencas_equipe where turno='simulacao'");t('simulação '+h,C(qs)[0]['atraso']==a)
+t('fora da lista também registra',C(qs,'prof2')[0] is not None);relogio(f'{psx} 18:10');t('simulação cedo','18h30' in C(qs,'sec')[1]);relogio(f'{psx} 20:31');t('simulação tarde demais','já passou' in C(qs,'sec')[1])
+af=R(D[0])['Nome prof']['ano']['faltas'];r=sql(f"select public.k_encerrar_reuniao('{sx}','simulacao')",U['sec']);t('encerra simulação',r[0]=='1' and R(sx,'simulacao')['Nome prof']['ano']['faltas']==1 and R(D[0])['Nome prof']['ano']['faltas']==af);t('conta separada',J('k_minhas_reunioes()','prof')[0]['ano_simulacao']['faltas']==1)
 print(ok,'certos,',ruim,'falhas')

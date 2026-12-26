@@ -1,6 +1,6 @@
 // Cria a senha de quem recebeu um convite. O convite vale uma vez e expira em 7 dias.
 import { createClient } from "npm:@supabase/supabase-js@2";
-const cab = { "Access-Control-Allow-Origin": "https://nibgrandecircular.github.io", "Access-Control-Allow-Headers": "apikey, content-type, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const cab = { "Access-Control-Allow-Origin": "https://kids-nibgc.pages.dev", "Access-Control-Allow-Headers": "apikey, content-type, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const chave = (): string => { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); if (k.default) return k.default; } catch { /* usa a antiga */ } return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!; };
 const diz = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: cab });
 Deno.serve(async (req: Request) => {

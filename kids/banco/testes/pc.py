@@ -16,6 +16,6 @@ try:
       g.click('[data-r=criancas]');g.wait_for_selector('#q');f('2criancas');g.click('[data-c]:has-text("Pedro")');g.wait_for_selector('#hist');f('3ficha');g.click('#hist');g.wait_for_selector('.h');f('4hist')
       g.click('[data-r=equipe]');g.wait_for_selector('#novo');f('5equipe');g.click('[data-e]:has-text("Davi")');g.wait_for_selector('#ent');f('6pessoa');g.click('#ent');g.wait_for_selector('[data-k]');f('7entregar')
       g.click('[data-r=aniv]');g.wait_for_selector('#m');f('8aniv');g.click('[data-r=inicio]');g.wait_for_selector('#salas');g.click('#salas');f('9salas');g.click('#sairPc');g.wait_for_selector('[name=email]')
-      g.fill('[name=email]','davi@x.com');g.fill('[name=senha]','teste1234');g.click('form .b');g.wait_for_selector('[data-c]');f('prof')
+      g.fill('[name=email]','davi@x.com');g.fill('[name=senha]','teste1234');g.click('form .b');g.wait_for_selector('[data-c]');f('prof');g.click('[data-c]');g.wait_for_selector('.fam');f('profficha')
   print('erros',er)
 finally: s.kill()

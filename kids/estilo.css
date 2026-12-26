@@ -36,6 +36,7 @@ label.k{display:flex;gap:12px;align-items:flex-start}label.k input{width:26px;he
 .ent{max-width:420px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px}
 #aviso{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;max-width:min(560px,92vw);width:max-content;padding:14px 20px;border-radius:16px;background:#12152E;color:#fff;font-weight:700;display:none}#aviso.v{display:block}#aviso.e{background:#8A1414}
 .pc{display:none!important}
+.lk{display:grid;place-items:center;text-decoration:none}.fam{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .barra,.res{display:flex;flex-direction:column;gap:18px}
 #app>.carregando{margin:auto}
 .esq,.dir{display:contents}.ini .prec{order:1}.ini #nova{order:2}.ini .porsala{order:3}.ini .par{order:4}.ini #sair{order:5}

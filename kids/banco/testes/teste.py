@@ -33,7 +33,10 @@ for k in('pend','fora'): t(k+' não entra','Entre de novo' in sql('select public
 L=lambda u:json.loads(sql('select public.k_criancas()',u)[0])
 t('professor vê só as dele',[x['nome'] for x in L(U['prof'])]==['Pedro Exemplo'] and [x['nome'] for x in L(U['prof2'])]==['Alice Exemplo'])
 t('admin vê todas',len(L(U['adm']))==2)
-t('professor sem contatos','9290000' not in sql('select public.k_criancas()',U['prof'])[0] and 'permissão' in sql(f"select public.k_crianca('{c1}')",U['prof'])[1])
+t('lista do professor sem contatos','9290000' not in sql('select public.k_criancas()',U['prof'])[0])
+x=su("select c.id||' '||e.id from public.criancas c join public.equipe e on e.id=c.professor_id where c.ativa limit 1").split();do=[k for k in E if E[k]==x[1]][0];outro=[k for k in E if k.startswith('prof') and k!=do][0]
+y=sql(f"select public.k_crianca('{x[0]}')",U[do]);t('professor abre a ficha da criança dele '+y[1][:60],bool(y[0]) and len(json.loads(y[0])['familia'])>0 and all(p['irmaos']==[] for p in json.loads(y[0])['familia']))
+t('professor não abre a de outro','permissão' in sql(f"select public.k_crianca('{x[0]}')",U[outro])[1]);t('professor não salva','permissão' in sql(f"select public.k_mudar_sala('{x[0]}','azul','x')",U[do])[1]);t('abertura do professor registrada',su(f"select count(*) from public.historico where alvo='{x[0]}' and autor_id='{x[1]}' and acao='viu'")=='1')
 for f in(f"k_historico('{c1}')","k_exportar()",f"k_pessoa('{E['adm']}')",f"k_mudar_sala('{c1}','laranja','teste')",f"k_apagar_crianca('{c1}','Pedro Exemplo')",f"k_convite('{E['prof']}')",f"k_situacao('{E['pend']}','aprovado')",f"k_entregar('{c2}','{E['prof']}')",f"k_ativar_crianca('{c1}',false)","k_responsavel('92900000000')","k_salvar_pessoa('{}')"):
     t('professor '+f,'permissão' in sql('select public.'+f,U['prof'])[1])
 for f in("k_exportar()",f"k_mudar_sala('{c1}','laranja','teste')",f"k_convite('{E['prof']}')",f"k_situacao('{E['pend']}','aprovado')",f"k_apagar_crianca('{c1}','Pedro Exemplo')","k_salvar_pessoa('{\"nome\":\"X Y\",\"papel\":\"admin\"}')"): t('secretaria '+f,'permissão' in sql('select public.'+f,U['sec'])[1])

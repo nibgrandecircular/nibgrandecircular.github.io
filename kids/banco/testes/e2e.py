@@ -42,7 +42,7 @@ try:
     for q in g.evaluate("[...document.querySelectorAll('*')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='hidden').map(e=>e.tagName+'.'+e.className)"): print('vaza',q)
     # professora entra pelo convite
     k=b.new_context(viewport=dict(width=390,height=844),locale='pt-BR').new_page();k.on('pageerror',lambda e:er.append(str(e)));k.route('**/fonts.g*',lambda r:r.abort());k.goto(link);k.fill('[name=email]','rebeca@x.com');k.fill('[name=senha]','teste1234');k.click('.b');k.wait_for_selector('[data-c]')
-    t=k.inner_text('#app');assert 'Pedro' in t and 'Alice' in t and 'Equipe' not in t;k.click('[data-c]:has-text("Pedro")');t=k.inner_text('main');assert 'amendoim' in t and '9290' not in t and 'Carla' not in t;k.screenshot(path='./tela/09-professora.png',full_page=True)
+    t=k.inner_text('#app');assert 'Pedro' in t and 'Alice' in t and 'Equipe' not in t;k.click('[data-c]:has-text("Pedro")');k.wait_for_selector('.fam');t=k.inner_text('main');assert 'amendoim' in t and 'Carla Exemplo' in t and '90000-0000' in t and 'Alice' not in t,t;k.screenshot(path='./tela/09-professora.png',full_page=True)
     k.goto('about:blank');k.goto(link);k.wait_for_selector('#aviso.e')
     # esqueci minha senha
     k.wait_for_selector('#esq');k.fill('[name=email]','rebeca@x.com');k.click('#esq');k.screenshot(path='./tela/10-esqueci.png');k.click('form .b');k.wait_for_selector('h1:has-text("Confira")');k.screenshot(path='./tela/11-confira.png')

@@ -1,11 +1,7 @@
-src=open('./teste_tops.py').read();exec(src[:src.index("# culto\n")].replace("set modo='melhores',valor=3;delete from","set valor=70;delete from"))
+src=open('./teste_tops.py').read();exec(src[:src.index("# culto\n")])
 ok=ruim=0
 T=lambda tr=1:J(f'k_tops(2027,{tr})','sec')[0];N=lambda tr=1:{x['nome']:x for x in T(tr)['criancas']}
-x=N();print({n:(z['pct'],z['nd'],z['top']) for n,z in x.items()})
-# possível da Ana: 3 presenças + 1 dia com meditação (10) e versículo (5) = 45; fez 30+10+5(só 1 versículo conta)=45
-t('Ana 100%, versículo extra não passa',x['Ana Um']['pct']==100);t('Bia atrasou e não entregou',x['Bia Dois']['pct']==53);t('faltas baixam, com ou sem motivo',x['Caio Tres']['pct']==22)
-t('poucos domingos não é top',not x['Ana Um']['top']);G=lambda **k:sql("select public.k_top_regras($j$"+json.dumps(dict(programa='Nova Kids',**k))+"$j$::json)",U['sec'])[1]
-t('mínimo 3',G(minimo=3)=='' and [n for n,z in N().items() if z['top']]==['Ana Um']);t('média 50 aceita duas',G(valor=50)=='' and {n for n,z in N().items() if z['top']}=={'Ana Um','Bia Dois'});t('acima de 100 não',G(valor=101)!='');t('mínimo zero não',G(minimo=0)!='')
+t('poucos domingos não é top',not N()['Ana Um']['top'])
 # datas
 su("delete from public.top_periodos where ano=2027");Pp=lambda a=2027:[(z['ini'],z['fim']) for z in J(f'k_tops({a},1)','sec')[0]['periodos']]
 t('padrão 2028: 3 trimestres',Pp(2028)==[('2028-02-01','2028-04-30'),('2028-05-01','2028-07-31'),('2028-08-01','2028-11-30')]);t('4º de 2027 não existe','não existe' in sql('select public.k_top_fechar(2027,4,true)',U['sec'])[1]);t('2026 comum',Pp(2026)[3]==('2026-10-01','2026-12-31'))

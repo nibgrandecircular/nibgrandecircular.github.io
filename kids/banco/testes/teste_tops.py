@@ -5,7 +5,7 @@ for tb in('registros','cultos','top_regras','top_fechados','top_resultados'):
     for r_,u in(('anon',None),('authenticated',U['adm'])): t('aberta '+tb,'permission denied' in sql(f'select * from public.{tb}',u,r_)[1])
 su("create table app.rel(t timestamp);insert into app.rel values('2027-03-14 11:00')")
 for f in json.loads(su("select json_agg(pg_get_functiondef(p.oid)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in('app','public') and p.prokind='f' and pg_get_functiondef(p.oid) ~* 'america/manaus'")): su(re.sub(r"now\(\) at time zone 'America/Manaus'","(select t from app.rel)",f,flags=re.I))
-su("update public.top_regras set modo='melhores',valor=3;insert into public.top_periodos values(2027,1,'2027-01-01','2027-03-31'),(2027,2,'2027-04-01','2027-06-30')") # regra antiga
+su("update public.top_regras set modo='melhores',valor=3;delete from public.top_periodos;insert into public.top_periodos values(2027,1,'2027-01-01','2027-03-31'),(2027,2,'2027-04-01','2027-06-30')") # regra antiga
 R=lambda x:su(f"update app.rel set t='{x}'");su("update app.ajustes set inicio_chamadas='2027-01-03'")
 def nova(n,p,nasc='2019-01-10'): c,e=crianca(U['adm'],nome=n,nasc=nasc,prof=E[p]);assert c,e;su(f"update public.criancas set professor_desde='2027-01-03' where id='{c}'");return c
 a,b,c,d=nova('Ana Um','prof'),nova('Bia Dois','prof'),nova('Caio Tres','prof2'),nova('Davi Quatro','prof2');y=nova('Baby Um','prof2','2025-10-10')

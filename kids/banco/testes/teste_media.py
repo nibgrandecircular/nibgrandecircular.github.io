@@ -1,4 +1,4 @@
-src=open('./teste_tops.py').read();exec(src[:src.index("# culto\n")].replace("set modo='melhores',valor=3;insert into","set valor=70;insert into"))
+src=open('./teste_tops.py').read();exec(src[:src.index("# culto\n")].replace("set modo='melhores',valor=3;delete from","set valor=70;delete from"))
 ok=ruim=0
 T=lambda tr=1:J(f'k_tops(2027,{tr})','sec')[0];N=lambda tr=1:{x['nome']:x for x in T(tr)['criancas']}
 x=N();print({n:(z['pct'],z['nd'],z['top']) for n,z in x.items()})
@@ -8,9 +8,9 @@ t('poucos domingos não é top',not x['Ana Um']['top']);G=lambda **k:sql("select
 t('mínimo 3',G(minimo=3)=='' and [n for n,z in N().items() if z['top']]==['Ana Um']);t('média 50 aceita duas',G(valor=50)=='' and {n for n,z in N().items() if z['top']}=={'Ana Um','Bia Dois'});t('acima de 100 não',G(valor=101)!='');t('mínimo zero não',G(minimo=0)!='')
 # datas
 su("delete from public.top_periodos where ano=2027");Pp=lambda a=2027:[(z['ini'],z['fim']) for z in J(f'k_tops({a},1)','sec')[0]['periodos']]
-t('fev a dez',Pp()==[('2027-02-01','2027-04-30'),('2027-05-01','2027-07-31'),('2027-08-01','2027-10-31'),('2027-11-01','2027-12-31')]);t('2026 comum',Pp(2026)[3]==('2026-10-01','2026-12-31'))
+t('padrão 2028: 3 trimestres',Pp(2028)==[('2028-02-01','2028-04-30'),('2028-05-01','2028-07-31'),('2028-08-01','2028-11-30')]);t('4º de 2027 não existe','não existe' in sql('select public.k_top_fechar(2027,4,true)',U['sec'])[1]);t('2026 comum',Pp(2026)[3]==('2026-10-01','2026-12-31'))
 def Dt(L,u='sec'): return sql("select public.k_top_periodos(2027,$j$"+json.dumps(dict(lista=[dict(tri=i+1,ini=a,fim=b) for i,(a,b) in enumerate(L)]))+"$j$::json)",U[u])[1]
-B=[('2027-02-07','2027-05-02'),('2027-05-03','2027-07-31'),('2027-08-01','2027-10-31'),('2027-11-01','2027-12-19')]
+B=[('2027-02-07','2027-05-02'),('2027-05-03','2027-07-31'),('2027-08-01','2027-10-31')]
 t('professor não muda datas','permissão' in Dt(B,'prof'));t('datas mudam',Dt(B)=='' and Pp()==B);t('sobrepor não','antes de o anterior' in Dt([B[0],('2027-05-02','2027-07-31'),*B[2:]]));t('vazia não','Confira' in Dt([('','2027-05-02'),*B[1:]]))
 F=lambda tr,s='true':sql(f"select public.k_top_fechar(2027,{tr},{s})",U['sec'])[1];t('ainda não terminou','não terminou' in F(1));R('2027-05-02 11:00');t('último dia ainda conta','não terminou' in F(1));R('2027-05-03 11:00');t('avisa aberto',T(2)['abertos']==[1]);t('fecha',F(1)=='' and T(2)['abertos']==[]);t('data de fechado não muda','fechado' in Dt([('2027-02-01','2027-05-02'),*B[1:]]));t('registro travado','já foi fechado' in g('prof',a,D[1],1))
 # visitantes

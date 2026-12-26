@@ -62,6 +62,7 @@ label.k{display:flex;gap:12px;align-items:flex-start}label.k input{width:26px;he
 
 
 /* famílias */
+.semf{display:block;width:max-content;max-width:100%;margin:3px 0;padding:2px 9px;border-radius:8px;background:#FBE3E3;color:#8A1414;font-style:normal;font-weight:700;font-size:14.5px;line-height:1.35}
 .b:disabled{opacity:.55}.filho .px{border-top:1px solid #DDE2F3;padding-top:12px}.nota{background:#FFF1D2;color:#5A3700;border-radius:12px;padding:10px 12px}
 .ult{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ult span{border-radius:10px;padding:7px 9px;font-size:15px;line-height:1.25}.ult b{display:block}.ult .v{background:#CFE9D6;color:#0F4A22}.ult .t{background:#FFF1D2;color:#5A3700}.ult .f{background:#FBE3E3;color:#8A1414}
 .mots{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mots button{min-height:50px;border:1.5px solid #747BA3;border-radius:14px;background:#fff;font-weight:700}.mots [aria-pressed=true]{background:#17268B;border-color:#17268B;color:#fff}

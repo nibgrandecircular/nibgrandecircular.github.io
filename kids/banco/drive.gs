@@ -35,7 +35,7 @@ function fotos_() {
 
 function meditacoes_() {
   for (var i = 0; i < 10; i++) { var l = pede_('meditacoes').lista, feitas = []; if (!l.length) return;
-    l.forEach(function (m) { if (!m.url) return; var b = UrlFetchApp.fetch(m.url).getBlob(); guarda_(pasta_(['Meditações', m.sala]), m.semana + ' ' + m.sala + '.' + m.arquivo.split('.').pop(), b.getBytes(), b.getContentType()); feitas.push(m.id); });
+    l.forEach(function (m) { if (!m.url) return; var b = UrlFetchApp.fetch(m.url).getBlob(); guarda_(pasta_(['Meditações', m.sala]), m.nome + '.' + m.arquivo.split('.').pop(), b.getBytes(), b.getContentType()); feitas.push(m.id); });
     if (!feitas.length) return; pede_('copiei', { ids: feitas }); }
 }
 

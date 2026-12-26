@@ -7,4 +7,6 @@ b=lambda u='adm':json.loads(sql('select public.k_backup()',U[u])[0] or 'null');t
 su("insert into public.meditacoes(semana,sala_id,arquivo,publicada_em) select d,'azul',d||'/azul-aaaaaaaaaaaa.pdf',now() from (values(date '2026-01-04'),(app.hoje()+(7-extract(dow from app.hoje())::int)%7)) x(d)");L=json.loads(S('srv_meditacoes_novas()')[0]);t('duas para copiar',len(L)==2);t('nada a apagar antes de copiar',S('srv_apagaveis()')[0]=='[]')
 S("srv_copiei(array['%s','%s']::uuid[])"%(L[0]['id'],L[1]['id']));A=json.loads(S('srv_apagaveis()')[0]);t('só a antiga',A==['2026-01-04/azul-aaaaaaaaaaaa.pdf']);S("srv_apaguei(array['%s'])"%A[0]);t('apagada',S('srv_apagaveis()')[0]=='[]' and S('srv_meditacoes_novas()')[0]=='[]')
 su("update public.meditacoes set arquivo='2026-01-04/azul-bbbbbbbbbbbb.pdf' where semana='2026-01-04'");t('trocou, copia de novo',len(json.loads(S('srv_meditacoes_novas()')[0]))==1)
+import re
+M=[n for n,d in json.loads(su("select json_agg(json_build_array(p.proname,pg_get_functiondef(p.oid))) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in('app','public') and p.prokind='f'")) for st in re.findall(r"\\b(?:update|delete from) (?:public|app|auth)\\.[^;$]*",d) if ' where ' not in st.replace('\n',' ')];t('nenhuma mudança sem filtro '+str(M),not M)
 print(ok,'certos,',ruim,'falhas')

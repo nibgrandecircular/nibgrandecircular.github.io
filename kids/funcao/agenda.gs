@@ -3,16 +3,16 @@
    Para ligar: escolha a função "ligar", toque em Executar e em Permitir. É uma vez só. */
 var ENDERECO = 'https://leqmhjtpenotmabzztfs.supabase.co/functions/v1/agenda', NOME = 'Departamento Infantil', FUSO = 'America/Manaus';
 
-function criarChave() {
-  var p = PropertiesService.getScriptProperties();
-  if (!p.getProperty('chave')) p.setProperty('chave', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
-  Logger.log('MARCA ' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, p.getProperty('chave')).map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('')); // não é a chave, é só a marca dela
-}
-
 function ligar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('sincronizar').timeBased().everyMinutes(15).create();
   sincronizar();
+}
+
+function criarChave() {
+  var p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('chave')) p.setProperty('chave', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+  Logger.log('MARCA ' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, p.getProperty('chave')).map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('')); // não é a chave, é só a marca dela
 }
 
 function sincronizar() {

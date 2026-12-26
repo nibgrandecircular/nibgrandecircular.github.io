@@ -4,3 +4,5 @@ delete from public.historico where alvo in (select id from public.criancas where
 delete from public.criancas where nome like '% Exemplo';
 delete from public.responsaveis where nome like '% Exemplo';
 delete from public.equipe where nome like '% Exemplo';
+delete from public.sem_programacao;
+update app.ajustes set inicio_chamadas=(date_trunc('week', app.hoje())::date + 6);

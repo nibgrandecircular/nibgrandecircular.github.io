@@ -13,7 +13,7 @@ const idade = (n) => { const [y, m, d] = EU.hoje.split('-').map(Number), [a, b, 
 /* ---------- conversa com o banco ---------- */
 let S = null, EU = null, pedindo = null;
 try { S = JSON.parse(localStorage.getItem('kids.sessao')); } catch { }
-const guarda = (s) => { S = s; try { s ? localStorage.setItem('kids.sessao', JSON.stringify(s)) : localStorage.removeItem('kids.sessao'); } catch { } };
+const guarda = (s) => { S = s; if (!s) { G = null; A = null; } try { s ? localStorage.setItem('kids.sessao', JSON.stringify(s)) : localStorage.removeItem('kids.sessao'); } catch { } };
 const http = async (u, corpo, token) => {
   let r; try { r = await fetch(CFG.url + u, { method: 'POST', headers: { apikey: CFG.chave, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(corpo) }); } catch { throw new Error('Sem internet. Tente de novo em instantes.'); }
   const j = await r.json().catch(() => null); if (!r.ok) { const e = new Error(j?.message || j?.msg || 'Não deu certo. Tente de novo.'); e.status = r.status; e.code = j?.code || j?.error_code; throw e; } return j;
@@ -162,6 +162,6 @@ const telaSalas = () => { tela({ t: 'Salas e idades', sub: 'Vale para ' + EU.hoj
   const v = () => { const [t, s] = salaPrev($('#dt').value); $('#prev').innerHTML = `${quadro(s)}<div class="t"><b>${s ? h(sala(s).nome) : 'Sem sala'}</b><br><span style="font-size:16px">${t}</span></div>`; }; v(); $('#dt').oninput = v; };
 
 const ROTA = { inicio: () => abre(inicio), presenca: () => abre(presenca), atencao: () => abre(atencao), criancas: () => abre(() => criancas()), equipe: () => abre(() => equipe({})), aniv: () => abre(() => aniv()) };
-const comeca = async () => { EU = await db('k_eu'); await inicio(); };
+const comeca = async () => { EU = await db('k_eu'); if (QRP) { await avisos(); return chegada(); } await inicio(); };
 addEventListener('beforeunload', (e) => { if (suja) e.preventDefault(); });
 (async () => { const t = location.hash.match(/^#convite=([0-9a-f]{64})$/)?.[1]; if (t) return convite(t); if (!S) return entrar(); try { await comeca(); } catch (e) { if (S) { $('#app').innerHTML = `<main><p>${h(e.message)}</p><button class="b" onclick="location.reload()">Tentar de novo</button></main>`; } } })();

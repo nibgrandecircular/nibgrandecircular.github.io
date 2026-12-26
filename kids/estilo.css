@@ -157,3 +157,6 @@ input:not([type=checkbox]):not([type=file]),select,textarea{min-height:46px;font
 .lst.atn .barra{grid-template-columns:1.4fr 1fr;align-items:end}.lst.atn #filtros{grid-template-columns:1fr 1.6fr;align-items:end}.lst.atn .cores{grid-column:auto}.cham{grid-template-columns:44px minmax(130px,1fr) 206px minmax(230px,1.1fr);gap:12px}
 .eqp .tab{gap:12px}.eqp .cores{grid-template-columns:repeat(6,60px)}.eqp .tab{grid-template-columns:44px minmax(130px,1.7fr) 1.3fr 1fr 1.2fr .8fr 1.4fr}.fic>.cx,.fic>.par{max-width:none}
 }
+
+/* visitantes */
+.vis{flex-wrap:wrap}.vis .t{flex:1 1 220px}.vis small{display:block}.vis .acoes{display:flex;gap:8px;flex-wrap:wrap}.vis a{color:#17268B}#md2[hidden]{display:none}

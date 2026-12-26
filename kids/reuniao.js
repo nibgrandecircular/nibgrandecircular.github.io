@@ -35,7 +35,7 @@ const reuniao = async () => { const ini = (await db('k_presenca', { dia: '2000-0
   pinta(); };
 
 const quemSimula = async () => { const L = await db('k_quem_simula'); tela({ t: 'Quem participa da simulação', sub: '', menu: 'presenca', cl: 'ent2', volta: ROTA.presenca, corpo: `<p id="qs"></p><div>${L.map((x) => `<label class="li">${x.sala ? quadro(x.sala) : `<span class="q" style="background:#0B1257;color:#fff">${h(x.nome[0])}</span>`}<span class="t"><b>${h(x.nome)}</b><small>${[PAPEL[x.papel], x.manha && 'manhã', x.tarde && 'tarde'].filter(Boolean).join(', ')}</small></span><input type="checkbox" data-k="${x.id}" ${x.simulacao ? 'checked' : ''} style="width:28px;height:28px;accent-color:#17268B"></label>`).join('')}</div>` });
-  const n = () => { const k = L.filter((x) => x.simulacao).length; $('#qs').textContent = `Marque quem precisa ir às sextas, às 19h30. Salva na hora. ${pl(k, 'pessoa marcada', 'pessoas marcadas')}.`; }; n();
+  const n = () => { const k = L.filter((x) => x.simulacao).length; $('#qs').textContent = `Toda a equipe participa. Desmarque só quem não precisa ir às sextas, às 19h30. Salva na hora. ${pl(k, 'pessoa marcada', 'pessoas marcadas')}.`; }; n();
   $$('[data-k]').forEach((i) => { i.onchange = () => roda(i, async () => { const x = L.find((y) => y.id === i.dataset.k); try { await db('k_simula', { p: x.id, sim: i.checked }); x.simulacao = i.checked; n(); } catch (e) { i.checked = !i.checked; throw e; } }); }); };
 
 /* ---------- cartaz do QR, na horizontal, em PDF ---------- */
@@ -68,5 +68,5 @@ const folhas = async (sem, tipo) => { tipo ||= 'salas'; const sl = tipo === 'sal
   if (!sl) for (const [dia, t] of itens) { const cod = await db('k_qr_reuniao', { dia, turno: t }); C.push(await cartaz({ titulo: nomeR(t), linha: `${t === SIM ? 'Sexta-feira' : 'Domingo'}, ${dBr(dia)}`, hora: HR[t], cor: COR_R[t], link: `${location.origin}${location.pathname}#reuniao=${cod}`, nota: NOTA_R[t] })); }
   if (!$('#pv') || folhas.vez !== vez) return; $('#pv').innerHTML = ''; C.forEach((c, i) => { const m = document.createElement('canvas'); m.width = 1052; m.height = 744; const g = m.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, 1052, 744); m.setAttribute('role', 'img'); m.setAttribute('aria-label', `Cartaz: ${rot(itens[i][1])}, ${dBr(itens[i][0])}`); $('#pv').append(m); });
   const bx = (id, mm, n) => { $(id).disabled = false; $(id).onclick = (e) => roda(e.target, async () => { const a = document.createElement('a'), u = URL.createObjectURL(await pdf(C, mm)); a.href = u; a.download = `QR das ${sl ? 'salas' : 'reunioes'} ${dBr(sem).replaceAll('/', '-')} ${n}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); }; bx('#a4', [297, 210], 'A4'); bx('#a3', [420, 297], 'A3'); };
-const abaP = () => seg('aba', G.aba || 'criancas', [['criancas', 'Crianças'], ['reuniao', 'Professores']]);
+const abaP = () => seg('aba', G.aba || 'criancas', [['criancas', 'Crianças'], ['reuniao', 'Professores'], ['visitas', 'Visitantes']]);
 const ligaAba = () => $$('[data-seg=aba] button').forEach((b) => { b.onclick = () => { G.aba = b.dataset.v; ROTA.presenca(); }; });

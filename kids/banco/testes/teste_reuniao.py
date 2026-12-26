@@ -29,6 +29,7 @@ sql(f"select public.k_sem_programacao('{D[1]}','manha',true)",U['adm']);t('sem p
 sql(f"select public.k_sem_programacao('{D[1]}','manha',false)",U['adm']);sql(f"select public.k_encerrar_reuniao('{D[2]}','manha')",U['sec']);a0=R(D[2])['Nome prof2']['ano'];Mk(D[2],'prof2','presente',tn='tarde');a1=R(D[2])['Nome prof2'];t('dois horários: ir a uma basta',a0['faltas']==3 and a1['ano']['faltas']==2 and a1['ano']['seguidas']==0 and a1['outra'])
 t('horário que não é o dele também vale',Mk(D[2],'prof','presente',tn='tarde')=='' and 'Nome prof' in R(D[2],'tarde'));t('vê as próprias',len(J('k_minhas_reunioes()','prof')[0]['dias'])==4);x=json.loads(sql('select public.k_exportar()',U['adm'])[0]);t('exporta',len(x['presencas_equipe'])==8 and 'presencas' in x)
 # simulação de sexta
+t('todos participam',su('select bool_and(simulacao) from public.equipe')=='t');su('update public.equipe set simulacao=false')
 sx=str(ult-datetime.timedelta(2));psx=str(hoje+datetime.timedelta((4-hoje.weekday())%7 or 7))
 t('simulação só na sexta','sexta' in Mk(D[2],'prof','presente',tn='simulacao') and 'domingo' in Mk(sx,'prof','presente'));t('ninguém na lista',R(sx,'simulacao')=={})
 t('professor não mexe na lista','permissão' in sql(f"select public.k_simula('{E['prof']}',true)",U['prof'])[1]);sql(f"select public.k_simula('{E['prof']}',true)",U['sec']);t('lista da simulação',set(R(sx,'simulacao'))=={'Nome prof'} and [x['nome'] for x in J('k_quem_simula()','adm')[0] if x['simulacao']]==['Nome prof'])

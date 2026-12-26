@@ -1,7 +1,8 @@
 import re
 s=open('./pres.py').read()
 i=s.index("    for W,H in((1440,900),(1100,760)");j=s.index("  print('presença ponta")
-novo='''    prox=su("select app.hoje()+7-extract(dow from app.hoje())::int")
+novo='''    su('update public.equipe set simulacao=false')
+    prox=su("select app.hoje()+7-extract(dow from app.hoje())::int")
     for W,H in((1440,900),(1100,760),(390,844)):
         g=ent(W,H,'adm@x.com');g.click('[data-r=presenca]');g.wait_for_selector('[data-v=reuniao]');g.click('[data-v=reuniao]');g.wait_for_selector('[data-l]');f(g,'reuniao')
     g=ent(1440,900,'adm@x.com');g.click('[data-r=presenca]');g.click('[data-v=reuniao]');g.wait_for_selector('[data-l]');g.click('[data-l]:has-text("Bruno") [data-s=faltou]');g.wait_for_selector('[data-l]:has-text("Bruno") [data-m]');g.select_option('[data-l]:has-text("Bruno") [data-m]','viagem');g.wait_for_timeout(300)

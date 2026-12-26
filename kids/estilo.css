@@ -60,6 +60,17 @@ label.k{display:flex;gap:12px;align-items:flex-start}label.k input{width:26px;he
 
 .cartazes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.cartazes canvas{width:100%;height:auto;border:1.5px solid #DDE2F3;border-radius:14px;background:#fff}.reu .barra .seg button{font-size:15px;padding:4px 5px}
 
+
+/* famílias */
+.b:disabled{opacity:.55}.filho .px{border-top:1px solid #DDE2F3;padding-top:12px}.nota{background:#FFF1D2;color:#5A3700;border-radius:12px;padding:10px 12px}
+.ult{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ult span{border-radius:10px;padding:7px 9px;font-size:15px;line-height:1.25}.ult b{display:block}.ult .v{background:#CFE9D6;color:#0F4A22}.ult .t{background:#FFF1D2;color:#5A3700}.ult .f{background:#FBE3E3;color:#8A1414}
+.mots{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mots button{min-height:50px;border:1.5px solid #747BA3;border-radius:14px;background:#fff;font-weight:700}.mots [aria-pressed=true]{background:#17268B;border-color:#17268B;color:#fff}
+.termo summary{min-height:44px;display:flex;align-items:center;color:#17268B;font-weight:700;cursor:pointer;text-decoration:underline}.termo div{display:flex;flex-direction:column;gap:10px;font-size:16px}
+.quem{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:12px 16px;border:2.5px solid #C9D0EA;border-radius:20px;background:#fff;text-align:left}.quem .t{flex:1}.quem b{font-size:19px}.quem small{display:block;font-size:16px;color:#4A4F6A}.quem i{width:34px;height:34px;flex:none;border:2.5px solid #747BA3;border-radius:50%}.quem[aria-pressed=true]{border-color:#1B7F3A;background:#EFF8F1}.quem[aria-pressed=true] i{border-color:#1B7F3A;background:#1B7F3A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center/24px no-repeat}
+.ln2{flex-direction:row;align-items:center}.ln2 .t{flex:1}.li .bts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.dm .b2{min-height:44px;padding:6px 12px;font-size:16px}
+.conf{margin:10px 0}.fam1{color:#17693A}.lado2 small{font-size:15px;color:#4A4F6A}
+.ped{display:flex;flex-direction:column;gap:14px;border-bottom:2px solid #DDE2F3;padding-bottom:20px}.ped h3{font-size:17px}.dois{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.dois .cx{gap:5px}.dois small{color:#4A4F6A;font-size:15px}.dois .lk{margin-top:6px}.par1{border:1.5px solid #C9D0EA}.acoes{display:flex;flex-wrap:wrap;gap:8px}.acoes button{flex:1 1 auto;width:auto}.ace{display:flex;flex-direction:column;gap:8px}
+@media (max-width:420px){.dm{flex-wrap:wrap}.dm .bts{width:100%;justify-content:flex-start;padding-left:70px}}
 /* ---------- computador ---------- */
 @media (min-width:1000px){
 body{font-size:16px;background:#F1F4FC}
@@ -120,6 +131,11 @@ input:not([type=checkbox]):not([type=file]),select,textarea{min-height:46px;font
 .eqp .barra{grid-template-columns:1fr 1fr auto}
 .ani .barra{flex-direction:row;align-items:center;gap:24px}.ani .seg{width:400px}.ani label.c{flex-direction:row;align-items:center;gap:12px}.ani select{width:200px}
 .ani #lista,.ent2>div:last-child{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.ani .li,.ent2 .li{background:#fff;border:0;border-radius:16px;padding:10px 18px}.ent2 .seg{max-width:420px}.ent2 .li{cursor:pointer}
+}
+@media (min-width:1000px){
+#app.dentro.so{display:block;max-width:820px}.so header .marca{display:block}
+.conf,.lnk{flex-direction:row;align-items:center}.conf .t,.lnk .t{flex:1}.acoes button{flex:none}.fmls{max-width:1040px!important}.ped{border:0;padding:22px 24px}.dentro .ped .cx:not(.am),.folha .cx:not(.vd):not(.am){background:#F2F4FB}.par1 .b,.par1 .b2{align-self:flex-start}.mots{grid-template-columns:repeat(4,1fr)}.ult{grid-template-columns:repeat(6,1fr)}.quem:hover:not(:disabled){border-color:#17268B}.dentro .am{background:#FFF1D2}
+.fol>.seg{width:420px}.est form .b{align-self:flex-start}
 }
 @media (min-width:1000px) and (max-width:1279px){
 .dentro header{padding:26px 26px 0}.dentro main{padding:20px 26px 40px}.ini{grid-template-columns:minmax(0,1fr) 260px}.ini .sl{grid-template-columns:1fr 1fr}

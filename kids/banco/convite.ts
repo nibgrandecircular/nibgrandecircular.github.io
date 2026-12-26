@@ -17,7 +17,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cab });
   if (req.method !== "POST") return diz({ erro: "Pedido inválido." }, 405);
   try {
-    const { t, acao, email, senha } = await req.json();
+    const { t, acao, email, senha, codigo, nome, whatsapp } = await req.json();
     if (acao === "esqueci") {
       if (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email) || email.length > 200) return diz({ erro: "Confira o e-mail." });
       if (!Deno.env.get("EMAIL_USUARIO") || !Deno.env.get("EMAIL_SENHA")) return diz({ erro: "O envio de e-mail ainda não está ligado. Peça um link à coordenação." });
@@ -30,6 +30,25 @@ Deno.serve(async (req: Request) => {
       })().catch((e) => console.error("senha nova:", e?.code ?? "", e?.responseCode ?? "", e instanceof Error ? e.name : "erro"));
       // @ts-ignore existe no Supabase
       EdgeRuntime.waitUntil(tarefa);
+      return diz({ ok: true });
+    }
+    // família: cadastro pelo link da igreja. Criar o login não dá acesso a nenhuma criança; isso só a secretaria libera.
+    if (acao === "porta" || acao === "familia") {
+      const fechado = { erro: "O cadastro está fechado. Fale com a secretaria." };
+      if (typeof codigo !== "string" || !/^[0-9a-f]{32}$/.test(codigo)) return diz(fechado);
+      const db = createClient(Deno.env.get("SUPABASE_URL")!, chave(), { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: aberto, error } = await db.rpc("srv_cadastro", { codigo });
+      if (error) throw error;
+      if (!aberto) return diz(fechado);
+      if (acao === "porta") return diz({ ok: true });
+      if (typeof nome !== "string" || nome.trim().length < 2 || nome.length > 120) return diz({ erro: "Escreva o seu nome completo." });
+      if (typeof whatsapp !== "string" || !/^\d{10,13}$/.test(whatsapp.replace(/\D/g, ""))) return diz({ erro: "Confira o WhatsApp, com DDD." });
+      if (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email) || email.length > 200) return diz({ erro: "Confira o e-mail." });
+      if (typeof senha !== "string" || senha.length < 8 || senha.length > 72) return diz({ erro: "A senha precisa ter de 8 a 72 caracteres." });
+      const r = await db.auth.admin.createUser({ email: email.trim().toLowerCase(), password: senha, email_confirm: true });
+      if (r.error || !r.data.user) return diz({ erro: /already|exists|registered/i.test(r.error?.message ?? "") ? "Este e-mail já tem cadastro. Toque em Já tenho cadastro." : /password/i.test(r.error?.message ?? "") ? "Escolha uma senha mais forte." : "Não deu certo. Tente de novo." });
+      const c = await db.rpc("srv_conta", { codigo, u: r.data.user.id, nome, whatsapp });
+      if (c.error || !c.data) { await db.auth.admin.deleteUser(r.data.user.id); return diz(fechado); }
       return diz({ ok: true });
     }
     if (typeof t !== "string" || !/^[0-9a-f]{64}$/.test(t)) return diz({ erro: "Este convite não vale mais. Peça outro." });

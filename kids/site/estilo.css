@@ -174,3 +174,4 @@ input:not([type=checkbox]):not([type=file]),select,textarea{min-height:46px;font
 .td{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important;display:grid;gap:8px}.d3{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important}.minha{background:#E3E8FB;border-radius:12px;padding-left:10px;padding-right:10px}.esc1 .li{width:100%;text-align:left}.qe .li{flex-wrap:wrap}.qe .li .t{flex:1 1 200px}
 .sms [data-seg]{width:100%;max-width:640px}.sms button{white-space:nowrap}.dsf section.folha{gap:12px}@media(min-width:1000px){.barra .esc,.barra #pf{min-width:150px}.barra{flex-wrap:wrap}.dsf .barra .c select{min-width:130px}}
 .prc b{font-size:19px}@media(min-width:1000px){.est .al{padding:14px 20px}}
+.lem{background:#E3E8FB}.al.lem small{color:#2A3160}

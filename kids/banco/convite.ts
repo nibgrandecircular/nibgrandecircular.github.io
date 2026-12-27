@@ -2,10 +2,10 @@
 // Segredos da função: EMAIL_USUARIO e EMAIL_SENHA (senha de app do Gmail). Nunca escrever os dois aqui.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
-const SITE = "https://kids-nibgc.pages.dev/";
-const cab = { "Access-Control-Allow-Origin": "https://kids-nibgc.pages.dev", "Access-Control-Allow-Headers": "apikey, content-type, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
+const SITE = "https://infantil.nibgrandecircular.pages.dev/", SITES = ["https://infantil.nibgrandecircular.pages.dev", "https://kids-nibgc.pages.dev"]; // o segundo é o endereço antigo
+const cab = { "Vary": "Origin", "Access-Control-Allow-Headers": "apikey, content-type, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
 const chave = (): string => { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); if (k.default) return k.default; } catch { /* usa a antiga */ } return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!; };
-const diz = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: cab });
+const cabDe = (req: Request) => { const o = req.headers.get("Origin") ?? ""; return { ...cab, "Access-Control-Allow-Origin": SITES.includes(o) ? o : SITES[0] }; };
 const limpo = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const manda = async (para: string, nome: string, t: string) => {
   const user = Deno.env.get("EMAIL_USUARIO")!, pass = Deno.env.get("EMAIL_SENHA")!.replace(/\s/g, ""), link = `${SITE}#convite=${t}`, oi = nome.trim().split(/\s+/)[0];
@@ -14,7 +14,8 @@ const manda = async (para: string, nome: string, t: string) => {
   await nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } }).sendMail({ from: { name: "Departamento Infantil", address: user }, to: para, subject: "Senha nova do Departamento Infantil", text: texto, html });
 };
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: cab });
+  const diz = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: cabDe(req) });
+  if (req.method === "OPTIONS") return new Response(null, { headers: cabDe(req) });
   if (req.method !== "POST") return diz({ erro: "Pedido inválido." }, 405);
   try {
     const { t, acao, email, senha, codigo, nome, whatsapp } = await req.json();

@@ -6,8 +6,8 @@ def psql(q,inp=None):
 R('2027-11-21 21:00')
 psql("""truncate public.criancas,public.responsaveis,public.chamadas,public.top_periodos cascade; delete from public.equipe where user_id is null or user_id not in (select user_id from public.equipe where user_id is not null);
 insert into public.top_periodos values(2027,1,'2027-02-14','2027-05-22'),(2027,2,'2027-05-23','2027-08-28'),(2027,3,'2027-08-29','2027-11-21');update app.ajustes set inicio_chamadas='2027-02-14';
-insert into public.equipe(nome,papel,sala_id,manha,tarde,situacao) select 'Professor '||g,'professor',(array['baby','verde','azul','amarela','vermelha','laranja'])[1+g%6],g%2=0,g%2=1,'aprovado' from generate_series(1,55) g;
-insert into public.criancas(nome,nascimento,turno,professor_id,professor_desde) select 'Criança '||g,date '2027-03-31'-(400+(g*37)%3900),case when p.manha then 'manha' else 'tarde' end,p.id,'2027-02-14' from generate_series(1,450) g join lateral (select q.id,q.manha from public.equipe q where q.nome='Professor '||(1+g%55)) p on true;
+insert into public.equipe(nome,papel,sala_id,manha,tarde,situacao) select 'Professor '||g,'professor',(array['baby','verde','azul','amarela','vermelha','laranja'])[1+g%6],g%2=0,g%2=1,'aprovado' from generate_series(1,100) g;
+insert into public.criancas(nome,nascimento,turno,professor_id,professor_desde) select 'Criança '||g,date '2027-03-31'-(400+(g*37)%3900),case when p.manha then 'manha' else 'tarde' end,p.id,'2027-02-14' from generate_series(1,450) g join lateral (select q.id,q.manha from public.equipe q where q.nome='Professor '||(1+g%100)) p on true;
 update public.equipe q set sala_id='amarela',manha=true where q.papel='professor' and q.user_id is not null;
 insert into public.responsaveis(nome,whatsapp) select 'Responsável '||g,'929'||lpad(g::text,8,'0') from generate_series(1,900) g;
 insert into public.vinculos(crianca_id,responsavel_id,parentesco) select c.id,r.id,case when r.k<450 then 'mae' else 'pai' end from (select id,row_number() over(order by nome)-1 k from public.criancas) c join (select id,row_number() over(order by nome)-1 k from public.responsaveis) r on r.k%450=c.k;
